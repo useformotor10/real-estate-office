@@ -43,3 +43,6 @@
 - GitHub 반영: migration commit `fa9bba3`, 테스트 계획 commit `5f8518f`; 상태/작업기록/프로토콜/웹 상황판도 후속 갱신.
 - 검증 한계: GitHub 파일 커밋만 확인. Supabase SQL 실행, RLS 시뮬레이션, 브라우저 테스트, Vite build는 미실시. 따라서 보안 구현 완료가 아니라 SQL 초안 반영 단계.
 - 다음 작업: Supabase 프로젝트 연결 전 테스트용 DB에서 migration 실행 및 13개 RLS 시나리오 검증. 이후 Auth/초대 흐름과 클라이언트 연결.
+
+
+- 후속 확인: 응답 UI 순서 규칙을 상황판 → 사이트 접속 → 새 대화 복사 → 다음 작업 적용으로 명확히 수정. GitHub Actions CI는 최신 main 커밋 기준 queued 상태이며 결과 미확인.
