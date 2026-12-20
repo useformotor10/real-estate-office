@@ -98,3 +98,13 @@
 - 비용/접근: `ubuntu-latest` 표준 GitHub-hosted runner만 사용. Public repo 표준 runner는 무료라는 GitHub 공식 정책 확인. Larger runner/유료 API/외부 서비스/사용자 PC/로컬 환경/외부인 연락/실고객 데이터 사용 없음.
 
 - 최종 운영 문서/상황판 갱신 커밋 `64be110a0c96a0c83c9012e9c9cb0afd40933547`도 [GitHub Actions #50591121347](https://github.com/useformotor10/real-estate-office/actions/runs/50591121347)에서 `build` 및 `database-rls` 모두 success. 로그에서 브라우저 E2E 3/3 PASS 재확인.
+
+
+## 2026-12-20 — 모바일 매물 UI·키보드 접근성 브라우저 검증
+- 시작 시 최신 main 182a5c2a4d04d4ca5a3b9f3b612a6fd575c740b9 확인. AGENTS.md, docs/CONVERSATION-PROTOCOL.md, STATUS.md, WORKLOG.md, FREE-ONLY-STRATEGY.md, DECISIONS.md, package/CI/App/CSS/기존 E2E 및 열린 이슈 #1~#3 재검토.
+- 앱 개선: 매물 목록 가로 스크롤 컨테이너에 role=region, 한국어 accessible name, tabIndex=0 적용. 키보드 포커스 표시를 위해 :focus-visible 스타일 추가.
+- Playwright 모바일 E2E 1개 추가: Chromium 390×844 viewport에서 합성 매물 검색/조회, 가로 overflow와 End 키 스크롤, 상태 변경, 상태/수정/삭제 접근성 이름, Enter 키 수정/저장/삭제, 폼 Tab 키 이동 검증.
+- CI는 기존 build job의 Chromium E2E 단계에서 새 테스트도 실행하므로 실패 시 job 실패. 기존 21개 도메인 테스트, 3개 E2E, PostgreSQL RLS 13개 및 mutation probe workflow 변경 없음.
+- 비용/접근: Public repo ubuntu-latest 표준 runner와 기존 Chromium만 사용. Larger runner, 유료 서비스, 외부 호스트 요청, 사용자 PC/로컬 접근, 외부 연락, 실고객 데이터 사용 없음.
+- 실제 Actions 결과는 최종 main commit 실행 후 아래에 기록.
+- 한계: viewport 에뮬레이션 기반 자동 검증이며 실제 모바일 기기/스크린리더 인증은 하지 않음.

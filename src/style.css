@@ -5,3 +5,6 @@
 .row-actions{display:flex;align-items:center;gap:5px}.row-action{display:inline-grid;place-items:center;width:27px;height:27px;border:1px solid #e6ebf1;border-radius:5px;background:#fff;color:#53708f;cursor:pointer}.row-action:hover{background:#f1f6fc}.row-action.danger{color:#c65353}.row-action.danger:hover{background:#fff1f1}.form-error{margin:10px 0 0;color:#c33b3b;font-size:11px}
 
 .storage-alert{margin:-10px 0 18px;padding:12px 14px;border:1px solid #f1c7c7;border-radius:7px;background:#fff1f1;color:#a83232;font-size:11px;line-height:1.5}.modal input[aria-invalid="true"]{border-color:#d65b5b;outline-color:#d65b5b}
+
+/* Visible keyboard focus for scrollable listing controls and actions. */
+.table-wrap:focus-visible,.row-action:focus-visible,.row-select:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3979c7;outline-offset:2px}

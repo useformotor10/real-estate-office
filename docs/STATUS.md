@@ -21,8 +21,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
-| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 3개 Chromium E2E 통과. localStorage 복원/쓰기 실패 UX 확인 |
-| 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
+| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
+| 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
 | 서버 저장/다중 기기 동기화 | 미구현 | 무료 한도 안에서 검증 |
@@ -44,7 +44,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 
 ## 검증 상태
 - 앱 레벨 매물 도메인 테스트 21개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
-- Playwright 1.66.0 + Chromium 브라우저 E2E 3개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
+- Playwright 1.66.0 + Chromium 브라우저 E2E 4개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
+- 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
 - 브라우저 테스트 코드 커밋 `1e1cd4cb5580935abbae2345cdb17da0f863a96f`의 [GitHub Actions run #50590982616](https://github.com/useformotor10/real-estate-office/actions/runs/50590982616)과 최종 문서 갱신 커밋 `64be110a0c96a0c83c9012e9c9cb0afd40933547`의 [run #50591121347](https://github.com/useformotor10/real-estate-office/actions/runs/50591121347) 모두 `build`와 `database-rls` success. 최종 실행에서도 앱 단위 테스트, production build, Chromium E2E 3/3, PostgreSQL RLS 13개, mutation probe 모두 통과.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
@@ -56,8 +57,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 모바일 화면의 표·수정/삭제 조작 및 키보드 접근성 브라우저 검증.
-2. 로그인·직원 초대·공유 저장소 통합.
+1. 로그인·직원 초대·공유 저장소 통합 설계 및 보안 검증.
+2. 모바일 실기기/스크린리더 검증은 실제 기기 검증이 가능해질 때 별도 수행(이번 자동화는 Chromium viewport 기준).
 3. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
 4. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
 
@@ -73,3 +74,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실제 배포 URL: 아직 없음.
 - 배포 작업: [이슈 #2](https://github.com/useformotor10/real-estate-office/issues/2)
 - RLS 작업: [이슈 #1](https://github.com/useformotor10/real-estate-office/issues/1)
+
+
+## 모바일 UI·키보드 접근성 자동 검증 (2026-12-20)
+- 모바일 viewport: Chromium 390×844, 합성 매물로 조회/검색 → 목록 가로 overflow 및 키보드 End 스크롤 → 상태 변경 → Enter 키로 수정창 열기/저장 → Enter 키로 삭제 확인.
+- 접근성: 목록 스크롤 영역을 이름 있는 keyboard-focusable region으로 제공하고, 상태/수정/삭제 컨트롤의 접근성 이름을 단언. 수정 폼에서 Tab 키 이동을 검증.
+- CSS에 명확한 :focus-visible 표시를 추가해 키보드 포커스를 시각적으로 식별.
+- 모바일 E2E 1개 추가. CI에서 실패하면 build job이 실패하도록 기존 Playwright 테스트 단계에 포함. 도메인 테스트 21개, 기존 E2E 3개, PostgreSQL RLS 13개 및 mutation probe는 그대로 유지.
+- 범위 한계: 실제 Android/iOS 기기, 실제 스크린리더, 터치 제스처 실기기 검증은 포함하지 않음.

@@ -15,7 +15,7 @@ const initialListings = [
 const nav = [{label:'업무 홈',icon:LayoutDashboard},{label:'매물 관리',icon:Building2},{label:'고객 관리',icon:Users},{label:'상담 및 문자',icon:MessageSquare},{label:'지도 · 로드뷰',icon:Map},{label:'광고 관리',icon:Megaphone}];
 
 function ListingTable({items,setStatus,onEdit,onDelete}) {
- return <div className="table-wrap"><table><thead><tr><th>매물 정보</th><th>거래 유형</th><th>가격</th><th>담당자</th><th>상태</th><th>관리</th></tr></thead><tbody>
+ return <div className="table-wrap" role="region" aria-label="매물 목록 가로 스크롤" tabIndex={0}><table><thead><tr><th>매물 정보</th><th>거래 유형</th><th>가격</th><th>담당자</th><th>상태</th><th>관리</th></tr></thead><tbody>
  {items.map(x=><tr key={x.id}><td><b className="listing-title">{x.title}</b><small className="listing-sub">{x.id} · {x.address}</small></td><td>{x.deal}</td><td className="price">{x.price||'미입력'}</td><td>{x.owner}</td><td><span className={'status '+(x.status==='광고중'?'live':x.status==='검토중'?'review':'paused')}>{x.status}</span></td><td><div className="row-actions"><select className="row-select" aria-label={x.title+" 상태 변경"} value={x.status} onChange={e=>setStatus(x.id,e.target.value)}><option>광고중</option><option>검토중</option><option>광고중지</option></select><button type="button" className="row-action" aria-label={x.title+" 수정"} onClick={()=>onEdit(x)}><Pencil size={13}/></button><button type="button" className="row-action danger" aria-label={x.title+" 삭제"} onClick={()=>onDelete(x.id)}><Trash2 size={13}/></button></div></td></tr>)}
  </tbody></table></div>;
 }

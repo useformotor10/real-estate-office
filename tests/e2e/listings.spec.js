@@ -118,3 +118,64 @@ test('localStorage 쓰기 실패를 사용자에게 알리고 새로고침 후 �
   await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toHaveCount(0);
   await expect(warning).toBeVisible();
 });
+
+
+test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·키보드 수정·삭제와 접근성 이름을 검증한다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openListings(page);
+  const mobileTitle = 'E2E 모바일 합성 매물';
+  await createSyntheticListing(page, mobileTitle);
+
+  const search = page.getByLabel('매물 검색');
+  await search.fill('모바일 합성');
+  let row = page.locator('tbody tr').filter({ hasText: mobileTitle });
+  await expect(row).toBeVisible();
+  await expect(page.getByLabel('매물 상태 필터')).toBeVisible();
+
+  const region = page.getByRole('region', { name: '매물 목록 가로 스크롤' });
+  await expect(region).toBeVisible();
+  const dimensions = await region.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+  await region.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+
+  const status = row.getByLabel(mobileTitle + ' 상태 변경');
+  const edit = row.getByRole('button', { name: mobileTitle + ' 수정' });
+  const remove = row.getByRole('button', { name: mobileTitle + ' 삭제' });
+  await expect(status).toHaveAccessibleName(mobileTitle + ' 상태 변경');
+  await expect(edit).toHaveAccessibleName(mobileTitle + ' 수정');
+  await expect(remove).toHaveAccessibleName(mobileTitle + ' 삭제');
+  await status.selectOption({ label: '광고중지' });
+  await expect(row).toContainText('광고중지');
+
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const titleInput = dialog.getByLabel('매물명');
+  await titleInput.focus();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByLabel('매물 유형')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByLabel('거래 유형')).toBeFocused();
+  await titleInput.fill('E2E 모바일 수정 매물');
+  await dialog.getByLabel('가격 정보').fill('모바일 수정 합성 가격');
+  const save = dialog.getByRole('button', { name: '변경 저장' });
+  await save.focus();
+  await page.keyboard.press('Enter');
+
+  const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 수정 매물' });
+  await expect(editedRow).toBeVisible();
+  await expect(editedRow).toContainText('모바일 수정 합성 가격');
+  await expect(editedRow.getByLabel('E2E 모바일 수정 매물 상태 변경')).toHaveValue('광고중지');
+
+  page.once('dialog', (browserDialog) => browserDialog.accept());
+  const deleteButton = editedRow.getByRole('button', { name: 'E2E 모바일 수정 매물 삭제' });
+  await deleteButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(editedRow).toHaveCount(0);
+});
