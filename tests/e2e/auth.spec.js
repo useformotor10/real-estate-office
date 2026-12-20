@@ -53,3 +53,19 @@ test('다른 사무소를 임의 선택할 수 없으며 등록된 사무소만 
   await expect(officeSelect).toHaveValue('office-suyeong');
   await expect(officeSelect.locator('option')).toHaveCount(1);
 });
+
+test('초대 대상 합성 계정은 이메일이 일치할 때 초대를 수락한다', async ({ page }) => {
+  await login(page, 'owner@example.test');
+  await page.getByLabel('직원 이메일').fill('new-agent@example.test');
+  await page.getByRole('button', { name: '초대 생성' }).click();
+  const message = await page.getByRole('status').textContent();
+  const invitationId = message.match(/mock-invite-\\d+/)?.[0];
+  expect(invitationId).toBeTruthy();
+
+  await page.getByRole('button', { name: '로그아웃' }).click();
+  await login(page, 'new-agent@example.test');
+  await page.getByLabel('초대 ID').fill(invitationId);
+  await page.getByRole('button', { name: '초대 수락' }).click();
+  await expect(page.getByRole('status')).toContainText('모의 초대를 수락했습니다.');
+  await expect(page.getByText('현재 역할:').locator('..')).toContainText('agent');
+});
