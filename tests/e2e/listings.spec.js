@@ -56,11 +56,17 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
   await row.getByLabel(editedTitle + ' 상태 변경').selectOption({ label: '광고중지' });
   await expect(row).toContainText('광고중지');
 
-  // A full reload proves that successful writes survive in localStorage.
+  // Wait for the persistence effect, then reload into the app's default home page.
+  await expect.poll(async () => page.evaluate((args) => {
+    const records = JSON.parse(localStorage.getItem(args.key) || '[]');
+    return records.find((item) => item.title === args.title)?.status;
+  }, { key: storageKey, title: editedTitle })).toBe('광고중지');
   await page.reload();
   row = page.locator('tbody tr').filter({ hasText: editedTitle });
   await expect(row).toBeVisible();
   await expect(row.getByLabel(editedTitle + ' 상태 변경')).toHaveValue('광고중지');
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '매물 관리' })).toBeVisible();
 
   await page.getByLabel('매물 검색').fill('수정본');
   await page.getByLabel('매물 상태 필터').selectOption({ label: '광고중지' });
