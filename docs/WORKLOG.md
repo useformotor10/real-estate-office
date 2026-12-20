@@ -72,7 +72,7 @@
 ## 2026-12-20 — 매물 CRUD·검색·필터 앱 로직 자동 테스트
 - 시작 시 최신 GitHub main `e7c9679f65a2105c96cd1f684d112fc3ae1131e2` 및 AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS.md, WORKLOG.md, FREE-ONLY-STRATEGY.md, CI, App.jsx, package.json, 열린 이슈 #1/#2 확인.
 - `src/listings.js` 추가: 매물 등록/수정/상태 변경/삭제, 검색 및 상태 필터를 순수 도메인 함수로 분리. 입력값 정규화와 필수값/유형/거래유형/길이/ID 중복/존재 여부를 검증하고 기존 객체를 변경하지 않도록 구현.
-- `tests/listings.test.js` 추가: Node 내장 `node:test` 기반 합성 fixture 20개 테스트. CRUD, 입력 검증, 검색 필드, 상태 필터, 조합 검색, 빈 결과, 불변성 검사 포함.
+- `tests/listings.test.js` 추가: Node 내장 `node:test` 기반 합성 fixture 21개 테스트. CRUD, 입력 검증, 검색 필드, 상태 필터, 조합 검색, 빈 결과, 불변성 검사 포함.
 - `src/App.jsx` 수정: 목록에서 매물 수정/삭제 UI 제공, 삭제 확인, 저장 시 입력 오류 표시, 기존 상태 보존, 검색/필터를 공통 도메인 로직에 연결. 데이터 저장은 기존 localStorage 한정이며 서버 동기화는 아님.
 - `src/style.css` 수정: 행별 수정/삭제 액션 및 폼 오류 스타일 추가.
 - `package.json`에 `npm test` 스크립트 추가. `.github/workflows/ci.yml`의 build job에서 앱 테스트 실행 후 production build. 기존 PostgreSQL RLS 13개 테스트와 mutation probe는 별도 `database-rls` job에서 유지.

@@ -21,7 +21,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
 | 매물 목록/검색/필터 | 앱 로직 검증 완료 | 매물명·ID·주소·담당자 검색 및 상태 필터, 조합 검색 자동 테스트 |
-| 매물 등록/수정/삭제/상태 변경 | UI + 로직 테스트 완료 | localStorage 기반 단일 브라우저 POC, 합성 데이터 테스트 20개 CI 통과 |
+| 매물 등록/수정/삭제/상태 변경 | UI + 로직 테스트 완료 | localStorage 기반 단일 브라우저 POC, 합성 데이터 테스트 21개 CI 통과 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
@@ -43,7 +43,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- 앱 레벨 매물 도메인 테스트 20개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
+- 앱 레벨 매물 도메인 테스트 21개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
 - 최종 구현 커밋 `cb517bcee65fc8873d1b9532fefb2c436eda9104`의 [GitHub Actions run #50590323548](https://github.com/useformotor10/real-estate-office/actions/runs/50590323548)에서 `build`와 `database-rls` 모두 success. `App-level listing workflow tests`, `Production build`, RLS 13개 테스트, mutation probe 각 step success 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
