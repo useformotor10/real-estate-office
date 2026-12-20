@@ -19,7 +19,7 @@ export const listingStorageKey = (officeId) => `real-office:listings:v1:${office
 export function createMockListingRepository(storage = globalThis.localStorage) {
   return {
     mode: 'mock',
-    list(officeId) {
+    async list(officeId) {
       if (!OFFICE_SEEDS[officeId]) throw new Error('접근할 수 없는 사무소 데이터입니다.');
       try {
         const saved = storage?.getItem(listingStorageKey(officeId));
@@ -29,7 +29,7 @@ export function createMockListingRepository(storage = globalThis.localStorage) {
         return OFFICE_SEEDS[officeId].map((item) => ({ ...item }));
       }
     },
-    save(officeId, listings) {
+    async save(officeId, listings) {
       if (!OFFICE_SEEDS[officeId]) throw new Error('접근할 수 없는 사무소 데이터입니다.');
       storage?.setItem(listingStorageKey(officeId), JSON.stringify(listings));
     }
