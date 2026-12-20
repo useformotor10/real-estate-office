@@ -44,3 +44,9 @@
 - [열린 이슈](https://github.com/useformotor10/real-estate-office/issues)
 - [작업 기록](https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md)
 - [결정 기록](https://github.com/useformotor10/real-estate-office/blob/main/docs/DECISIONS.md)
+
+## 대화창 운영 기능
+- 대화 프로토콜: `docs/CONVERSATION-PROTOCOL.md`
+- 웹 상황판 소스: `public/status.html`
+- 다음 작업: [이슈 #1 Supabase 인증·RLS](https://github.com/useformotor10/real-estate-office/issues/1), [이슈 #2 상황판 배포](https://github.com/useformotor10/real-estate-office/issues/2)
+- 실제 배포 URL: 아직 없음. Cloudflare Pages 연결 후 검증 예정.
