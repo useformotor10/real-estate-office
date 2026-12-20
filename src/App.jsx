@@ -14,7 +14,7 @@ function ListingTable({items,setStatus,onEdit,onDelete}) {
  </tbody></table></div>;
 }
 
-function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,repository}){
+function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
  const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:repository.list(context.office.id)}));
  const listings=listingState.officeId===context.office.id?listingState.items:repository.list(context.office.id);
@@ -75,7 +75,7 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
     {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:openCreate},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
     </div></section>
    </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input aria-label="매물 검색" placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select aria-label="매물 상태 필터" value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={openCreate}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
-   :page==='직원 및 권한'?<AuthWorkspace auth={auth} initialSession={session} onSignedOut={onLogout} onContextChange={onOfficeChange}/>:<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
+   :page==='직원 및 권한'?<AuthWorkspace auth={auth} initialSession={session} onSignedOut={onLogout} onContextChange={onContextChange}/>:<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
    <footer>REAL OFFICE <span>·</span> 고객 맞춤형 선행 개발 및 검증본 <span>·</span> 실제 고객 정보 입력 금지</footer></div>
   </main>
   {showAdd&&<div className="modal-backdrop" onClick={closeForm}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="listing-form-title" onSubmit={saveListing} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><h2 id="listing-form-title">{editingId?'매물 정보 수정':'신규 매물 등록'}</h2><p>{editingId?'변경할 매물 정보를 수정합니다.':'필수 정보를 입력해 매물을 추가합니다.'}</p></div><button type="button" className="icon-btn" onClick={closeForm}><X size={19}/></button></div>
@@ -127,5 +127,5 @@ export default function App(){
   return ()=>clearInterval(timer);
  },[auth,session]);
  if(!session||!context)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} onAuthenticated={authenticated} onSignedOut={logout} loginNotice={loginNotice}/></div></main></div>;
- return <WorkspaceApp auth={auth} session={session} context={context} offices={offices} onLogout={logout} onSessionExpired={expireSession} onOfficeChange={selectOffice} repository={repository}/>;
+ return <WorkspaceApp auth={auth} session={session} context={context} offices={offices} onLogout={logout} onSessionExpired={expireSession} onOfficeChange={selectOffice} onContextChange={setContext} repository={repository}/>;
 }
