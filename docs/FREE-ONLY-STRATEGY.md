@@ -32,7 +32,7 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 3. 브라우저 E2E: Playwright + Chromium 한 종류만 사용해 합성 매물 등록→수정→상태 변경→검색/필터→삭제, 새로고침 복원, localStorage 쓰기 실패 UX를 실제 UI에서 검증. 외부 호스트 요청은 테스트에서 차단.
 4. 권한 테스트: 사무소 A/B, owner/manager/agent/outsider fixture로 허용/거부 검증.
 5. 회귀 테스트: 발견한 버그마다 최소 재현 테스트를 추가.
-6. 통합 DB 테스트: 임시 PostgreSQL 또는 Supabase Free를 제한적으로 사용. 반복 시나리오 전체를 매번 외부 DB에 보내지 않는다.
+6. 통합 DB 테스트: GitHub Actions 내부 임시 PostgreSQL 서비스만 사용한다. 실제 Supabase 프로젝트/외부 DB에는 연결하지 않는다.
 7. CI: PR과 main push에서 테스트. 표준 public runner만 사용하고 중복 workflow를 줄인다.
 
 ## 5. 무료 한도 안전장치
@@ -40,7 +40,7 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 브라우저 E2E는 `ubuntu-latest` 표준 runner에서 Chromium만 설치한다. Playwright는 개발 의존성으로 버전을 고정하고, 테스트용 preview 서버/브라우저는 job 종료 시 폐기한다. 테스트 중 외부 호스트 요청은 차단한다.
 - Codespaces는 월 quota가 제한되어 있으므로 장시간 켜 두지 않고 꼭 필요할 때만 쓴다.
 - Cloudflare Pages 무료 빌드 한도에 가까워지지 않도록 중복 push/build를 줄인다.
-- Supabase Free 프로젝트는 낮은 활동이 일주일 지속되면 pause될 수 있다. 상용 운영 DB로 간주하지 않는다.
+- Supabase Free는 미래 후보일 뿐이며, 이 프로젝트에서는 실제 프로젝트를 만들거나 연결하지 않는다. $0·무료 한도·보안 검토와 사용자 승인 전까지 사용 금지.
 - 무료 플랜 정책이 바뀌면 구현 전에 공식 문서를 다시 확인한다.
 - 비용 발생 가능성이 있는 기능은 기본 비활성화하고 코드에서 mock을 기본값으로 둔다.
 
@@ -84,7 +84,7 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 실제 Supabase 프로젝트를 연결하지 않고 migration과 SECURITY DEFINER RPC를 GitHub Actions 임시 PostgreSQL에서 먼저 검증한다.
 - verified Auth email 기반 초대, 7일 만료, 1회 수락, 취소, 역할별 초대 권한을 DB에서 강제한다.
 - 이메일 전송 서비스나 유료 API를 사용하지 않는다. 초대 UUID는 관리자가 직접 전달해야 하며 자동 이메일은 보류한다.
-- 실제 Supabase Free 연결은 현재 무료 한도/일시중지 정책과 $0 조건 확인 전 보류한다. 사용량 초과 과금으로 넘어가지 않는다.
+- 실제 Supabase 연결은 별도 사용자 승인 전 보류한다. 사용량 초과 과금·유료 기능·Larger runner로 전환하지 않는다.
 
 
 ## 8. 브라우저 인증 mock의 경계
@@ -97,8 +97,8 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 ## 앱 인증 gate 및 저장소 adapter 경계
 - React 업무 UI는 공통 Auth provider가 유효한 메모리 세션과 사무소 context를 반환할 때만 렌더링한다. 로그인 전에는 업무 홈/매물/고객 등 모든 업무 기능이 숨겨진다.
 - mock 세션 TTL은 15분이며 만료/로그아웃 시 메모리 상태를 제거하고 로그인으로 돌아간다. 새로고침 시 mock 세션은 사라진다.
-- `src/providers/contracts.js`는 Auth provider의 비동기 세션/멤버십/초대 메서드와 listing repository의 비동기 list/save 메서드를 정의·검증한다. 화면은 구현체에 직접 의존하지 않는다.
-- 현재 adapter는 mock 전용. listing mock repository는 `real-office:listings:v1:<officeId>` namespace로 사무소별 브라우저 저장 데이터를 분리하고 합성 fixture만 사용한다.
+- `src/providers/contracts.js`는 Auth provider의 비동기 세션/멤버십/초대 메서드와 listing repository의 비동기 list/create/update/remove 메서드를 정의·검증한다. 화면은 구현체에 직접 의존하지 않는다.
+- 현재 adapter는 mock 전용. listing mock repository는 `real-office:mock-rpc:v1:<officeId>` namespace로 사무소별 브라우저 저장 데이터를 분리하고 합성 fixture만 사용한다.
 - localStorage namespace는 UI/테스트의 데이터 혼선을 막는 개발용 경계이지 보안 경계가 아니다. 실제 사무소 격리는 인증 서버와 DB RLS에서 강제되어야 하며, 이 단계에서는 실데이터를 저장하지 않는다.
 - Supabase adapter를 추가할 때는 같은 async contract를 구현하고 JWT/서버 권한/RLS 검증을 통과해야 한다. 실제 프로젝트 생성/연결은 $0 비용, 무료 한도, 보안, 계정 권한을 확인하고 사용자가 승인하기 전 금지.
 - GitHub Actions Public `ubuntu-latest` 표준 runner + 합성 fixture만 사용. Larger runner, 유료 API, 실제 외부 네트워크 요청, 사용자 PC/로컬 접근, 외부 연락 없음.
@@ -118,3 +118,12 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 신규 RPC adapter는 localStorage-backed mock simulator로만 실행한다. 네트워크 endpoint, JWT, PostgREST, 실제 Supabase 프로젝트는 존재하지 않는다.
 - GitHub Actions 공개 `ubuntu-latest` 표준 runner 외 별도 runner/service를 추가하지 않았다. PostgreSQL은 job 임시 서비스이며 run 종료 후 제거된다.
 - 브라우저 E2E는 외부 호스트 요청 차단을 유지한다. 테스트는 합성 `@example.test` 사용자와 합성 매물만 사용한다.
+
+
+## SQL adapter 준비도 검증 (2026-12-20)
+- PR #11 Actions [#50605879461](https://github.com/useformotor10/real-estate-office/actions/runs/50605879461): Node 55/55, Chromium 14/14, Vite build, PostgreSQL RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
+- 신규 SQL contract 검사는 기존 임시 PostgreSQL 16 서비스에 추가한 read-only assertion이다. 추가 서비스/유료 runner/API/외부 DB를 쓰지 않는다.
+- mock RPC 권한 테스트는 합성 membership/role을 주입한 시뮬레이션이다. 브라우저에서 전달한 userId/role은 신뢰할 수 없으며 실제 adapter는 검증된 Auth session JWT와 DB의 auth.uid()/RLS에 의존해야 한다.
+- 현재 schema에는 durable idempotency 저장소, listing_code unique, integer version column이 없다. assigned_user_id UUID를 위한 staff identity binding도 없다. 이를 해결하기 전 실제 server adapter 연결을 보류한다.
+- SQL listings CRUD는 PostgREST table operation이며 public listings_* RPC가 아니다. 초대 RPC의 procedure/argument/return shape는 별도 descriptor로 검사한다.
+- 실제 Supabase 프로젝트/JWT/PostgREST 연결 없이 $0 및 합성 데이터 조건을 유지한다.

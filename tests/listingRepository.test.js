@@ -11,20 +11,22 @@ function memoryStorage() {
   };
 }
 
-const newListing = { id: 'RO-SYNTHETIC', title: '해운대 전용 합성 매물', type: '아파트', deal: '매매', price: '5억', address: '합성시 해운대동', owner: '합성 담당자' };
+const newListing = { id: 'RO-SYNTHETIC', title: '해운대 전용 합성 매물', type: '아파트', deal: '매매', price: '5억', address: '합성시 해운대동', owner: '합성 담당자', assignedUserId: 'user-owner' };
+const haeundaeOwner = { userId: 'user-owner', officeId: 'office-haeundae', role: 'owner' };
+const suyeongOwner = { userId: 'user-second-owner', officeId: 'office-suyeong', role: 'owner' };
 
 test('매물 repository는 사무소별 합성 fixture와 CRUD 저장 범위를 분리한다', async () => {
   const storage = memoryStorage();
-  const repository = createMockListingRepository({ rpc: createMockListingRpcAdapter({ storage }) });
+  const repository = createMockListingRepository({ rpc: createMockListingRpcAdapter({ storage }), principal: haeundaeOwner });
   const haeundae = await repository.list('office-haeundae');
-  const suyeong = await repository.list('office-suyeong');
+  const suyeong = await repository.list('office-suyeong', { principal: suyeongOwner });
   assert.equal(haeundae.length, 5);
   assert.equal(suyeong.length, 2);
   assert.ok(haeundae.every((item) => item.id.startsWith('RO-')));
   assert.ok(suyeong.every((item) => item.id.startsWith('SY-')));
   await repository.create('office-haeundae', newListing, { idempotencyKey: 'repo-create' });
   assert.equal((await repository.list('office-haeundae')).length, 6);
-  assert.equal((await repository.list('office-suyeong')).length, 2);
+  assert.equal((await repository.list('office-suyeong', { principal: suyeongOwner })).length, 2);
   assert.notEqual(listingStorageKey('office-haeundae'), listingStorageKey('office-suyeong'));
 });
 

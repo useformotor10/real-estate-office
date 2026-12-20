@@ -46,3 +46,26 @@ test('사무소 전환 후 이전 사무소 매물은 새 화면에 나타나지
   await expect(page.locator('tbody tr').filter({ hasText: 'SY-26001' })).toBeVisible();
   await expect(page.locator('tbody tr').filter({ hasText: 'RO-26001' })).toHaveCount(0);
 });
+
+
+test('agent UI는 본인 배정 매물만 수정하고 삭제 권한은 제공하지 않는다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('합성 이메일').fill('agent@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
+
+  const ownRow = page.locator('tbody tr').filter({ hasText: 'RO-26003' });
+  const managerRow = page.locator('tbody tr').filter({ hasText: 'RO-26001' });
+  await expect(ownRow.getByRole('button', { name: '남구 대연동 신축 오피스텔 28㎡ 수정' })).toBeEnabled();
+  await expect(managerRow.getByRole('button', { name: '해운대구 우동 센텀파크 84㎡ 수정' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /삭제$/ })).toHaveCount(0);
+
+  const title = 'Agent 본인 배정 합성 매물';
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('매물명').fill(title);
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('real-office:mock-rpc:v1:office-haeundae') || '{}').items?.find((item) => item.title === 'Agent 본인 배정 합성 매물'));
+  expect(saved.assignedUserId).toBe('user-agent');
+});

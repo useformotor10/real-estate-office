@@ -9,15 +9,16 @@ import { filterListings } from './listings.js';
 
 const nav = [{label:'업무 홈',icon:LayoutDashboard},{label:'매물 관리',icon:Building2},{label:'고객 관리',icon:Users},{label:'상담 및 문자',icon:MessageSquare},{label:'지도 · 로드뷰',icon:Map},{label:'광고 관리',icon:Megaphone}];
 
-function ListingTable({items,setStatus,onEdit,onDelete}) {
+function ListingTable({items,setStatus,onEdit,onDelete,role,userId}) {
  return <div className="table-wrap" role="region" aria-label="매물 목록 가로 스크롤" tabIndex={0}><table><thead><tr><th>매물 정보</th><th>거래 유형</th><th>가격</th><th>담당자</th><th>상태</th><th>관리</th></tr></thead><tbody>
- {items.map(x=><tr key={x.id}><td><b className="listing-title">{x.title}</b><small className="listing-sub">{x.id} · {x.address}</small></td><td>{x.deal}</td><td className="price">{x.price||'미입력'}</td><td>{x.owner}</td><td><span className={'status '+(x.status==='광고중'?'live':x.status==='검토중'?'review':'paused')}>{x.status}</span></td><td><div className="row-actions"><select className="row-select" aria-label={x.title+" 상태 변경"} value={x.status} onChange={e=>setStatus(x.id,e.target.value)}><option>광고중</option><option>검토중</option><option>광고중지</option></select><button type="button" className="row-action" aria-label={x.title+" 수정"} onClick={()=>onEdit(x)}><Pencil size={13}/></button><button type="button" className="row-action danger" aria-label={x.title+" 삭제"} onClick={()=>onDelete(x.id)}><Trash2 size={13}/></button></div></td></tr>)}
+ {items.map(x=>{const canManage=['owner','manager'].includes(role);const canEdit=canManage||x.assignedUserId===userId;return <tr key={x.id}><td><b className="listing-title">{x.title}</b><small className="listing-sub">{x.id} · {x.address}</small></td><td>{x.deal}</td><td className="price">{x.price||'미입력'}</td><td>{x.owner}</td><td><span className={'status '+(x.status==='광고중'?'live':x.status==='검토중'?'review':'paused')}>{x.status}</span></td><td><div className="row-actions"><select className="row-select" aria-label={x.title+" 상태 변경"} value={x.status} disabled={!canEdit} onChange={e=>setStatus(x.id,e.target.value)}><option>광고중</option><option>검토중</option><option>광고중지</option></select><button type="button" className="row-action" aria-label={x.title+" 수정"} disabled={!canEdit} onClick={()=>onEdit(x)}><Pencil size={13}/></button>{canManage&&<button type="button" className="row-action danger" aria-label={x.title+" 삭제"} onClick={()=>onDelete(x.id)}><Trash2 size={13}/></button>}</div></td></tr>})}
  </tbody></table></div>;
 }
 
 function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
  const activeOfficeIdRef=useRef(context.office.id);
+ const pendingMutationRef=useRef(null);
  activeOfficeIdRef.current=context.office.id;
  const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:[],loaded:false}));
  const listings=listingState.officeId===context.office.id?listingState.items:[];
@@ -25,40 +26,47 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
   let active=true;
   setListingState({officeId:context.office.id,items:[],loaded:false});
   const officeId=context.office.id;
-  repository.list(officeId).then(items=>{if(active)setListingState({officeId,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
+  const principal={userId:session.user.id,officeId,role:context.role};
+  repository.list(officeId,{principal}).then(items=>{if(active)setListingState({officeId,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
   return ()=>{active=false;};
- },[context.office.id,repository]);
+ },[context.office.id,context.role,session.user.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[editingId,setEditingId]=useState(null),[formError,setFormError]=useState(''),[mobileNav,setMobileNav]=useState(false);
 
- const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});
+ const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name});
  const visible=useMemo(()=>filterListings(listings,{query,status:filter}),[listings,filter,query]);
  const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
- const emptyForm={title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'};
+ const emptyForm={title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name};
  function openCreate(){setEditingId(null);setForm(emptyForm);setFormError('');setShowAdd(true);}
  function openEdit(listing){setEditingId(listing.id);setForm({title:listing.title,type:listing.type,deal:listing.deal,price:listing.price||'',address:listing.address==='주소 미입력'?'':listing.address,owner:listing.owner});setFormError('');setShowAdd(true);}
- function closeForm(){setShowAdd(false);setEditingId(null);setFormError('');}
+ function closeForm(){setShowAdd(false);setEditingId(null);setFormError('');pendingMutationRef.current=null;}
  async function saveListing(e){
   e.preventDefault();
   const officeId=context.office.id;
-  const idempotencyKey='ui-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  const principal={userId:session.user.id,officeId,role:context.role};
+  const assignedUserId=({ '김민수':'user-owner','박지현':'user-manager','이준호':'user-agent','최서연':'user-second-owner','정다은':'user-multi-office' })[form.owner];
+  const requestFingerprint=JSON.stringify({officeId,editingId,form});
+  if(pendingMutationRef.current?.fingerprint!==requestFingerprint){
+   pendingMutationRef.current={fingerprint:requestFingerprint,key:'ui-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))};
+  }
+  const idempotencyKey=pendingMutationRef.current.key;
   try {
    const nextListings=editingId
-    ? await repository.update(officeId,editingId,form,{expectedVersion:listings.find(item=>item.id===editingId)?.version,idempotencyKey})
-    : await repository.create(officeId,{...form,id:'RO-'+Date.now().toString(36).toUpperCase()},{idempotencyKey});
+    ? await repository.update(officeId,editingId,form,{expectedVersion:listings.find(item=>item.id===editingId)?.version,idempotencyKey,principal})
+    : await repository.create(officeId,{...form,assignedUserId,id:'RO-'+Date.now().toString(36).toUpperCase()},{idempotencyKey,principal});
    if(activeOfficeIdRef.current!==officeId)return;
-   setListingState({officeId,items:nextListings,loaded:true});setStorageWarning(false);closeForm();setPage('매물 관리');
+   setListingState({officeId,items:nextListings,loaded:true});setStorageWarning(false);pendingMutationRef.current=null;closeForm();setPage('매물 관리');
   } catch(error){if(activeOfficeIdRef.current===officeId){setStorageWarning(error.code==='STORAGE_FAILURE');setFormError(error.message||'매물 정보를 확인해 주세요.');}}
  }
  async function setStatus(id,status){
   const officeId=context.office.id;const current=listings.find(item=>item.id===id);if(!current)return;
-  try{const next=await repository.update(officeId,id,{status},{expectedVersion:current.version,idempotencyKey:'status-'+id+'-'+current.version+'-'+status});if(activeOfficeIdRef.current===officeId){setListingState({officeId,items:next,loaded:true});setStorageWarning(false);}}
+  try{const next=await repository.update(officeId,id,{status},{expectedVersion:current.version,idempotencyKey:'status-'+id+'-'+current.version+'-'+status,principal:{userId:session.user.id,officeId,role:context.role}});if(activeOfficeIdRef.current===officeId){setListingState({officeId,items:next,loaded:true});setStorageWarning(false);}}
   catch(error){if(activeOfficeIdRef.current===officeId){setStorageWarning(error.code==='STORAGE_FAILURE');setFormError(error.message);}}
  }
  async function removeListing(id){
   const target=listings.find(item=>item.id===id);const officeId=context.office.id;
   if(target&&window.confirm('"'+target.title+'" 매물을 삭제할까요?')){
-   try{const next=await repository.remove(officeId,id,{expectedVersion:target.version,idempotencyKey:'delete-'+id+'-'+target.version});if(activeOfficeIdRef.current===officeId){setListingState({officeId,items:next,loaded:true});setStorageWarning(false);}}
+   try{const next=await repository.remove(officeId,id,{expectedVersion:target.version,idempotencyKey:'delete-'+id+'-'+target.version,principal:{userId:session.user.id,officeId,role:context.role}});if(activeOfficeIdRef.current===officeId){setListingState({officeId,items:next,loaded:true});setStorageWarning(false);}}
    catch(error){if(activeOfficeIdRef.current===officeId){setStorageWarning(error.code==='STORAGE_FAILURE');setFormError(error.message);}}
   }
  }
@@ -75,7 +83,7 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
    {storageWarning&&<div className="storage-alert" role="alert">브라우저 저장 공간에 기록하지 못했습니다. 변경 사항은 새로고침 후 사라질 수 있습니다.</div>}
    {page==='업무 홈'?<>
     <div className="stats">{stats.map((s,i)=><div className="stat-card" key={s.label}><div className="stat-top"><span>{s.label}</span><div className={'stat-icon c'+i}><s.icon size={18}/></div></div><strong>{s.value}<small>건</small></strong><p>{s.sub}</p></div>)}</div>
-    <div className="section-grid"><section className="panel listing-panel"><div className="panel-head"><div><h2>최근 매물</h2><p>최근 등록 및 수정된 매물입니다.</p></div><button className="text-btn" onClick={()=>setPage('매물 관리')}>전체 보기 <ArrowUpRight size={15}/></button></div><ListingTable items={listings.slice(0,4)} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing}/></section>
+    <div className="section-grid"><section className="panel listing-panel"><div className="panel-head"><div><h2>최근 매물</h2><p>최근 등록 및 수정된 매물입니다.</p></div><button className="text-btn" onClick={()=>setPage('매물 관리')}>전체 보기 <ArrowUpRight size={15}/></button></div><ListingTable items={listings.slice(0,4)} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing} role={context.role} userId={session.user.id}/></section>
     <section className="panel task-panel"><div className="panel-head"><div><h2>오늘 확인할 업무</h2><p>처리가 필요한 항목을 확인하세요.</p></div><span className="count-pill">3건</span></div>
     <div className="task"><div className="task-icon amber"><Clock3 size={17}/></div><div><b>신규 매물 정보 검토</b><small>검토중 매물 1건 · 매물 관리</small></div><ChevronDown size={16}/></div>
     <div className="task"><div className="task-icon blue"><MessageSquare size={17}/></div><div><b>고객 상담 후속 연락</b><small>연락 예정 고객 2명 · 고객 관리</small></div><ChevronDown size={16}/></div>
@@ -84,7 +92,7 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
     <section className="panel quick-panel"><div className="panel-head"><div><h2>빠른 업무</h2><p>자주 사용하는 메뉴로 바로 이동합니다.</p></div></div><div className="quick-grid">
     {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:openCreate},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
     </div></section>
-   </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input aria-label="매물 검색" placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select aria-label="매물 상태 필터" value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={openCreate}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
+   </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input aria-label="매물 검색" placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select aria-label="매물 상태 필터" value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={openCreate}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing} role={context.role} userId={session.user.id}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
    :page==='직원 및 권한'?<AuthWorkspace auth={auth} initialSession={session} onSignedOut={onLogout} onContextChange={onContextChange}/>:<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
    <footer>REAL OFFICE <span>·</span> 고객 맞춤형 선행 개발 및 검증본 <span>·</span> 실제 고객 정보 입력 금지</footer></div>
   </main>
@@ -93,7 +101,7 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
    <div className="form-row"><label>매물 유형<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option>아파트</option><option>오피스텔</option><option>상가</option><option>주택</option><option>사무실</option><option>토지</option></select></label><label>거래 유형<select value={form.deal} onChange={e=>setForm({...form,deal:e.target.value})}><option>매매</option><option>전세</option><option>월세</option></select></label></div>
    <label>가격 정보<input maxLength={80} placeholder="예: 3억 5,000만 또는 보증금 2,000 / 월 100" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label>
    <label>주소<input maxLength={200} placeholder="주소 입력" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
-   <label>담당 직원<select value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})}><option>김민수</option><option>박지현</option><option>이준호</option></select></label>
+   <label>담당 직원<select value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})}>{(['owner','manager'].includes(context.role)?['김민수','박지현','이준호','정다은','최서연']:[session.user.name]).map(name=><option key={name}>{name}</option>)}</select></label>
    {formError&&<p className="form-error" role="alert">{formError}</p>}<div className="modal-note"><AlertCircle size={15}/> {editingId?'수정 시 기존 매물 상태는 유지됩니다.':"등록 후 상태는 '검토중'으로 설정됩니다."}</div><div className="modal-actions"><button type="button" className="secondary" onClick={closeForm}>취소</button><button className="primary" type="submit">{editingId?'변경 저장':'매물 추가'}</button></div>
   </form></div>}
  </div>;

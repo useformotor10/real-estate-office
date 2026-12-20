@@ -27,7 +27,7 @@
 ## 2026-12-20 — 무료 테스트 자동화
 - **상태:** 채택
 - **결정:** 합성 데이터 기반 단위/통합/브라우저 테스트를 GitHub Actions 공개 저장소 표준 러너에서 실행한다. 반복 권한 테스트는 mock fixture/임시 DB를 우선한다.
-- **영향:** Supabase Free는 RLS 통합 검증 등 꼭 필요한 경우에만 사용하고 Free project pause/quota를 감안한다.
+- **영향:** 실제 Supabase Free 프로젝트는 생성/연결하지 않는다. 실제 연결은 $0 한도·보안 검토·명시적 승인 전 금지하고 CI는 임시 PostgreSQL로만 검증한다.
 
 ## 2026-12-20 — AI 협업 운영 프로토콜
 - **상태:** 채택
@@ -66,7 +66,7 @@
 - **맥락:** 이전 로그인 UI는 직원/권한 메뉴에만 존재해 매물·고객 등 업무 화면이 로그인 없이 노출되는 구조였다. 단일 office mock은 멀티 사무소 사용자와 사무소별 매물 범위를 검증하지 못했다.
 - **결정:** React 앱 진입점에 공통 mock session gate를 두고 세션이 없거나 만료되면 업무 셸 전체를 렌더링하지 않는다. 세션 TTL은 15분이며 로그아웃/만료 시 메모리 상태를 초기화한다.
 - **복수 사무소:** `multi-office@example.test`는 해운대 agent와 수영 manager 멤버십을 갖는 합성 사용자로 fixture한다. 선택된 사무소의 role/context와 매물 목록이 함께 전환된다.
-- **adapter:** Auth provider와 listing repository를 별도 주입 경계로 분리한다. UI가 Supabase SDK에 직접 의존하지 않도록 하고 listing repository는 비동기 list/save 계약을 사용해 추후 RPC 기반 adapter로 교체 가능하게 한다.
+- **adapter:** Auth provider와 listing repository를 별도 주입 경계로 분리한다. UI가 Supabase SDK에 직접 의존하지 않도록 하고 listing repository는 비동기 list/create/update/remove 계약을 사용해 추후 RPC 기반 adapter로 교체 가능하게 한다.
 - **저장 범위:** 현재는 officeId별 localStorage namespace를 쓰는 mock repository뿐이다. 이는 보안 경계가 아니며 실고객/실운영 데이터에 사용하지 않는다. 실제 격리는 서버 인증과 RLS가 담당해야 한다.
 - **대안/제외:** 이번 단계에서 실제 Supabase 프로젝트/Auth/JWT/PostgREST, 이메일 발송, 외부 API, server-side listing CRUD를 연결하지 않는다. $0 비용 및 사용자 승인 조건을 유지한다.
 - **영향:** 로그인 전 업무 화면 노출을 막고 mock 환경에서 office switch/data-scope 회귀를 자동 테스트할 수 있다. 실서비스 수준의 보안/동기화 완료를 의미하지 않는다.
@@ -74,7 +74,7 @@
 
 ## 2026-12-20 — 매물 저장용 mock RPC 계약과 충돌 제어
 - **상태:** mock 구현 및 자동 테스트 추가. PR/main CI 검증 결과는 WORKLOG에 기록.
-- **맥락:** 기존 async listing repository는 office-scoped list/save만 제공했고, CRUD 재요청·동시 수정·지연 응답·저장 실패 재시도 의미가 명확하지 않았다.
+- **맥락:** 기존 async listing repository는 office-scoped async CRUD만 제공했고, CRUD 재요청·동시 수정·지연 응답·저장 실패 재시도 의미가 명확하지 않았다.
 - **결정:** UI와 저장 구현 사이에 `list/create/update/remove` async repository 계약을 둔다. 현재 구현은 procedure 기반 mock RPC adapter로 연결하며 실제 endpoint나 vendor SDK는 사용하지 않는다.
 - **무결성:** create/update/delete 요청에는 idempotency key를 사용한다. 각 매물에는 version을 두고 update/delete는 expectedVersion을 검사해 낡은 쓰기를 CONFLICT로 거부한다. 실패한 요청은 성공 cache에 기록하지 않아 같은 요청 키로 안전하게 재시도할 수 있다.
 - **비동기 경계:** officeId를 각 RPC 요청에 명시하고 UI는 응답 시점의 active office와 요청 office가 일치할 때만 결과를 반영한다. office 전환 전 요청의 늦은 응답은 새 office 상태를 덮지 않는다.
@@ -90,3 +90,14 @@
 - **실패 처리:** 저장 실패는 UI 변경을 확정하지 않고 오류를 남겨 재시도할 수 있게 한다. office 전환 전 시작한 요청의 늦은 응답은 active office 확인 후 UI 적용에서 제외한다.
 - **검증:** main Actions #50603164821에서 Node 42/42, Chromium 13/13, RLS 13/13, invitation RPC 13/13, mutation probe/rollback PASS.
 - **한계:** localStorage-backed mock은 RPC semantics와 UI 경계를 시험하는 simulator이지 server persistence/security가 아니다. 실제 Auth/JWT/PostgREST/RLS enforcement와 multi-device sync는 미검증.
+
+
+## 2026-12-20 — SQL contract parity 및 실제 서버 adapter 차단 기준
+- **상태:** mock parity/SQL catalog 자동 검증 완료. 실제 server adapter는 차단 상태.
+- **결정:** 현재 listings CRUD는 SQL에 정의된 public.listings 테이블의 PostgREST 작업으로 모델링한다. 존재하지 않는 listings_create/update/delete SQL RPC를 호출한다고 가정하지 않는다. 초대는 create_office/invite_office_member/accept_office_invitation/revoke_office_invitation RPC descriptor로 signature와 반환형을 고정한다.
+- **권한:** SQL RLS와 동일하게 owner/manager는 자기 사무소 매물 관리, agent는 본인 assigned_user_id 매물 생성/수정, agent delete 금지. mock principal/membership은 합성 테스트 전용이며 실제 보안 판단은 서버 JWT auth.uid()와 RLS가 수행해야 한다.
+- **데이터 매핑:** UI status 광고중/검토중/광고중지를 SQL active/review/paused로 매핑. UI listing ID는 listing_code, DB PK는 UUID. 직원 display name은 assigned_user_id UUID와 별도 매핑이 필요.
+- **무결성:** mock은 payload-bound idempotency key와 version conflict를 검증한다. 실제 SQL에는 durable idempotency key 저장소/unique constraint와 integer version column이 없으며 listing_code도 nullable/non-unique다. updated_at trigger는 있지만 server-side CAS 및 중복 요청 영속성은 별도 구현 필요.
+- **Auth gap:** SQL create_office는 있으나 현재 Auth provider contract에는 createOffice가 없다. invite/accept/revoke mock 반환형은 SQL UUID/UUID/boolean과 다르다. 실제 provider adapter에 result normalization 필요.
+- **대안/제외:** 실제 Supabase project/JWT/PostgREST/외부 API를 연결하지 않는다. $0, 공개 ubuntu-latest standard runner, 합성 데이터만 사용한다.
+- **검증:** PR #11 Actions #50605879461에서 Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback, build 모두 PASS.

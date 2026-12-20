@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+  AUTH_RPC_CONTRACT, LISTING_STATUS_TO_SQL, LISTING_STATUS_FROM_SQL,
+  DEAL_TYPE_TO_SQL, encodeListingForSql, decodeListingFromSql,
+  canPerformListingOperation, SERVER_ADAPTER_READINESS
+} from '../src/repositories/sqlContract.js';
+
+const uuid = '10000000-0000-4000-8000-000000000001';
+const actor = '00000000-0000-4000-8000-000000000001';
+
+test('UI 상태/거래유형을 현재 SQL enum/check 값으로 왕복 매핑한다', () => {
+  assert.deepEqual(LISTING_STATUS_TO_SQL, { '광고중': 'active', '검토중': 'review', '광고중지': 'paused' });
+  assert.equal(LISTING_STATUS_FROM_SQL.active, '광고중');
+  assert.equal(DEAL_TYPE_TO_SQL['매매'], 'sale');
+  assert.equal(DEAL_TYPE_TO_SQL['전세'], 'lease');
+  assert.equal(DEAL_TYPE_TO_SQL['월세'], 'rent');
+  assert.equal(LISTING_STATUS_FROM_SQL.draft, undefined);
+  assert.equal(LISTING_STATUS_FROM_SQL.closed, undefined);
+});
+
+test('SQL row encoder는 UI 표시 ID와 DB UUID 및 사용자 identity를 분리한다', () => {
+  const row = encodeListingForSql({
+    id: 'RO-SYN-01', title: '합성 매물', type: '아파트', deal: '매매',
+    price: '5억', address: '합성시 테스트동', status: '검토중'
+  }, { officeId: uuid, assignedUserId: actor, createdBy: actor });
+  assert.equal(row.listing_code, 'RO-SYN-01');
+  assert.equal(row.office_id, uuid);
+  assert.equal(row.assigned_user_id, actor);
+  assert.equal(row.created_by, actor);
+  assert.equal(row.status, 'review');
+  assert.equal(row.deal_type, 'sale');
+  assert.equal('id' in row, false);
+});
+
+test('SQL row decoder maps UUID, listing_code, status and timestamps to UI contract', () => {
+  const listing = decodeListingFromSql({
+    id: actor, office_id: uuid, listing_code: 'RO-SYN-02', title: '합성',
+    property_type: '오피스텔', deal_type: 'lease', price_text: '2억',
+    address_text: '합성시', status: 'paused', assigned_user_id: actor,
+    created_by: actor, updated_at: '2026-12-20T00:00:00Z'
+  }, { assignedUserName: '합성 직원' });
+  assert.equal(listing.id, 'RO-SYN-02');
+  assert.equal(listing.serverId, actor);
+  assert.equal(listing.status, '광고중지');
+  assert.equal(listing.deal, '전세');
+  assert.equal(listing.owner, '합성 직원');
+  assert.equal(listing.updatedAt, '2026-12-20T00:00:00Z');
+});
+
+test('SQL codec는 UI에 없는 DB 상태와 잘못된 identity를 조용히 변환하지 않는다', () => {
+  assert.throws(() => encodeListingForSql({ id: 'x', title: 'x', type: '아파트', deal: '매매', status: '종료' }, { officeId: uuid, assignedUserId: actor, createdBy: actor }), { code: 'UNSUPPORTED_LISTING_STATUS' });
+  assert.throws(() => encodeListingForSql({ id: 'x', title: 'x', type: '아파트', deal: '매매' }, { officeId: 'office-haeundae', assignedUserId: actor, createdBy: actor }), { code: 'INVALID_SERVER_IDENTITY' });
+  assert.throws(() => encodeListingForSql({ id: 'x', title: 'x', type: '아파트', deal: '기타' }, { officeId: uuid, assignedUserId: actor, createdBy: actor }), { code: 'UNSUPPORTED_DEAL_TYPE' });
+  assert.throws(() => decodeListingFromSql({ status: 'closed', deal_type: 'sale' }), { code: 'UNSUPPORTED_SERVER_STATUS' });
+});
+
+test('mock 권한 matrix는 listings RLS의 owner/manager/agent 규칙을 그대로 표현한다', () => {
+  for (const role of ['owner','manager']) {
+    for (const operation of ['list','create','update','delete']) {
+      assert.equal(canPerformListingOperation({ operation, role, actorUserId: actor, assignedUserId: 'other-user' }), true);
+    }
+  }
+  assert.equal(canPerformListingOperation({ operation: 'list', role: 'agent', actorUserId: actor }), true);
+  assert.equal(canPerformListingOperation({ operation: 'create', role: 'agent', actorUserId: actor, assignedUserId: actor }), true);
+  assert.equal(canPerformListingOperation({ operation: 'update', role: 'agent', actorUserId: actor, assignedUserId: actor }), true);
+  assert.equal(canPerformListingOperation({ operation: 'create', role: 'agent', actorUserId: actor, assignedUserId: 'other-user' }), false);
+  assert.equal(canPerformListingOperation({ operation: 'update', role: 'agent', actorUserId: actor, assignedUserId: 'other-user' }), false);
+  assert.equal(canPerformListingOperation({ operation: 'delete', role: 'agent', actorUserId: actor, assignedUserId: actor }), false);
+  assert.equal(canPerformListingOperation({ operation: 'delete', role: 'outsider', actorUserId: actor }), false);
+});
+
+test('Auth RPC descriptor names, argument order and return types match SQL migration', async () => {
+  const sql = await readFile(new URL('../supabase/migrations/20261220000200_office_invitations.sql', import.meta.url), 'utf8');
+  for (const contract of Object.values(AUTH_RPC_CONTRACT)) {
+    const signature = new RegExp('function public\\.' + contract.procedure + '\\s*\\(([^)]*)\\)\\s*returns\\s+(' + contract.returns + ')', 'i');
+    const match = sql.match(signature);
+    assert.ok(match, 'SQL function signature mismatch: ' + contract.procedure);
+    let previousIndex = -1;
+    for (const arg of contract.args) {
+      const index = match[1].indexOf(arg);
+      assert.ok(index > previousIndex, 'SQL argument order mismatch for ' + contract.procedure);
+      previousIndex = index;
+    }
+  }
+  assert.match(sql, /revoke all on function public\.invite_office_member\(uuid,text,text\) from public,anon,authenticated/i);
+  assert.match(sql, /grant execute on function public\.invite_office_member\(uuid,text,text\) to authenticated/i);
+});
+
+test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/unique listing code/assignee binding을 차단 항목으로 표시한다', async () => {
+  const schema = await readFile(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
+  assert.match(schema, /listing_code text,/i);
+  assert.doesNotMatch(schema, /unique\s*\(\s*listing_code\s*\)/i);
+  assert.match(schema, /assigned_user_id uuid references auth\.users\(id\)/i);
+  assert.doesNotMatch(schema, /idempotency/i);
+  assert.match(SERVER_ADAPTER_READINESS.idempotency, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.listingCodeUniqueness, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.trustedIdentity, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /BLOCKED/);
+  const provider = await readFile(new URL('../src/providers/contracts.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(provider, /createOffice/);
+  const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
+  assert.match(auth, /async inviteMember/);
+  assert.match(auth, /return \{ \.\.\.invitation \}/);
+  assert.match(auth, /async acceptInvitation/);
+  assert.match(auth, /return this\.getContext\(\)/);
+  assert.match(auth, /async revokeInvitation/);
+  assert.doesNotMatch(auth, /async createOffice/);
+});
