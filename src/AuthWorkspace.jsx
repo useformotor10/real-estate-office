@@ -58,7 +58,7 @@ export default function AuthWorkspace({ auth, initialSession = null, onAuthentic
     </form> : <>
       <div className="auth-session">
         <div><b>{session.user.name}</b><small>{session.user.email} · 이메일 인증 상태: {session.user.verified ? '확인됨(합성)' : '미확인'}</small></div>
-        <button type="button" className="secondary" onClick={logout}>로그아웃</button>
+        
       </div>
       <div className="auth-context">
         <label>접속 사무소<select aria-label="접속 사무소 선택" value={context?.office.id || ''} onChange={e=>chooseOffice(e.target.value)}>{offices.map(item=><option key={item.id} value={item.id}>{item.name} · {item.role}</option>)}</select></label>
