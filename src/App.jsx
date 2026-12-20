@@ -18,6 +18,7 @@ function ListingTable({items,setStatus,onEdit,onDelete,role,userId}) {
 function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
  const activeOfficeIdRef=useRef(context.office.id);
+ const pendingMutationRef=useRef(null);
  activeOfficeIdRef.current=context.office.id;
  const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:[],loaded:false}));
  const listings=listingState.officeId===context.office.id?listingState.items:[];
@@ -38,19 +39,23 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
  const emptyForm={title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name};
  function openCreate(){setEditingId(null);setForm(emptyForm);setFormError('');setShowAdd(true);}
  function openEdit(listing){setEditingId(listing.id);setForm({title:listing.title,type:listing.type,deal:listing.deal,price:listing.price||'',address:listing.address==='주소 미입력'?'':listing.address,owner:listing.owner});setFormError('');setShowAdd(true);}
- function closeForm(){setShowAdd(false);setEditingId(null);setFormError('');}
+ function closeForm(){setShowAdd(false);setEditingId(null);setFormError('');pendingMutationRef.current=null;}
  async function saveListing(e){
   e.preventDefault();
   const officeId=context.office.id;
   const principal={userId:session.user.id,officeId,role:context.role};
   const assignedUserId=({ '김민수':'user-owner','박지현':'user-manager','이준호':'user-agent','최서연':'user-second-owner','정다은':'user-multi-office' })[form.owner];
-  const idempotencyKey='ui-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  const requestFingerprint=JSON.stringify({officeId,editingId,form});
+  if(pendingMutationRef.current?.fingerprint!==requestFingerprint){
+   pendingMutationRef.current={fingerprint:requestFingerprint,key:'ui-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))};
+  }
+  const idempotencyKey=pendingMutationRef.current.key;
   try {
    const nextListings=editingId
     ? await repository.update(officeId,editingId,form,{expectedVersion:listings.find(item=>item.id===editingId)?.version,idempotencyKey,principal})
     : await repository.create(officeId,{...form,assignedUserId,id:'RO-'+Date.now().toString(36).toUpperCase()},{idempotencyKey,principal});
    if(activeOfficeIdRef.current!==officeId)return;
-   setListingState({officeId,items:nextListings,loaded:true});setStorageWarning(false);closeForm();setPage('매물 관리');
+   setListingState({officeId,items:nextListings,loaded:true});setStorageWarning(false);pendingMutationRef.current=null;closeForm();setPage('매물 관리');
   } catch(error){if(activeOfficeIdRef.current===officeId){setStorageWarning(error.code==='STORAGE_FAILURE');setFormError(error.message||'매물 정보를 확인해 주세요.');}}
  }
  async function setStatus(id,status){

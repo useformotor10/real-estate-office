@@ -74,9 +74,15 @@ test('mock 권한 matrix는 listings RLS의 owner/manager/agent 규칙을 그대
 test('Auth RPC descriptor names, argument order and return types match SQL migration', async () => {
   const sql = await readFile(new URL('../supabase/migrations/20261220000200_office_invitations.sql', import.meta.url), 'utf8');
   for (const contract of Object.values(AUTH_RPC_CONTRACT)) {
-    assert.match(sql, new RegExp('function public\\.' + contract.procedure + '\\s*\\('));
-    assert.match(sql, new RegExp('returns\\s+' + contract.returns, 'i'));
-    for (const arg of contract.args) assert.ok(sql.includes(arg), 'missing SQL RPC argument ' + arg);
+    const signature = new RegExp('function public\\.' + contract.procedure + '\\s*\\(([^)]*)\\)\\s*returns\\s+(' + contract.returns + ')', 'i');
+    const match = sql.match(signature);
+    assert.ok(match, 'SQL function signature mismatch: ' + contract.procedure);
+    let previousIndex = -1;
+    for (const arg of contract.args) {
+      const index = match[1].indexOf(arg);
+      assert.ok(index > previousIndex, 'SQL argument order mismatch for ' + contract.procedure);
+      previousIndex = index;
+    }
   }
   assert.match(sql, /revoke all on function public\.invite_office_member\(uuid,text,text\) from public,anon,authenticated/i);
   assert.match(sql, /grant execute on function public\.invite_office_member\(uuid,text,text\) to authenticated/i);
@@ -91,4 +97,15 @@ test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/uniqu
   assert.match(SERVER_ADAPTER_READINESS.idempotency, /BLOCKED/);
   assert.match(SERVER_ADAPTER_READINESS.listingCodeUniqueness, /BLOCKED/);
   assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.trustedIdentity, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /BLOCKED/);
+  const provider = await readFile(new URL('../src/providers/contracts.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(provider, /createOffice/);
+  const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
+  assert.match(auth, /async inviteMember/);
+  assert.match(auth, /return \{ \.\.\.invitation \}/);
+  assert.match(auth, /async acceptInvitation/);
+  assert.match(auth, /return this\.getContext\(\)/);
+  assert.match(auth, /async revokeInvitation/);
+  assert.doesNotMatch(auth, /async createOffice/);
 });

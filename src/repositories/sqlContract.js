@@ -111,9 +111,11 @@ export const SERVER_ADAPTER_READINESS = Object.freeze({
   transport: 'not-implemented',
   authentication: 'JWT auth.uid() must be supplied by the trusted Supabase client session',
   listingCrud: 'PostgREST table CRUD on public.listings; no public listings_* SQL RPC exists',
+  trustedIdentity: 'BLOCKED until real Auth provider obtains auth.uid() from the verified session; never trust browser-supplied role/userId',
   idempotency: 'BLOCKED: no durable request-key table/unique constraint in current SQL schema',
   optimisticConcurrency: 'PARTIAL: updated_at trigger exists and can be used as conditional PostgREST filter; no integer version column',
   listingCodeUniqueness: 'BLOCKED: listing_code is nullable and not unique in current SQL schema',
   assigneeIdentity: 'BLOCKED: UI currently selects a display name; server writes require assigned_user_id UUID',
-  invitationRpc: 'create_office, invite_office_member, accept_office_invitation, revoke_office_invitation'
+  invitationRpc: 'create_office, invite_office_member, accept_office_invitation, revoke_office_invitation',
+  authProviderCompatibility: 'BLOCKED: provider contract lacks createOffice; mock invite/accept/revoke return shapes differ from SQL UUID/UUID/boolean results'
 });

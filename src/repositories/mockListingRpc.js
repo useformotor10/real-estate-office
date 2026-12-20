@@ -9,6 +9,11 @@ const OWNER_BY_NAME = Object.freeze({
   '정다은': 'user-multi-office'
 });
 
+const OFFICE_MEMBERSHIPS = Object.freeze({
+  'office-haeundae': Object.freeze({ 'user-owner': 'owner', 'user-manager': 'manager', 'user-agent': 'agent', 'user-multi-office': 'agent' }),
+  'office-suyeong': Object.freeze({ 'user-second-owner': 'owner', 'user-multi-office': 'manager' })
+});
+
 const SEEDS = {
   'office-haeundae': [
     {id:'RO-26001',title:'해운대구 우동 센텀파크 84㎡',type:'아파트',price:'6억 8,000만',deal:'매매',status:'광고중',owner:'김민수',assignedUserId:'user-owner',address:'부산 해운대구 우동'},
@@ -41,8 +46,9 @@ export function createMockListingRpcAdapter({ storage = globalThis.localStorage,
   let nextPostCommitFailure = null;
 
   function authorize(officeId, operation, principal, listing = null) {
-    if (!principal?.userId || principal.officeId !== officeId) {
-      throw rpcError('FORBIDDEN', '인증된 사무소 구성원만 요청할 수 있습니다.');
+    const membershipRole = OFFICE_MEMBERSHIPS[officeId]?.[principal?.userId];
+    if (!principal?.userId || principal.officeId !== officeId || membershipRole !== principal.role) {
+      throw rpcError('FORBIDDEN', '인증된 사무소 구성원과 실제 사무소 역할이 일치해야 합니다.');
     }
     if (!canPerformListingOperation({
       operation,
