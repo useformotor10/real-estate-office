@@ -138,9 +138,9 @@ test('atomic listing SQL RPCs bind auth.uid, ledger and mutation in one transact
     ['update_listing_idempotent', 'uuid,uuid,uuid,bigint,jsonb'],
     ['delete_listing_idempotent', 'uuid,uuid,uuid,bigint']
   ]) {
-    assert.match(migration, new RegExp('function public\\\\.' + name + '\\\\s*\\\\('));
-    assert.match(migration, new RegExp('revoke all on function public\\\\.' + name + '\\\\(' + signature.replaceAll(',', ',') + '\\\\) from public, anon, authenticated', 'i'));
-    assert.match(migration, new RegExp('grant execute on function public\\\\.' + name + '\\\\(' + signature.replaceAll(',', ',') + '\\\\) to authenticated', 'i'));
+    assert.ok(migration.includes(`function public.${name}(`), 'missing public mutation RPC: ' + name);
+    assert.ok(migration.includes(`revoke all on function public.${name}(${signature}) from public, anon, authenticated`), 'missing public revoke: ' + name);
+    assert.ok(migration.includes(`grant execute on function public.${name}(${signature}) to authenticated`), 'missing authenticated grant: ' + name);
   }
   assert.match(migration, /caller_id uuid := \\(select auth\\.uid\\(\\)\\)/i);
   assert.match(migration, /on conflict on constraint listing_request_idempotency_scope_uidx do nothing/i);
@@ -152,6 +152,7 @@ test('atomic listing SQL RPCs bind auth.uid, ledger and mutation in one transact
   assert.match(migration, /AGENT_MUST_CREATE_OWN_ASSIGNED_LISTING/i);
   assert.match(migration, /LISTING_DELETE_FORBIDDEN/i);
   assert.doesNotMatch(migration, /grant execute on function private\\.mutate_listing_atomically/i);
+  assert.match(migration, /revoke insert, update, delete on table public\\.listings from public, anon, authenticated/i);
 
   const sqlTests = await readFile(new URL('../supabase/tests/atomic_listing_rpc_ci_test.sql', import.meta.url), 'utf8');
   for (const marker of ['ATOMIC-01 PASS','ATOMIC-02 PASS','ATOMIC-03 PASS','ATOMIC-04 PASS','ATOMIC-09 PASS','ATOMIC-10 PASS']) {
