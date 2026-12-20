@@ -3,6 +3,11 @@
 -- and its durable idempotency result. CI-only verification uses ephemeral PostgreSQL.
 begin;
 
+-- Once atomic RPCs exist, authenticated clients must not bypass the ledger
+-- through direct PostgREST table writes. SELECT remains available under RLS.
+revoke insert, update, delete on table public.listings from public, anon, authenticated;
+grant select on table public.listings to authenticated;
+
 -- pgcrypto is created by the base schema. Resolve its installed schema rather
 -- than assuming public vs extensions (Supabase installations vary).
 create or replace function private.listing_request_sha256(p_payload jsonb)
