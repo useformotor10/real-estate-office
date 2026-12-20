@@ -90,3 +90,14 @@
 - **실패 처리:** 저장 실패는 UI 변경을 확정하지 않고 오류를 남겨 재시도할 수 있게 한다. office 전환 전 시작한 요청의 늦은 응답은 active office 확인 후 UI 적용에서 제외한다.
 - **검증:** main Actions #50603164821에서 Node 42/42, Chromium 13/13, RLS 13/13, invitation RPC 13/13, mutation probe/rollback PASS.
 - **한계:** localStorage-backed mock은 RPC semantics와 UI 경계를 시험하는 simulator이지 server persistence/security가 아니다. 실제 Auth/JWT/PostgREST/RLS enforcement와 multi-device sync는 미검증.
+
+
+## 2026-12-20 — SQL contract parity 및 실제 서버 adapter 차단 기준
+- **상태:** mock parity/SQL catalog 자동 검증 완료. 실제 server adapter는 차단 상태.
+- **결정:** 현재 listings CRUD는 SQL에 정의된 public.listings 테이블의 PostgREST 작업으로 모델링한다. 존재하지 않는 listings_create/update/delete SQL RPC를 호출한다고 가정하지 않는다. 초대는 create_office/invite_office_member/accept_office_invitation/revoke_office_invitation RPC descriptor로 signature와 반환형을 고정한다.
+- **권한:** SQL RLS와 동일하게 owner/manager는 자기 사무소 매물 관리, agent는 본인 assigned_user_id 매물 생성/수정, agent delete 금지. mock principal/membership은 합성 테스트 전용이며 실제 보안 판단은 서버 JWT auth.uid()와 RLS가 수행해야 한다.
+- **데이터 매핑:** UI status 광고중/검토중/광고중지를 SQL active/review/paused로 매핑. UI listing ID는 listing_code, DB PK는 UUID. 직원 display name은 assigned_user_id UUID와 별도 매핑이 필요.
+- **무결성:** mock은 payload-bound idempotency key와 version conflict를 검증한다. 실제 SQL에는 durable idempotency key 저장소/unique constraint와 integer version column이 없으며 listing_code도 nullable/non-unique다. updated_at trigger는 있지만 server-side CAS 및 중복 요청 영속성은 별도 구현 필요.
+- **Auth gap:** SQL create_office는 있으나 현재 Auth provider contract에는 createOffice가 없다. invite/accept/revoke mock 반환형은 SQL UUID/UUID/boolean과 다르다. 실제 provider adapter에 result normalization 필요.
+- **대안/제외:** 실제 Supabase project/JWT/PostgREST/외부 API를 연결하지 않는다. $0, 공개 ubuntu-latest standard runner, 합성 데이터만 사용한다.
+- **검증:** PR #11 Actions #50605879461에서 Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback, build 모두 PASS.

@@ -118,3 +118,12 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 신규 RPC adapter는 localStorage-backed mock simulator로만 실행한다. 네트워크 endpoint, JWT, PostgREST, 실제 Supabase 프로젝트는 존재하지 않는다.
 - GitHub Actions 공개 `ubuntu-latest` 표준 runner 외 별도 runner/service를 추가하지 않았다. PostgreSQL은 job 임시 서비스이며 run 종료 후 제거된다.
 - 브라우저 E2E는 외부 호스트 요청 차단을 유지한다. 테스트는 합성 `@example.test` 사용자와 합성 매물만 사용한다.
+
+
+## SQL adapter 준비도 검증 (2026-12-20)
+- PR #11 Actions [#50605879461](https://github.com/useformotor10/real-estate-office/actions/runs/50605879461): Node 55/55, Chromium 14/14, Vite build, PostgreSQL RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
+- 신규 SQL contract 검사는 기존 임시 PostgreSQL 16 서비스에 추가한 read-only assertion이다. 추가 서비스/유료 runner/API/외부 DB를 쓰지 않는다.
+- mock RPC 권한 테스트는 합성 membership/role을 주입한 시뮬레이션이다. 브라우저에서 전달한 userId/role은 신뢰할 수 없으며 실제 adapter는 검증된 Auth session JWT와 DB의 auth.uid()/RLS에 의존해야 한다.
+- 현재 schema에는 durable idempotency 저장소, listing_code unique, integer version column이 없다. assigned_user_id UUID를 위한 staff identity binding도 없다. 이를 해결하기 전 실제 server adapter 연결을 보류한다.
+- SQL listings CRUD는 PostgREST table operation이며 public listings_* RPC가 아니다. 초대 RPC의 procedure/argument/return shape는 별도 descriptor로 검사한다.
+- 실제 Supabase 프로젝트/JWT/PostgREST 연결 없이 $0 및 합성 데이터 조건을 유지한다.

@@ -229,3 +229,19 @@
 - UI 저장은 서버 응답(mock procedure 결과) 성공 후에만 확정. 실패 시 폼 오류가 남고 재시도 가능. office switch 후 이전 office 요청의 늦은 응답은 active office ref로 차단.
 - 기존 RLS migration, RLS SQL 13개, invitation RPC SQL 13개, mutation probe SQL 변경 없음.
 - 다음 문서/status PR은 이번 최종 검증 사실과 실제 서버 미연결 경계를 반영한다.
+
+
+## 2026-12-20 — SQL contract parity 및 server adapter readiness (PR #11)
+- 작업 시작 시 최신 main `a0dda120477e984196dce58c3c2e63d1848be611`, AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS/WORKLOG/FREE-ONLY-STRATEGY/DECISIONS, 이슈 #1~#3 및 관련 SQL/Auth/repository/CI 파일을 재확인.
+- PR #11에 `src/repositories/sqlContract.js` 추가: SQL row encode/decode, UI↔DB status/deal 매핑, Auth RPC signature descriptors, RLS 권한 matrix, server readiness blockers.
+- mock RPC에 실제 synthetic office membership/role 검증 추가. agent는 본인 assignedUserId 매물만 create/update, delete 불가. owner/manager는 office scope CRUD. UI는 같은 role matrix를 표시하고 principal을 요청별 고정 전달.
+- 저장 retry 시 같은 payload면 같은 idempotency key 유지. 동일 key의 payload 변경은 거부. commit 이후 응답 유실 시 retry를 테스트하고, adapter 인스턴스가 재시작되면 idempotency cache가 사라지는 한계도 테스트로 고정.
+- SQL codec는 UI ID를 listing_code로, DB PK를 UUID로 분리. deal/status mapping 및 assigned_user_id/created_by UUID 필수. UI 미지원 draft/closed 상태는 조용히 변환하지 않고 거부.
+- `supabase/tests/adapter_contract_ci_test.sql`를 추가하고 CI에서 기존 RLS/초대 테스트 후 실행. listing columns, grants, RLS policy names, status check, invitation table RLS, Auth RPC signatures/grants, listing RPC 미존재 여부를 read-only 검사.
+- 기존 RLS migration, RLS SQL 13개, office invitation SQL 13개, mutation probe는 변경하지 않음.
+- PR #11 초기 실행 #50605786629에서 기존 legacy repository fixture가 principal 없이 두 사무소를 읽어 Node 54/55로 실패. fixture를 명시적 합성 office principal로 변경한 후 수정 실행.
+- PR #11 최종 head `e8da50bfb70a5729f7a6ba252f881d7d6f2e4672`, Actions [#50605879461](https://github.com/useformotor10/real-estate-office/actions/runs/50605879461): build/database-rls 모두 success.
+- Node 55/55, Chromium 14/14, Vite build PASS. PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter contract PASS, mutation probe/rollback PASS.
+- 실제 서버 adapter는 아직 미구현. SQL에는 durable idempotency table/key constraint와 listing_code unique가 없고, updated_at trigger만 있어 integer version token과 다르다. display name→assigned_user_id UUID 매핑, Auth provider createOffice/result shape gap, verified JWT/auth.uid() 연동도 남아 있음.
+- 실제 Supabase/JWT/PostgREST/외부 API/실고객 데이터 미사용. 공개 ubuntu-latest 표준 runner만 사용. $0, 로컬 접근 금지, 외부 연락 금지 유지.
+- 다음: docs/status/dashboard 반영 후 PR merge, 최종 main push Actions에서 같은 검증 재실행.
