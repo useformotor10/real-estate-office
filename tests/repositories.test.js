@@ -110,9 +110,9 @@ test('사무소 전환 중 이전 사무소의 늦은 응답은 새 사무소 �
 
 test('사무소 간 접근은 거부하고 데이터 저장 공간도 분리한다', async () => {
   const storage = memoryStorage();
-  const repo = createMockListingRepository({ rpc: createMockListingRpcAdapter({ storage }) });
+  const repo = makeRepo(createMockListingRpcAdapter({ storage }));
   await repo.create('office-haeundae', listing(), { idempotencyKey: 'office-create' });
-  assert.equal((await repo.list('office-suyeong')).some((row) => row.id === 'SYN-RPC-001'), false);
+  assert.equal((await repo.list('office-suyeong',{principal:{userId:'user-second-owner',officeId:'office-suyeong',role:'owner'}})).some((row) => row.id === 'SYN-RPC-001'), false);
   await assert.rejects(repo.list('office-unauthorized',{principal:OWNER}), { code: 'FORBIDDEN' });
 });
 
