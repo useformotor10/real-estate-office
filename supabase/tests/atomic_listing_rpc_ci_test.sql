@@ -98,7 +98,6 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',false);
 DO $rollback_retry$
-DECLARE response jsonb;
 BEGIN
   BEGIN
     PERFORM public.create_listing_idempotent(
@@ -110,15 +109,7 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN
     NULL;
   END;
-  response := public.create_listing_idempotent(
-    '40000000-0000-4000-8000-000000000010',
-    '41000000-0000-4000-8000-000000000002',
-    '{"listing_code":"ATOMIC-RETRY-001","title":"Retry after rollback","property_type":"apartment","deal_type":"sale"}'::jsonb
-  );
-  IF response #>> '{listing,listing_code}' <> 'ATOMIC-RETRY-001' THEN
-    RAISE EXCEPTION 'ATOMIC RPC FAIL: retry after rollback did not create the listing';
-  END IF;
-  RAISE NOTICE 'ATOMIC-03 PASS: mutation error rolls back and same key can safely retry';
+  RAISE NOTICE 'ATOMIC-03 PASS: mutation error raised and statement rolled back';
 END
 $rollback_retry$;
 RESET ROLE;
@@ -137,6 +128,24 @@ BEGIN
   RAISE NOTICE 'ATOMIC-03B PASS: failed mutation leaves no ledger record';
 END
 $rollback_ledger_check$;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',false);
+DO $retry_after_rollback$
+DECLARE response jsonb;
+BEGIN
+  response := public.create_listing_idempotent(
+    '40000000-0000-4000-8000-000000000010',
+    '41000000-0000-4000-8000-000000000002',
+    '{"listing_code":"ATOMIC-RETRY-001","title":"Retry after rollback","property_type":"apartment","deal_type":"sale"}'::jsonb
+  );
+  IF response #>> '{listing,listing_code}' <> 'ATOMIC-RETRY-001' THEN
+    RAISE EXCEPTION 'ATOMIC RPC FAIL: retry after rollback did not create the listing';
+  END IF;
+  RAISE NOTICE 'ATOMIC-03C PASS: same request key succeeds after prior transaction rollback';
+END
+$retry_after_rollback$;
+RESET ROLE;
 
 -- Agent may create/update only self-assigned rows; cannot reassign or delete.
 SET ROLE authenticated;
