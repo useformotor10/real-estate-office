@@ -25,7 +25,8 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
   let active=true;
   setListingState({officeId:context.office.id,items:[],loaded:false});
   const officeId=context.office.id;
-  repository.list(officeId).then(items=>{if(active)setListingState({officeId,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
+  const principal={userId:session.user.id,officeId,role:context.role};
+  repository.list(officeId,{principal}).then(items=>{if(active)setListingState({officeId,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
   return ()=>{active=false;};
  },[context.office.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);

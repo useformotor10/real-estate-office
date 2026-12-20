@@ -68,6 +68,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000200_office_invitations.sql
       - name: Run office invitation and authorization scenarios
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/office_invitation_ci_test.sql
+      - name: Verify browser/server adapter SQL contract
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/adapter_contract_ci_test.sql
       - name: Verify RLS tests detect weakened cross-office policy
         shell: bash
         run: |
