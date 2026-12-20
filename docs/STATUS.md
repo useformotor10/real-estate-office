@@ -107,7 +107,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - owner는 manager/agent 초대, manager는 agent 초대만, agent는 초대 관리 UI/기능 접근 불가. 사무소 선택은 현재 사용자의 멤버십으로 제한.
 - tests/auth.test.js와 tests/e2e/auth.spec.js 추가. 기존 npm test와 Playwright 발견 규칙에 포함되며 외부 호스트 요청은 E2E에서 차단.
 - 실제 Supabase Auth/JWT/PostgREST/RPC, 이메일 전송, 새로고침 이후 세션 유지, 서버 매물 저장/다중 기기 동기화는 여전히 미구현.
-- PR #4는 squash merge 완료. [PR 검증 Actions #50596627073](https://github.com/useformotor10/real-estate-office/actions/runs/50596627073)에서 build/database-rls 모두 success.
+- PR #4는 squash merge 완료. [main 검증 Actions #50596799428](https://github.com/useformotor10/real-estate-office/actions/runs/50596799428)에서 build/database-rls 모두 success.
 
 ## 브라우저 인증 mock UI 최종 검증 (2026-12-20)
 - PR #4 squash merge: `533b9ee7e00622f44b651f83e568f97b27abe23`.
