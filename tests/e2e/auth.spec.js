@@ -22,7 +22,7 @@ test('owner 로그인, 사무소 선택, 직원 초대 생성 및 취소, 로그
   await login(page, 'owner@example.test');
   await expect(page.getByText('현재 역할:').locator('..')).toContainText('owner');
   await page.getByLabel('직원 이메일').fill('new-agent@example.test');
-  await page.getByLabel('역할', { exact: true }).selectOption('agent');
+  await page.getByLabel('초대 역할', { exact: true }).selectOption('agent');
   await page.getByRole('button', { name: '초대 생성' }).click();
   await expect(page.getByRole('status')).toContainText('mock-invite-1');
   const invite = page.locator('.auth-list li').filter({ hasText: 'new-agent@example.test' });
@@ -35,8 +35,8 @@ test('owner 로그인, 사무소 선택, 직원 초대 생성 및 취소, 로그
 
 test('manager는 agent 초대만 가능하고 agent는 직원 초대 UI를 볼 수 없다', async ({ page }) => {
   await login(page, 'manager@example.test');
-  await expect(page.getByLabel('역할', { exact: true })).toHaveValue('agent');
-  await expect(page.getByLabel('역할', { exact: true }).locator('option')).toHaveCount(1);
+  await expect(page.getByLabel('초대 역할', { exact: true })).toHaveValue('agent');
+  await expect(page.getByLabel('초대 역할', { exact: true }).locator('option')).toHaveCount(1);
   await page.getByRole('button', { name: '로그아웃' }).click();
   await login(page, 'agent@example.test');
   await expect(page.getByRole('heading', { name: '직원 초대 관리' })).toHaveCount(0);
