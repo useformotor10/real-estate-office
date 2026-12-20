@@ -47,7 +47,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - Playwright 1.66.0 + Chromium 브라우저 E2E 4개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
 - 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
-- 브라우저 E2E 4개 추가/모바일 접근성 보정 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [GitHub Actions run #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642)에서 `build`와 `database-rls` 모두 success. 로그에서 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 테스트 포함), PostgreSQL RLS 13개 및 mutation probe 통과를 확인.
+- 모바일 접근성 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [GitHub Actions run #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642)에서 `build`와 `database-rls` 모두 success. 로그에서 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 테스트 포함), PostgreSQL RLS 13개 및 mutation probe 통과를 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
 - psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, psql exit code 및 3개 marker를 함께 검사해 SQL 오류는 성공으로 처리하지 않음.
 - 기본 RLS 13개 정상 시나리오 + mutation probe 검증 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 `database-rls`와 `build` 모두 success. 13개 테스트 step과 mutation probe step 모두 success. Probe는 B-owner의 A 매물 노출 예상 실패 marker, transaction rollback 확인 marker, 완료 marker를 workflow에서 확인해야 통과.
@@ -97,3 +97,5 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 초대 테이블 직접 쓰기 차단, owner/manager만 같은 사무소 초대 조회. private helper schema 비노출 유지.
 - 신규 초대/권한 시나리오 13개 추가. 기존 RLS 13개와 mutation probe는 그대로 유지.
 - 로그인 UI/실제 Supabase Auth/PostgREST/브라우저 RPC/매물 서버 CRUD는 미구현. 이메일 자동 전송은 하지 않으며 초대 UUID 수동 전달 방식. 실고객 데이터 사용 금지.
+
+- 인증/초대 RPC 포함 최신 main `44b8cef2b0de4cdab2ba0d481818b9cd0f50191f` 최종 검증: [Actions #50593450668](https://github.com/useformotor10/real-estate-office/actions/runs/50593450668) — build/database-rls 모두 success. build 로그: 도메인 테스트 21개, production build, Chromium E2E 4/4. database-rls 로그: 기존 RLS 13/13, 신규 INV-01~INV-13 13/13, mutation probe/rollback success.

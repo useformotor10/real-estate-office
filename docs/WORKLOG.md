@@ -124,3 +124,5 @@
 - 미구현/미검증: 실제 Supabase 프로젝트, Auth/PostgREST/JWT, 브라우저 로그인/세션, 초대 이메일 전송, 매물 서버 저장/다중 기기 동기화. 실제 고객 데이터는 계속 금지.
 - 비용/접근: 임시 PostgreSQL 16 + 공개 `ubuntu-latest` runner만 사용. 유료 API/서비스/runner/Larger runner 없음. 사용자 PC/로컬 접근·외부인 연락 없음.
 - 최종 Actions 결과는 최신 main 커밋에서 확인 후 기록.
+
+- 최종 문서 포함 main 커밋 `44b8cef2b0de4cdab2ba0d481818b9cd0f50191f`의 [GitHub Actions #50593450668](https://github.com/useformotor10/real-estate-office/actions/runs/50593450668) 최종 success 확인. 두 job 모두 success. build: 기존 도메인 테스트 21개, production build, Chromium E2E 4/4. database-rls: 기존 RLS 13개, 신규 INV-01~INV-13 13개, mutation probe 예상 노출/rollback/pass marker 확인.
