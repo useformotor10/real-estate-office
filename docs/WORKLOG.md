@@ -202,3 +202,11 @@
 - 기존 테스트를 새 list/create/update/remove contract로 이관하고 mode assertion을 mock-rpc로 정합화.
 - 브라우저 저장 검증은 배열 저장 포맷에서 mock RPC envelope(items/revision)으로 변경된 점을 반영. office seed는 읽기만으로 localStorage에 강제 저장하지 않으므로 E2E는 사무소 전환 후 UI 결과를 직접 검증하도록 조정.
 - 후속 main Actions 재실행으로 Node/Chromium/기존 RLS·초대 RPC·mutation probe를 다시 검증한다.
+
+
+## 2026-12-20 — UI의 구형 저장 경로 제거 및 RPC CRUD 연결
+- PR #6 main Actions #50602716017에서 Node 42개 중 39개 통과, 3개 실패를 확인. 이후 PR #7 main Actions #50602839417에서 Node/production build/database-rls는 통과했으나 Chromium 13개 중 3개 실패를 확인했다.
+- 실패 원인: App.jsx가 여전히 이전 동기 domain/local state + repository.save effect를 사용하고 있어 새 mock RPC repository의 create/update/remove procedure가 UI에서 호출되지 않았다. 이에 따라 저장 envelope 검증과 실패 재시도 E2E가 예상한 실제 저장 동작을 보지 못했다.
+- App.jsx를 async repository.create/update/remove 경로로 교체. 저장 성공 결과만 UI 상태에 반영하고, 저장 실패 시 폼 오류를 유지해 재시도 가능하게 함. update/delete는 item.version을 expectedVersion으로 전달한다.
+- 사무소 전환 중 이전 요청이 완료되는 경우를 방지하기 위해 active office ref를 확인한 뒤에만 UI 상태를 갱신한다. 이전 office의 late mutation response는 버린다.
+- 다음 PR에서 Chromium 전체 13개 회귀와 Node/RLS/초대 RPC/mutation probe를 다시 실행하고 결과를 기록한다.
