@@ -173,3 +173,10 @@
 - 최종 결과: Node 31/31, Chromium E2E 11/11, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, mutation probe/rollback PASS.
 - E2E는 미인증 차단, invalid account/password, logout, session expiry, manager/agent UI 권한, multi-office membership/role/listing data switch, invite-only onboarding 및 verified synthetic invitation acceptance, 기존 매물 CRUD/storage/mobile 흐름 포함.
 - PR #5는 main 반영 전. 실제 Supabase 프로젝트/Auth/JWT/PostgREST/이메일/서버 CRUD/다중 기기 동기화는 미연결. 비용 $0, 합성 데이터, public ubuntu-latest standard runners only, 외부 네트워크 차단 유지.
+
+
+## 2026-12-20 — PR #5 main 병합 및 merge commit CI 성공
+- PR #5 squash merge 완료. main merge commit: `001ca47af31be798fc57152052e71e032d1c0c3b`.
+- main push [Actions #50601687436](https://github.com/useformotor10/real-estate-office/actions/runs/50601687436) 완료: build/database-rls 모두 success.
+- main CI에서도 Node 31/31, Vite production build, Chromium E2E 11/11, PostgreSQL RLS 13/13, 초대/권한 RPC 13/13, mutation probe/rollback 확인.
+- 이슈 #1은 실제 Supabase Auth/RPC, 서버 매물 CRUD, 다중 기기 동기화가 남아 open 유지. 비용/데이터/외부 연락 제약 유지.
