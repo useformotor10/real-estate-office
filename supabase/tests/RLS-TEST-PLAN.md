@@ -26,8 +26,13 @@
 | RLS-09 | B-owner | A 사무소/매물 조회·수정 | 거부 또는 빈 결과 |
 | RLS-10 | outsider | 임의 사무소 매물 조회·생성 | 거부 또는 빈 결과 |
 | RLS-11 | A-agent | office_members 직접 추가/수정/삭제 | 거부 |
-| RLS-12 | 비로그인 | create_office 호출 | 거부 |
-| RLS-13 | A-owner | create_office로 새 사무소 생성 | 생성자 owner로 등록 |
+| RLS-12 | 비로그인 | private.create_office 호출 | 거부 |
+| RLS-13 | A-owner | private.create_office로 새 사무소 생성 | 생성자 owner로 등록 |
+
+## 공식 기준 및 적용 전 검토 사항
+- [Supabase 공식 RLS 가이드](https://supabase.com/docs/guides/database/postgres/row-level-security): 노출 스키마의 RLS 활성화, 명시적 GRANT, 작업별 정책, SQL 테스트 필요.
+- [Supabase Database Functions](https://supabase.com/docs/guides/database/functions): SECURITY DEFINER는 빈 search_path를 고정하고 비노출 스키마에 두며 실행 권한을 제한.
+- 정책 헬퍼와 사무소 생성 RPC는 비노출 `private` 스키마에 둔다. 프로젝트 API Exposed schemas에 `private`를 추가하지 않는다.
 
 ## 적용 전 검토 사항
 - Supabase SQL Editor 또는 migration runner에서 적용한다.
