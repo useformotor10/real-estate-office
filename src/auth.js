@@ -46,7 +46,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
       offices.push(office);
       membership.push({ userId: session.user.id, officeId: office.id, role: 'owner' });
       activeOfficeId = office.id;
-      return this.getContext();
+      return { ...await this.getContext(), officeId: office.id };
     },
     async signIn(email, password) {
       const normalized = String(email || '').trim().toLowerCase();
@@ -114,7 +114,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
       membership.push({ userId: session.user.id, officeId: invite.officeId, role: invite.role });
       invite.accepted = true;
       activeOfficeId = invite.officeId;
-      return this.getContext();
+      return { ...await this.getContext(), officeId: invite.officeId };
     },
     async revokeInvitation(invitationId) {
       const actorRole = requireManager();
