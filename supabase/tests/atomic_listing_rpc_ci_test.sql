@@ -60,12 +60,17 @@ BEGIN
   IF first_result IS DISTINCT FROM replay_result THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: create replay did not return the original response';
   END IF;
+  PERFORM public.create_listing_idempotent(
+    '40000000-0000-4000-8000-000000000010',
+    '41000000-0000-4000-8000-000000000013',
+    '{"listing_code":"ATOMIC-PEER-001","title":"Peer agent listing","property_type":"apartment","deal_type":"sale","assigned_user_id":"40000000-0000-4000-8000-000000000004"}'::jsonb
+  );
   IF first_result #>> '{listing,created_by}' <> '40000000-0000-4000-8000-000000000001'
      OR first_result #>> '{listing,version}' <> '1' THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: created_by or initial version incorrect';
   END IF;
   SELECT count(*) INTO row_count FROM public.listings
-  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-001';
+  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-PEER-001';
   SELECT count(*) INTO ledger_count FROM private.listing_request_deduplication
   WHERE office_id='40000000-0000-4000-8000-000000000010'
     AND actor_user_id='40000000-0000-4000-8000-000000000001'
