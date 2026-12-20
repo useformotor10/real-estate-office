@@ -201,7 +201,7 @@ begin
     )
     returning * into listing_row;
 
-    v_v_response_payload := pg_catalog.jsonb_build_object(
+    v_response_payload := pg_catalog.jsonb_build_object(
       'operation','create','listing',pg_catalog.to_jsonb(listing_row)
     );
 
