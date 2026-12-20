@@ -79,7 +79,6 @@ create table private.listing_request_deduplication (
 );
 alter table private.listing_request_deduplication enable row level security;
 revoke all on table private.listing_request_deduplication from public, anon, authenticated;
-revoke all on sequence private.listing_request_deduplication_id_seq from public, anon, authenticated;
 create index listing_request_deduplication_created_idx
   on private.listing_request_deduplication(created_at);
 
