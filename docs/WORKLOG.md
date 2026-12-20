@@ -126,3 +126,14 @@
 - 최종 Actions 결과는 최신 main 커밋에서 확인 후 기록.
 
 - 최종 문서 포함 main 커밋 `44b8cef2b0de4cdab2ba0d481818b9cd0f50191f`의 [GitHub Actions #50593450668](https://github.com/useformotor10/real-estate-office/actions/runs/50593450668) 최종 success 확인. 두 job 모두 success. build: 기존 도메인 테스트 21개, production build, Chromium E2E 4/4. database-rls: 기존 RLS 13개, 신규 INV-01~INV-13 13개, mutation probe 예상 노출/rollback/pass marker 확인.
+
+
+## 2026-12-20 — 브라우저 인증·사무소·직원 초대 mock 흐름
+- 작업 시작 시 main 0ac31401b13b06da90ba866f2af408de5db7820d 재확인. 운영 규칙, 상태/작업/무료 전략/결정 문서, 기존 Auth/RLS 설계, App/스타일/Playwright/CI, 열린 이슈 #1~#3 재확인.
+- 브랜치 feature/mock-auth-office-invites 및 PR #4 생성.
+- src/auth.js: 메모리 전용 Auth 어댑터. 합성 계정 로그인/로그아웃, 사무소 멤버십/선택, 직원/초대 목록, 역할 기반 초대 생성/수락/취소 및 이메일 일치/1회 수락 검사.
+- src/AuthWorkspace.jsx: 직원 및 권한 화면에 로그인/로그아웃, 사무소 선택, 직원 목록, 초대 생성/수락/취소 UI 연결. mock 전용임을 명시하고 실제 계정 사용 금지 안내.
+- tests/auth.test.js: 세션, 사무소 접근, owner/manager/agent 권한, 이메일 일치 및 초대 수락 시나리오.
+- tests/e2e/auth.spec.js: Chromium에서 로그인/로그아웃, 직원 초대/취소, 역할별 UI 제한, 사무소별 목록 격리 확인. 기존 E2E 외부 호스트 차단 규칙 유지.
+- 테스트/문서/상황판/이슈 업데이트 및 CI 결과는 PR 검증 후 최종 기록한다.
+- 제한: 실제 Supabase Auth/JWT/PostgREST/RPC, 자동 이메일, 서버 저장, cross-device sync는 미구현. 실제 Supabase 프로젝트 생성/연결 없음.
