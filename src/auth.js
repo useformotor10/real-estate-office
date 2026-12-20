@@ -2,6 +2,8 @@ const USERS = [
   { id: 'user-owner', email: 'owner@example.test', name: '김민수', verified: true },
   { id: 'user-manager', email: 'manager@example.test', name: '박지현', verified: true },
   { id: 'user-agent', email: 'agent@example.test', name: '이준호', verified: true },
+  { id: 'user-new-agent', email: 'new-agent@example.test', name: '신규 직원', verified: true },
+  { id: 'user-cancelled', email: 'cancelled@example.test', name: '초대 취소 대상', verified: true },
   { id: 'user-second-owner', email: 'second-owner@example.test', name: '최서연', verified: true }
 ];
 const OFFICES = [
