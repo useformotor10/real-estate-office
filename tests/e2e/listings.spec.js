@@ -61,7 +61,8 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
 
   // Wait for the persistence effect, then reload into the app's default home page.
   await expect.poll(async () => page.evaluate((args) => {
-    const records = JSON.parse(localStorage.getItem(args.key) || '[]');
+    const stored = JSON.parse(localStorage.getItem(args.key) || 'null');
+    const records = Array.isArray(stored) ? stored : (stored?.items || []);
     return records.find((item) => item.title === args.title)?.status;
   }, { key: storageKey, title: editedTitle })).toBe('광고중지');
   await page.reload();

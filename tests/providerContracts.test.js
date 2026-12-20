@@ -6,7 +6,7 @@ import { createMockListingRepository } from '../src/repositories/listingReposito
 
 test('mock adapters satisfy replaceable async provider contracts', () => {
   assert.equal(assertAuthProvider(createMockAuthAdapter()).mode, 'mock');
-  assert.equal(assertListingRepository(createMockListingRepository()).mode, 'mock');
+  assert.equal(assertListingRepository(createMockListingRepository()).mode, 'mock-rpc');
   assert.throws(() => assertAuthProvider({ signIn() {} }), /missing/);
   assert.throws(() => assertListingRepository({ list() {} }), /missing/);
 });
