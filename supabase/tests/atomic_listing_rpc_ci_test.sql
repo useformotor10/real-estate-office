@@ -166,7 +166,7 @@ BEGIN
   END IF;
 
   SELECT id INTO peer_listing_id FROM public.listings
-  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-001';
+  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-PEER-001';
 
   update_result := public.update_listing_idempotent(
     '40000000-0000-4000-8000-000000000010',
