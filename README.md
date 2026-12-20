@@ -35,3 +35,14 @@ Codespaces가 안내하는 포트 5173의 Preview를 열면 웹앱을 확인할 
 5. 네이버 지도·로드뷰, 건축물대장 조회
 6. 네이버 부동산 공식 연동 가능 여부 확인
 7. 백업·감사로그·배포
+
+## AI 협업 및 품질 운영
+이 저장소는 AI 협업 작업의 기준 문서를 포함합니다.
+- `AGENTS.md`: 저장소 최상위 작업 원칙 및 GitHub 우선 확인 규칙
+- `docs/AGENT-WORKFLOW.md`: 의도 분석, 프롬프트 템플릿, 반복 검토 및 완료 기준
+- `docs/DECISIONS.md`: 제품/아키텍처 결정 기록
+- `docs/WORKLOG.md`: 작업 진행 및 검증 기록
+- `.github/copilot-instructions.md`: GitHub 코딩 에이전트 지침
+- `.github/workflows/ci.yml`: main 및 PR 빌드 검증
+
+중요: 이 운영 문서는 ChatGPT 기반 모델 자체를 재학습하거나 자동으로 영구 변경하지 않습니다. REAL OFFICE 관련 작업을 시작할 때 문서를 다시 확인하고, 저장소 상태를 기준으로 작업하기 위한 프로젝트 수준의 규칙입니다.
