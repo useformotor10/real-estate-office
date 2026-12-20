@@ -70,6 +70,12 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/office_invitation_ci_test.sql
       - name: Verify browser/server adapter SQL contract
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/adapter_contract_ci_test.sql
+      - name: Apply server adapter prerequisite migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000300_server_adapter_prerequisites.sql
+      - name: Test server adapter prerequisite migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/server_adapter_migration_ci_test.sql
+      - name: Test concurrent compare-and-swap updates
+        run: bash supabase/tests/server_adapter_concurrency_ci.sh
       - name: Verify RLS tests detect weakened cross-office policy
         shell: bash
         run: |
