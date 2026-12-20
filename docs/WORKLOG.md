@@ -164,3 +164,12 @@
 - Chromium E2E 추가: unauthenticated route gate, invalid account/password, logout lockout, manager/agent authorization, multi-office listing switch, session expiry, invitation acceptance. 기존 매물 E2E는 로그인 이후 수행하고 사무소별 storage key로 업데이트.
 - 모든 테스트 외부 호스트 차단 유지. 실제 Supabase 프로젝트/Auth/JWT/PostgREST/RPC/메일/API 연결 및 실고객 데이터 없음. GitHub Actions 공개 ubuntu-latest 표준 runner만 사용.
 - PR: https://github.com/useformotor10/real-estate-office/pull/5. Actions #50600972016 결과는 진행 중으로, 최종 검증 후 추가 기록.
+
+## 2026-12-20 — PR #5 최종 자동 검증 성공 및 회귀 수정
+- 첫 PR 실행 #50600972016: Node 30/30, Vite build, PostgreSQL RLS/초대 RPC/mutation probe는 success. E2E에서 global logout 버튼 중복 locator, 사용자 이름 고정 표시, reload 후 mock session 소멸에 대한 재로그인 누락을 발견해 UI/테스트를 수정.
+- 다음 실행 #50601229243: Node 31/31, build, DB/RLS는 success. E2E에서 office select option 노드는 브라우저 접근성상 visible 요소가 아니므로 선택 값 assertion으로 교체. 또한 아직 사무소 membership이 없는 초대 대상 계정은 기존 getContext()가 실패해 초대 수락 화면에 진입하지 못하는 문제를 발견.
+- 제품 수정: membership이 없는 verified 합성 계정도 로그인한 뒤 업무 앱은 계속 차단된 상태에서 초대 ID 수락 화면만 접근하도록 onboarding 경로 추가. 초대 수락 후에만 사무소 context 및 업무 앱을 제공.
+- 최종 검증 [Actions #50601434288](https://github.com/useformotor10/real-estate-office/actions/runs/50601434288), commit `7025a9e2df7eea991cd02757b8036a40e0fed1e5`: build/database-rls 모두 success.
+- 최종 결과: Node 31/31, Chromium E2E 11/11, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, mutation probe/rollback PASS.
+- E2E는 미인증 차단, invalid account/password, logout, session expiry, manager/agent UI 권한, multi-office membership/role/listing data switch, invite-only onboarding 및 verified synthetic invitation acceptance, 기존 매물 CRUD/storage/mobile 흐름 포함.
+- PR #5는 main 반영 전. 실제 Supabase 프로젝트/Auth/JWT/PostgREST/이메일/서버 CRUD/다중 기기 동기화는 미연결. 비용 $0, 합성 데이터, public ubuntu-latest standard runners only, 외부 네트워크 차단 유지.
