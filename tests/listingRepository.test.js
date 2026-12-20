@@ -10,23 +10,23 @@ function memoryStorage() {
   };
 }
 
-test('매물 repository는 사무소별로 다른 합성 fixture를 반환하고 저장 범위를 분리한다', () => {
+test('매물 repository는 사무소별로 다른 합성 fixture를 반환하고 저장 범위를 분리한다', async () => {
   const storage = memoryStorage();
   const repository = createMockListingRepository(storage);
-  const haeundae = repository.list('office-haeundae');
-  const suyeong = repository.list('office-suyeong');
+  const haeundae = await repository.list('office-haeundae');
+  const suyeong = await repository.list('office-suyeong');
   assert.equal(haeundae.length, 5);
   assert.equal(suyeong.length, 2);
   assert.ok(haeundae.every((item) => item.id.startsWith('RO-')));
   assert.ok(suyeong.every((item) => item.id.startsWith('SY-')));
-  repository.save('office-haeundae', [...haeundae, { id: 'RO-SYNTHETIC', title: '해운대 전용 합성 매물' }]);
-  assert.equal(repository.list('office-haeundae').length, 6);
-  assert.equal(repository.list('office-suyeong').length, 2);
+  await repository.save('office-haeundae', [...haeundae, { id: 'RO-SYNTHETIC', title: '해운대 전용 합성 매물' }]);
+  assert.equal((await repository.list('office-haeundae')).length, 6);
+  assert.equal((await repository.list('office-suyeong')).length, 2);
   assert.notEqual(listingStorageKey('office-haeundae'), listingStorageKey('office-suyeong'));
 });
 
-test('등록되지 않은 사무소 ID로 데이터 조회/저장을 시도하면 거부한다', () => {
+test('등록되지 않은 사무소 ID로 데이터 조회/저장을 시도하면 거부한다', async () => {
   const repository = createMockListingRepository(memoryStorage());
-  assert.throws(() => repository.list('office-outsider'), /접근할 수 없는 사무소/);
-  assert.throws(() => repository.save('office-outsider', []), /접근할 수 없는 사무소/);
+  await assert.rejects(repository.list('office-outsider'), /접근할 수 없는 사무소/);
+  await assert.rejects(repository.save('office-outsider', []), /접근할 수 없는 사무소/);
 });
