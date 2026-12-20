@@ -201,7 +201,7 @@ begin
     )
     returning * into listing_row;
 
-    v_response_payload := pg_catalog.jsonb_build_object(
+    v_v_response_payload := pg_catalog.jsonb_build_object(
       'operation','create','listing',pg_catalog.to_jsonb(listing_row)
     );
 
@@ -273,7 +273,7 @@ begin
     where l.id = listing_id and l.office_id = p_office_id
     returning l.* into listing_row;
 
-    response_payload := pg_catalog.jsonb_build_object(
+    v_response_payload := pg_catalog.jsonb_build_object(
       'operation','update','listing',pg_catalog.to_jsonb(listing_row)
     );
 
@@ -300,7 +300,7 @@ begin
 
     delete from public.listings l
     where l.id = listing_id and l.office_id = p_office_id;
-    response_payload := pg_catalog.jsonb_build_object(
+    v_response_payload := pg_catalog.jsonb_build_object(
       'operation','delete','deleted',true,'listing',pg_catalog.to_jsonb(listing_row)
     );
   end if;
