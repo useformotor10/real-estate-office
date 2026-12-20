@@ -104,7 +104,7 @@ wait "$pid_b"
 pid_b=""
 
 result_a="$(tr -d '\r\n' <"$log_a")"
-result_b="$(tr -d '\\r\\n' <"$log_b")"
+result_b="$(tr -d '\r\n' <"$log_b")"
 [[ -n "$result_a" && "$result_a" == "$result_b" ]] || {
   echo "IDEMPOTENCY CONCURRENCY FAIL: concurrent responses differ"
   echo "writer A: $result_a"
