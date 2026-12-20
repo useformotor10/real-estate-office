@@ -4,26 +4,27 @@
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--text:#edf3fb;--muted:#9aabc0;--blue:#77a9ff;--green:#6ed6a0;--amber:#f3c76b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}main{max-width:1050px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(27px,5vw,42px);margin:5px 0}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--amber);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.metric{font-size:25px;font-weight:750;margin-top:6px}.section{margin-top:14px}.bar{height:8px;background:#24344b;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--blue)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}td:nth-child(2){white-space:nowrap}.ok{color:var(--green)}.wait{color:var(--amber)}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:14px}.next{border-left:3px solid var(--blue);padding-left:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}table{font-size:13px}td:nth-child(2){white-space:normal}main{padding:20px 13px}}
 </style></head><body><main>
-<header><div><div class="eyebrow">BUSINESS BUILD · LIVE STATUS</div><h1>REAL OFFICE</h1><div class="muted">부동산 사무실 통합 업무 플랫폼 · 사업 준비 프로젝트</div></div><div class="pill">POC / 운영 전</div></header>
+<header><div><div class="eyebrow">BUSINESS BUILD · LIVE STATUS</div><h1>REAL OFFICE</h1><div class="muted">부동산 사무실 통합 업무 플랫폼 · 사업 준비 프로젝트</div></div><div class="pill">POC / 운영 전 · $0 정책</div></header>
 <div class="grid">
-<div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">인증·공유 데이터 기반 개발 중</div></div>
-<div class="card"><div class="muted">이번 기준일</div><div class="metric">2026.12.20</div><div class="muted">GitHub main 확인 기준</div></div>
-<div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">Supabase 기반</div><div class="muted">로그인 · 사무소 · 직원 권한 · RLS</div></div>
+<div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">업무 UI · 테스트 자동화 · 데이터 격리</div></div>
+<div class="card"><div class="muted">비용 정책</div><div class="metric">$0 고정</div><div class="muted">유료 전환·사용량 초과 과금 금지</div></div>
+<div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">테스트 하네스</div><div class="muted">합성 데이터 · CI · 브라우저 시나리오</div></div>
 </div>
 <section class="section"><h2>개발 진행 상황</h2><table><thead><tr><th>기능</th><th>상태</th><th>설명</th></tr></thead><tbody>
-<tr><td>기본 React/Vite 앱</td><td class="ok">초기 구현</td><td>업무 대시보드와 매물 화면</td></tr>
-<tr><td>매물 목록·검색·상태 변경</td><td class="ok">POC</td><td>샘플 데이터와 브라우저 저장</td></tr>
-<tr><td>모바일/PC UI</td><td class="wait">초기 구현</td><td>실기기·접근성 검증 필요</td></tr>
-<tr><td>로그인·직원 계정</td><td class="wait">미구현</td><td>Supabase Auth 필요</td></tr>
-<tr><td>사무소별 권한·공유 저장</td><td class="wait">SQL 초안</td><td>RLS migration 추가, Supabase 적용·검증 전</td></tr>
-<tr><td>고객·상담 관리</td><td class="wait">미구현</td><td>데이터 구조 설계 필요</td></tr>
-<tr><td>문자 발송</td><td class="wait">미구현</td><td>동의·수신거부·이력 포함</td></tr>
-<tr><td>지도·로드뷰·건축물대장</td><td class="wait">미구현</td><td>공식 API 및 사용 조건 확인</td></tr>
-<tr><td>네이버 부동산 등록/해제</td><td class="wait">미검증</td><td>공식 API/제휴 권한 확인 전 자동화 가정 금지</td></tr>
-<tr><td>실서비스 배포</td><td class="wait">미완료</td><td>Cloudflare Pages 연결 필요</td></tr>
+<tr><td>기본 React/Vite 앱</td><td class="ok">초기 구현</td><td>GitHub Actions production build 성공</td></tr>
+<tr><td>매물 목록·검색·상태 변경</td><td class="ok">POC</td><td>합성 샘플과 브라우저 저장</td></tr>
+<tr><td>모바일/PC UI</td><td class="wait">초기 구현</td><td>접근성·실기기 검증 필요</td></tr>
+<tr><td>로그인·직원 계정</td><td class="wait">미구현</td><td>인증/초대 흐름 필요</td></tr>
+<tr><td>사무소별 권한·공유 저장</td><td class="wait">SQL 초안</td><td>RLS migration, 실제 DB 적용·검증 전</td></tr>
+<tr><td>고객·상담 관리</td><td class="wait">미구현</td><td>제품 로드맵 단계 C</td></tr>
+<tr><td>문자 발송</td><td class="wait">시뮬레이션만</td><td>실제 발송/유료 API 사용 안 함</td></tr>
+<tr><td>지도·로드뷰·건축물대장</td><td class="wait">조사 전</td><td>무료·공식 조건 확인 전 호출 금지</td></tr>
+<tr><td>네이버 부동산 등록/해제</td><td class="wait">미검증</td><td>공식 접근 권한 확인 전 자동화 가정 금지</td></tr>
+<tr><td>웹 배포</td><td class="wait">미완료</td><td>Cloudflare Pages Free 후보, URL 미확인</td></tr>
 </tbody></table></section>
-<section class="section"><h2>이번 대화 산출물</h2><ul><li>사무소별 매물 RLS migration 초안: private 스키마, 빈 search_path, 명시적 GRANT/REVOKE</li><li>13개 RLS 허용/거부 테스트 시나리오 추가</li><li>Supabase 실제 적용 및 테스트는 미실시</li></ul></section><section class="section"><h2>다음 작업</h2><div class="next"><strong>Supabase 테스트 프로젝트 적용 → 13개 RLS 시나리오 검증 → Auth 및 직원 초대 기능</strong><p class="muted">SQL 반영과 보안 검증을 구분한다. 실제 테스트 통과 전까지 운영 데이터 사용 금지.</p></div></section>
-<section class="section"><h2>운영 프로토콜</h2><p>모든 개발 대화는 GitHub 확인 → 실제 산출물 → 검증 → 기록 → 상황판 갱신 순서로 진행한다.</p><p><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/CONVERSATION-PROTOCOL.md">대화 운영 규칙</a> · <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상태 문서</a> · <a href="https://github.com/useformotor10/real-estate-office/issues/2">상황판 배포 이슈 #2</a></p></section><section class="section"><h2>사업 운영 기준</h2><ul class="muted"><li>실제 고객 개인정보는 보안·권한·백업 검증 전 사용하지 않는다.</li><li>Public 저장소에 비밀키와 토큰을 커밋하지 않는다.</li><li>localStorage는 단일 브라우저 POC이며 다중 직원 운영용이 아니다.</li><li>실제 네이버 매물 등록 자동화는 공식 접근 권한 확인 전 약속하지 않는다.</li></ul></section>
-<section class="section"><h2>프로젝트 바로가기</h2><div class="links"><a href="https://github.com/useformotor10/real-estate-office">저장소</a><a href="https://github.com/useformotor10/real-estate-office/issues">열린 이슈</a><a href="https://github.com/useformotor10/real-estate-office/commits/main">커밋 기록</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a></div></section>
+<section class="section"><h2>이번 대화에서 확정한 운영 기준</h2><ul><li>사용자 지출 $0 — 유료 플랜/API/애드온/과금 초과 사용 금지</li><li>사용자 PC/로컬 파일 접근 및 로컬 설치 요구 금지</li><li>업체·기관·고객 등 외부인에게 대신 연락하거나 문의하지 않음</li><li>합성 데이터와 GitHub Actions 공개 저장소 표준 러너로 테스트 횟수 확보</li><li>무료 한도 초과 시 자동 과금 대신 중단 또는 무료 대안 사용</li></ul><p><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/FREE-ONLY-STRATEGY.md">무료 전용 실행 전략</a> · <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/CONVERSATION-PROTOCOL.md">대화 운영 규칙</a></p></section>
+<section class="section"><h2>큰 그림 / 다음 우선순위</h2><div class="next"><strong>1. 매물 업무 흐름 테스트 자동화 → 2. RLS 자동 검증 → 3. 로그인/직원 권한 → 4. 고객·상담·광고 이력 → 5. 무료·공식 조건이 확인된 외부 연동</strong><p class="muted">기능 추가보다 검증 가능한 핵심 업무 흐름을 먼저 완성한다. 외부 연동은 실제 호출 전 mock으로 검증.</p></div></section>
+<section class="section"><h2>검증 상태</h2><ul><li class="ok">최신 확인 커밋 4ae19a0: GitHub Actions CI success</li><li class="wait">현재 CI는 빌드 중심이며 기능/브라우저 테스트는 추가 필요</li><li class="wait">Supabase RLS SQL은 저장소 반영 상태. 실제 DB 적용 및 권한 테스트 미실시</li><li class="wait">실제 웹 배포 URL 없음</li></ul></section>
+<section class="section"><h2>프로젝트 바로가기</h2><div class="links"><a href="https://github.com/useformotor10/real-estate-office">저장소</a><a href="https://github.com/useformotor10/real-estate-office/issues">열린 이슈</a><a href="https://github.com/useformotor10/real-estate-office/commits/main">커밋 기록</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상황판</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a></div></section>
 <footer class="muted" style="margin-top:20px;font-size:12px">상황판은 GitHub 작업 반영 시 갱신한다. 배포 여부와 실제 테스트 결과는 확인된 사실만 표시한다.</footer>
 </main></body></html>
