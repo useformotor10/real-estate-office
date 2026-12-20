@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>REAL OFFICE — 사업 개발 상황판</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--text:#edf3fb;--muted:#9aabc0;--blue:#77a9ff;--green:#6ed6a0;--amber:#f3c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}main{max-width:1050px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(27px,5vw,42px);margin:5px 0}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--amber);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.metric{font-size:25px;font-weight:750;margin-top:6px}.section{margin-top:14px}.bar{height:8px;background:#24344b;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--blue)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}td:nth-child(2){white-space:nowrap}.ok{color:var(--green)}.wait{color:var(--amber)}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:14px}.next{border-left:3px solid var(--blue);padding-left:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}table{font-size:13px}td:nth-child(2){white-space:normal}main{padding:20px 13px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">BUSINESS BUILD · LIVE STATUS</div><h1>REAL OFFICE</h1><div class="muted">부동산 사무실 통합 업무 플랫폼 · 사업 준비 프로젝트</div></div><div class="pill">POC / 운영 전</div></header>
+<div class="grid">
+<div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">인증·공유 데이터 기반 개발 전</div></div>
+<div class="card"><div class="muted">이번 기준일</div><div class="metric">2026.12.20</div><div class="muted">GitHub main 확인 기준</div></div>
+<div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">Supabase 기반</div><div class="muted">로그인 · 사무소 · 직원 권한 · RLS</div></div>
+</div>
+<section class="section"><h2>개발 진행 상황</h2><table><thead><tr><th>기능</th><th>상태</th><th>설명</th></tr></thead><tbody>
+<tr><td>기본 React/Vite 앱</td><td class="ok">초기 구현</td><td>업무 대시보드와 매물 화면</td></tr>
+<tr><td>매물 목록·검색·상태 변경</td><td class="ok">POC</td><td>샘플 데이터와 브라우저 저장</td></tr>
+<tr><td>모바일/PC UI</td><td class="wait">초기 구현</td><td>실기기·접근성 검증 필요</td></tr>
+<tr><td>로그인·직원 계정</td><td class="wait">미구현</td><td>Supabase Auth 필요</td></tr>
+<tr><td>사무소별 권한·공유 저장</td><td class="wait">미구현</td><td>DB와 RLS 검증 필요</td></tr>
+<tr><td>고객·상담 관리</td><td class="wait">미구현</td><td>데이터 구조 설계 필요</td></tr>
+<tr><td>문자 발송</td><td class="wait">미구현</td><td>동의·수신거부·이력 포함</td></tr>
+<tr><td>지도·로드뷰·건축물대장</td><td class="wait">미구현</td><td>공식 API 및 사용 조건 확인</td></tr>
+<tr><td>네이버 부동산 등록/해제</td><td class="wait">미검증</td><td>공식 API/제휴 권한 확인 전 자동화 가정 금지</td></tr>
+<tr><td>실서비스 배포</td><td class="wait">미완료</td><td>Cloudflare Pages 연결 필요</td></tr>
+</tbody></table></section>
+<section class="section"><h2>다음 작업</h2><div class="next"><strong>1. 실행 검증 → 2. Supabase 인증·DB·RLS → 3. 서버 기반 매물 CRUD</strong><p class="muted">각 단계는 코드 반영, 자동 테스트/빌드, 작업 기록 및 상황판 갱신 후 완료 처리한다.</p></div></section>
+<section class="section"><h2>사업 운영 기준</h2><ul class="muted"><li>실제 고객 개인정보는 보안·권한·백업 검증 전 사용하지 않는다.</li><li>Public 저장소에 비밀키와 토큰을 커밋하지 않는다.</li><li>localStorage는 단일 브라우저 POC이며 다중 직원 운영용이 아니다.</li><li>실제 네이버 매물 등록 자동화는 공식 접근 권한 확인 전 약속하지 않는다.</li></ul></section>
+<section class="section"><h2>프로젝트 바로가기</h2><div class="links"><a href="https://github.com/useformotor10/real-estate-office">저장소</a><a href="https://github.com/useformotor10/real-estate-office/issues">열린 이슈</a><a href="https://github.com/useformotor10/real-estate-office/commits/main">커밋 기록</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a></div></section>
+<footer class="muted" style="margin-top:20px;font-size:12px">상황판은 GitHub 작업 반영 시 갱신한다. 배포 여부와 실제 테스트 결과는 확인된 사실만 표시한다.</footer>
+</main></body></html>
