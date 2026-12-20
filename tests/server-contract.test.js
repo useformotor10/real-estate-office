@@ -142,18 +142,21 @@ test('atomic listing SQL RPCs bind auth.uid, ledger and mutation in one transact
     assert.ok(migration.includes(`revoke all on function public.${name}(${signature}) from public, anon, authenticated`), 'missing public revoke: ' + name);
     assert.ok(migration.includes(`grant execute on function public.${name}(${signature}) to authenticated`), 'missing authenticated grant: ' + name);
   }
-  assert.match(migration, /caller_id uuid := \\(select auth\\.uid\\(\\)\\)/i);
-  assert.match(migration, /on conflict on constraint listing_request_idempotency_scope_uidx do nothing/i);
-  assert.match(migration, /for update/i);
-  assert.match(migration, /state = 'completed'/i);
-  assert.match(migration, /listing_request_sha256/i);
-  assert.match(migration, /set row_security = off/i);
-  assert.match(migration, /listing_row\\.version <> expected_version/i);
-  assert.match(migration, /AGENT_MUST_CREATE_OWN_ASSIGNED_LISTING/i);
-  assert.match(migration, /LISTING_DELETE_FORBIDDEN/i);
-  assert.doesNotMatch(migration, /grant execute on function private\\.mutate_listing_atomically/i);
-  assert.match(migration, /revoke insert, update, delete on table public\\.listings from public, anon, authenticated/i);
-
+  for (const marker of [
+    'caller_id uuid := (select auth.uid());',
+    'on conflict on constraint listing_request_idempotency_scope_uidx do nothing',
+    'for update',
+    "state = 'completed'",
+    'listing_request_sha256',
+    'set row_security = off',
+    'listing_row.version <> expected_version',
+    'AGENT_MUST_CREATE_OWN_ASSIGNED_LISTING',
+    'LISTING_DELETE_FORBIDDEN',
+    'revoke insert, update, delete on table public.listings from public, anon, authenticated'
+  ]) {
+    assert.ok(migration.includes(marker), 'missing atomic SQL security/integrity marker: ' + marker);
+  }
+  assert.ok(!migration.includes('grant execute on function private.mutate_listing_atomically'));
   const sqlTests = await readFile(new URL('../supabase/tests/atomic_listing_rpc_ci_test.sql', import.meta.url), 'utf8');
   for (const marker of ['ATOMIC-01 PASS','ATOMIC-02 PASS','ATOMIC-03 PASS','ATOMIC-04 PASS','ATOMIC-09 PASS','ATOMIC-10 PASS']) {
     assert.ok(sqlTests.includes(marker), 'missing SQL integration assertion: ' + marker);
