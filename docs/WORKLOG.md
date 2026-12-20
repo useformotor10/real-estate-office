@@ -210,3 +210,10 @@
 - App.jsx를 async repository.create/update/remove 경로로 교체. 저장 성공 결과만 UI 상태에 반영하고, 저장 실패 시 폼 오류를 유지해 재시도 가능하게 함. update/delete는 item.version을 expectedVersion으로 전달한다.
 - 사무소 전환 중 이전 요청이 완료되는 경우를 방지하기 위해 active office ref를 확인한 뒤에만 UI 상태를 갱신한다. 이전 office의 late mutation response는 버린다.
 - 다음 PR에서 Chromium 전체 13개 회귀와 Node/RLS/초대 RPC/mutation probe를 다시 실행하고 결과를 기록한다.
+
+
+## 2026-12-20 — 매물 상태 변경 RPC 회귀 수정
+- PR #8 main Actions #50603013253에서 Node 42개와 production build 통과, Chromium 13개 중 11개 통과를 확인. 남은 2개는 매물 상태 변경 후 mock RPC 저장 값이 기존 상태로 남는 회귀였다.
+- 원인: 기존 domain updateListing은 editable fields만 정규화하므로 RPC adapter가 status patch를 updateListing에만 전달하면 상태 필드가 적용되지 않았다.
+- mock RPC update procedure에서 status patch를 별도 changeListingStatus 검증/적용하도록 수정하고 version 증가를 유지. Node CRUD 테스트에 상태 변경 및 version 증가 assertion을 추가.
+- 최종 main Actions에서 기존 13개 E2E 전체, Node, RLS, 초대 RPC, mutation probe 재검증.
