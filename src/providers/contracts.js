@@ -1,5 +1,5 @@
 const AUTH_METHODS = ['signIn','signOut','getSession','listOffices','selectOffice','getContext','listMembers','listInvitations','inviteMember','acceptInvitation','revokeInvitation'];
-const LISTING_REPOSITORY_METHODS = ['list','save'];
+const LISTING_REPOSITORY_METHODS = ['list','create','update','remove'];
 
 function assertMethods(provider, methods, label) {
   if (!provider || typeof provider !== 'object') throw new TypeError(label + ' provider must be an object.');

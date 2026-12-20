@@ -180,3 +180,18 @@
 - main push [Actions #50601687436](https://github.com/useformotor10/real-estate-office/actions/runs/50601687436) 완료: build/database-rls 모두 success.
 - main CI에서도 Node 31/31, Vite production build, Chromium E2E 11/11, PostgreSQL RLS 13/13, 초대/권한 RPC 13/13, mutation probe/rollback 확인.
 - 이슈 #1은 실제 Supabase Auth/RPC, 서버 매물 CRUD, 다중 기기 동기화가 남아 open 유지. 비용/데이터/외부 연락 제약 유지.
+
+
+## 2026-12-20 — mock RPC adapter 및 매물 CRUD 신뢰성 검증
+- 작업 시작 시 최신 main `f491d161e03d57882ce249e30cc133c2c3825573`와 Public 저장소 상태 확인. AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS/WORKLOG/FREE-ONLY-STRATEGY/DECISIONS, 이슈 #1~#3, Auth/repository 계약, App, 기존 Node/Chromium 테스트, CI 재확인.
+- 작업 브랜치: `feature/mock-rpc-listing-crud`.
+- `src/repositories/mockListingRpc.js` 추가: mock procedure dispatcher, 사무소별 합성 seed/state, list/create/update/delete, version token, idempotency cache, delay/failure injection, storage error propagation.
+- `src/repositories/listingRepository.js`와 `src/providers/contracts.js`를 비동기 CRUD 계약으로 정리. UI는 저장 adapter를 통해서만 변경 요청.
+- `src/App.jsx`: 매물 CRUD/status를 async repository로 전환. 이전 사무소에서 시작된 비동기 mutation 응답은 최신 active office와 일치하지 않으면 UI에 적용하지 않음.
+- Node 합성 테스트 `tests/repositories.test.js`: 생성·수정·삭제, duplicate request, duplicate ID, optimistic concurrency conflict, fail/retry, quota/storage failure, latency, multi-office scope, stale response isolation, concurrent office mutations.
+- Chromium E2E `tests/e2e/mock-rpc.spec.js`: RPC-backed UI CRUD 및 office switch. 기존 storage failure E2E는 일회 실패 후 재시도 및 reload 복원 시나리오로 개선.
+- 기존 RLS migration, RLS test 13개, invitation RPC test 13개, mutation probe 파일/로직은 수정하지 않음. CI workflow의 runner는 계속 공개 `ubuntu-latest` 표준 runner.
+- 제한: mock RPC는 localStorage 기반 simulator이며 실제 RPC endpoint나 서버 보안이 아니다. 실제 Supabase project/Auth/JWT/PostgREST/외부 API는 미연결. 실제 고객 데이터 없음.
+- PR/Actions 및 main 검증 결과는 확인 후 추가 기록.
+
+- PR #6 브랜치 콘텐츠 API push를 통해 CI 실행을 트리거하고, 결과를 확인한 뒤 최종 기록한다.

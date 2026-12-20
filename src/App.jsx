@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutDashboard, Building2, Users, MessageSquare, Map, Megaphone, Settings, Search, Plus, Bell, Menu, X, ChevronDown, MapPin, MoreHorizontal, ArrowUpRight, Clock3, CheckCircle2, AlertCircle, Home, SlidersHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 import AuthWorkspace from './AuthWorkspace.jsx';
@@ -17,6 +17,8 @@ function ListingTable({items,setStatus,onEdit,onDelete}) {
 
 function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
+ const activeOfficeIdRef=useRef(context.office.id);
+ activeOfficeIdRef.current=context.office.id;
  const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:[],loaded:false}));
  const listings=listingState.officeId===context.office.id?listingState.items:[];
  const setListings=(next)=>setListingState({officeId:context.office.id,items:typeof next==='function'?next(listings):next,loaded:true});

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const newTitle = 'E2E 합성 매물 테스트동';
 const editedTitle = 'E2E 합성 매물 수정본';
-const storageKey = 'real-office:listings:v1:office-haeundae';
+const storageKey = 'real-office:mock-rpc:v1:office-haeundae';
 
 test.beforeEach(async ({ page }) => {
   // Browser tests must not call external APIs, fonts, analytics, or third-party hosts.
@@ -102,11 +102,13 @@ test('공백 매물명 입력 시 실제 폼에 검증 오류를 표시하고 �
   await expect(dialog).toBeVisible();
 });
 
-test('localStorage 쓰기 실패를 사용자에게 알리고 새로고침 후 미저장 변경을 남기지 않는다', async ({ page }) => {
+test('mock RPC 저장 실패를 표시하고 재시도 성공 후 새로고침에도 유지한다', async ({ page }) => {
   await page.addInitScript((key) => {
     const originalSetItem = Storage.prototype.setItem;
+    let failed = false;
     Storage.prototype.setItem = function (name, value) {
-      if (name === key) {
+      if (name === key && !failed) {
+        failed = true;
         throw new DOMException('Synthetic quota exceeded', 'QuotaExceededError');
       }
       return originalSetItem.call(this, name, value);
@@ -114,23 +116,27 @@ test('localStorage 쓰기 실패를 사용자에게 알리고 새로고침 후 �
   }, storageKey);
 
   await openListings(page);
-  const warning = page.getByRole('alert').filter({ hasText: '브라우저 저장 공간에 기록하지 못했습니다.' });
-  await expect(warning).toBeVisible();
+  const blockedTitle = 'E2E 저장 실패 후 재시도 합성 매물';
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('매물명').fill(blockedTitle);
+  await dialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
+  await dialog.getByLabel('거래 유형').selectOption({ label: '매매' });
+  await dialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('mock RPC 저장에 실패했습니다.');
+  await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toHaveCount(0);
 
-  const blockedTitle = 'E2E 저장 실패 합성 매물';
-  await createSyntheticListing(page, blockedTitle);
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
   await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toBeVisible();
-  await expect(warning).toBeVisible();
-
   await page.reload();
   await expect(page.getByRole('heading', { name: '데모 로그인' })).toBeVisible();
   await page.getByLabel('합성 이메일').fill('owner@example.test');
   await page.getByLabel('데모 비밀번호').fill('demo1234');
   await page.getByRole('button', { name: '모의 로그인' }).click();
   await page.getByRole('button', { name: '매물 관리', exact: true }).click();
-  await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toHaveCount(0);
+  await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toBeVisible();
 });
-
 
 
 test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·키보드 수정·삭제와 접근성 이름을 검증한다', async ({ page }) => {

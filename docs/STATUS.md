@@ -23,9 +23,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
 | 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
-| 로그인/직원 계정 | 앱 전체 mock 세션 보호 구현·PR 검증 중 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
+| 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
-| 사무소별 매물 데이터 범위 | office-scoped mock repository 구현·PR 검증 중 | 사무소별 localStorage namespace와 async repository contract. 실제 서버 저장/다중 기기 동기화는 미구현 |
+| 사무소별 매물 데이터 범위 | mock RPC CRUD·동시성 검증 구현 | 사무소별 localStorage namespace와 async repository contract. 실제 서버 저장/다중 기기 동기화는 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
@@ -141,3 +141,15 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - merge commit [Actions #50601687436](https://github.com/useformotor10/real-estate-office/actions/runs/50601687436): build/database-rls 모두 success.
 - Node 31/31, Chromium E2E 11/11, PostgreSQL RLS 13/13, 초대/권한 RPC 13/13, mutation probe/rollback PASS.
 - 미구현: 실제 Supabase Auth/JWT/PostgREST/RPC 연결, 자동 이메일, 매물 서버 CRUD 및 다중 기기 동기화. mock localStorage는 보안 경계가 아님.
+
+
+## 2026-12-20 — mock RPC 매물 CRUD 및 저장 안정성
+- 기준 main: `f491d161e03d57882ce249e30cc133c2c3825573`. AGENTS.md, 대화 운영 프로토콜, 상태/작업/무료 전략/결정 문서, 이슈 #1~#3, Auth provider·listing repository·CI 재확인.
+- `src/repositories/mockListingRpc.js`: 실제 네트워크 없이 procedure 기반 mock RPC adapter 추가. 사무소별 합성 데이터, list/create/update/delete, version 기반 optimistic concurrency, idempotency key, 응답 지연/일회성 실패 주입, 저장 오류 처리.
+- `src/repositories/listingRepository.js`: 비동기 list/create/update/remove contract를 mock RPC adapter로 연결. UI가 직접 localStorage나 RPC procedure에 의존하지 않도록 경계 유지.
+- 매물 UI는 낙관적 로컬 반영 대신 RPC 결과를 적용. 실패 시 변경을 확정하지 않고 재시도 가능한 폼 오류를 표시. 사무소 전환 이후 도착한 이전 요청 결과는 active office ref로 폐기.
+- Node 테스트 추가: CRUD/version 증가, 중복 생성/수정 요청, 중복 ID 거부, 동시 수정 충돌, 일시 실패 후 동일 요청 재시도, quota 저장 실패, 응답 지연, 사무소 범위/전환 중 늦은 응답, 교차 사무소 데이터 혼합 방지.
+- Chromium E2E 추가: RPC mock을 통한 매물 등록·수정·삭제 및 저장 확인, 사무소 전환 데이터 격리, 저장 실패 후 재시도/새로고침 복원. 기존 매물/인증/초대/모바일 E2E는 계속 실행.
+- CI는 기존 공개 `ubuntu-latest` 표준 runner, Node 22, Chromium 및 임시 PostgreSQL 16만 사용. 유료/Larger runner, 실제 Supabase, JWT, PostgREST, 외부 API, 외부 네트워크 호출 없음.
+- 한계: mock RPC는 브라우저 localStorage를 backing store로 쓰는 테스트용 시뮬레이터이며 실제 서버 RPC/보안 경계가 아니다. 실사용 동기화·서버 권한·다중 기기 저장은 미구현.
+- 테스트 결과는 PR 및 최종 main Actions 완료 후 아래에 기록한다.
