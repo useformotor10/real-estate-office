@@ -117,3 +117,17 @@
 - **staff identity:** display_name은 UI label, assigned_user_id는 office_members.user_id UUID. 사무소 내 정규화 display name unique 및 membership FK로 모호한 이름 매핑을 방지한다.
 - **Auth contract:** provider에 createOffice를 필수 메서드로 추가. SQL raw UUID/boolean은 {officeId}, {invitationId}, {revoked}로 normalize한다. mock provider도 같은 의미의 결과를 반환한다.
 - **검증:** PR Actions #50615060475에서 Node 57/57, Chromium 14/14, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback 및 build PASS. PR #13 merge commit 90316730af031dafbc247dff50563743fae6b7ab. 실제 Supabase/Auth JWT/PostgREST는 연결하지 않는다.
+
+
+## 2026-12-20 — 원자적 매물 변경과 durable idempotency RPC
+- **상태:** PR #16 main 병합 및 임시 PostgreSQL CI 검증 완료. 실제 Auth/provider transport는 미구현.
+- **결정:** 브라우저가 public.listings에 직접 INSERT/UPDATE/DELETE 하지 않도록 authenticated DML 권한을 revoke하고 create_listing_idempotent/update_listing_idempotent/delete_listing_idempotent RPC만 mutation entry point로 둔다. SELECT는 기존 RLS 정책 아래 허용한다.
+- **원자성:** 각 public RPC는 SECURITY DEFINER + empty search_path + row_security=off로 private helper를 호출한다. helper는 auth.uid()에서 actor를 얻고 office_members row를 FOR SHARE로 잠가 role/membership을 검증한 후 mutation과 private ledger completed response를 같은 transaction에서 기록한다.
+- **Idempotency:** unique scope (office_id, actor_user_id, request_key), operation/office/request JSONB SHA-256 hash. 동일 키+동일 payload는 저장된 응답을 반환, 다른 payload는 SQLSTATE 22023. unique insert conflict가 concurrent 동일 키 요청을 직렬화한다. transaction rollback 시 ledger pending row도 사라져 동일 key retry가 가능하다.
+- **Concurrency:** update/delete는 target listing을 office scope로 FOR UPDATE 잠근 후 expected version을 비교한다. stale version은 SQLSTATE 40001 / LISTING_VERSION_CONFLICT로 반환한다.
+- **Authorization:** owner/manager는 자기 사무소 내 CRUD, agent는 본인 assigned_user_id UUID로 create/update만 가능. agent는 재배정/delete 불가. agent replay도 현재 assignment를 재검증해 권한이 철회된 캐시 응답 반환을 차단한다.
+- **데이터 경계:** 직원 이름은 UI label일 뿐 identity가 아니다. assigned_user_id는 office_members.user_id UUID를 전달한다. display-name mapping은 migration 003의 office_member_profiles에서 관리.
+- **대안:** 클라이언트 측 ledger/cache나 여러 PostgREST table requests는 mutation+ledger atomicity를 보장하지 못하므로 선택하지 않았다. SECURITY DEFINER public RPC를 단일 transaction boundary로 채택했다.
+- **검증:** PR Actions #50620436378 — Node 58/58, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, atomic RPC 12 assertions, concurrent same-key two-session test, version CAS, mutation probe/rollback PASS. Merge commit 4dbcf1d44a375555b311df374123583f1e8b3f6f.
+- **영향/미해결:** actual Supabase Auth/JWT/PostgREST/browser provider 연결은 하지 않았다. Ledger retention/cleanup 정책이 없어 무기한 보존 시 저장소 증가 위험이 있다. 실제 provider 활성화 전 payload contract, retention, Auth transport를 별도 검증한다.
+- **비용/보안:** 합성 데이터, ephemeral PostgreSQL, 공개 ubuntu-latest standard runner, $0. 실제 Supabase/JWT/PostgREST/external API, Larger runner, 사용자 PC/로컬 접근, 외부 연락은 없음.
