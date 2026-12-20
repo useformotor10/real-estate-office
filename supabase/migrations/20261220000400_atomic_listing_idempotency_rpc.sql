@@ -136,8 +136,28 @@ begin
     if existing_state <> 'completed' or existing_response is null then
       raise exception using errcode = '40001', message = 'IDEMPOTENCY_REQUEST_NOT_COMPLETED';
     end if;
-    -- Membership is revalidated above. The original successful result is
-    -- returned unchanged; version checks are intentionally not re-run on replay.
+    -- A member whose role/assignment has since been reduced must not use an
+    -- old idempotency key to retrieve a listing they can no longer access.
+    if caller_role = 'agent' and p_operation = 'create' then
+      if not exists (
+        select 1 from public.listings l
+        where l.id = (existing_response #>> '{listing,id}')::uuid
+          and l.office_id = p_office_id
+          and l.assigned_user_id = caller_id
+      ) then
+        raise exception using errcode = '42501', message = 'AGENT_NO_LONGER_HAS_LISTING_ACCESS';
+      end if;
+    elsif caller_role = 'agent' and p_operation = 'update' then
+      if not exists (
+        select 1 from public.listings l
+        where l.id = (p_request ->> 'listing_id')::uuid
+          and l.office_id = p_office_id
+          and l.assigned_user_id = caller_id
+      ) then
+        raise exception using errcode = '42501', message = 'AGENT_NO_LONGER_HAS_LISTING_ACCESS';
+      end if;
+    end if;
+    -- Version checks are intentionally not re-run on a valid authorized replay.
     return existing_response;
   end if;
 
