@@ -8,11 +8,12 @@
 <div class="grid">
 <div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">업무 UI · 테스트 자동화 · 데이터 격리</div></div>
 <div class="card"><div class="muted">비용 정책</div><div class="metric">$0 고정</div><div class="muted">유료 전환·사용량 초과 과금 금지</div></div>
-<div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">테스트 하네스</div><div class="muted">합성 데이터 · CI · 브라우저 시나리오</div></div>
+<div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">매물 CRUD 검증</div><div class="muted">앱 로직 테스트 20개 · CI 통과</div></div>
 </div>
 <section class="section"><h2>개발 진행 상황</h2><table><thead><tr><th>기능</th><th>상태</th><th>설명</th></tr></thead><tbody>
 <tr><td>기본 React/Vite 앱</td><td class="ok">초기 구현</td><td>GitHub Actions production build 성공</td></tr>
-<tr><td>매물 목록·검색·상태 변경</td><td class="ok">POC</td><td>합성 샘플과 브라우저 저장</td></tr>
+<tr><td>매물 목록·검색·필터</td><td class="ok">앱 로직 검증</td><td>20개 합성 데이터 테스트, 조합 검색/상태 필터</td></tr>
+<tr><td>매물 등록·수정·삭제·상태 변경</td><td class="ok">UI + 로직 구현</td><td>localStorage 기반, 수정/삭제 확인 및 입력 검증</td></tr>
 <tr><td>모바일/PC UI</td><td class="wait">초기 구현</td><td>접근성·실기기 검증 필요</td></tr>
 <tr><td>로그인·직원 계정</td><td class="wait">미구현</td><td>인증/초대 흐름 필요</td></tr>
 <tr><td>사무소별 권한·공유 저장</td><td class="wait">CI 테스트 구현</td><td>임시 PostgreSQL RLS 13개 정상 시나리오 + 정책 변조 mutation probe PASS</td></tr>
@@ -23,8 +24,8 @@
 <tr><td>웹 배포</td><td class="wait">미완료</td><td>Cloudflare Pages Free 후보, URL 미확인</td></tr>
 </tbody></table></section>
 <section class="section"><h2>이번 대화에서 확정한 운영 기준</h2><ul><li>사용자 지출 $0 — 유료 플랜/API/애드온/과금 초과 사용 금지</li><li>사용자 PC/로컬 파일 접근 및 로컬 설치 요구 금지</li><li>업체·기관·고객 등 외부인에게 대신 연락하거나 문의하지 않음</li><li>합성 데이터와 GitHub Actions 공개 저장소 표준 러너로 테스트 횟수 확보</li><li>무료 한도 초과 시 자동 과금 대신 중단 또는 무료 대안 사용</li></ul><p><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/FREE-ONLY-STRATEGY.md">무료 전용 실행 전략</a> · <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/CONVERSATION-PROTOCOL.md">대화 운영 규칙</a></p></section>
-<section class="section"><h2>큰 그림 / 다음 우선순위</h2><div class="next"><strong>1. 매물 업무 흐름 테스트 자동화 → 2. 로그인/직원 권한 → 3. 고객·상담·광고 이력 → 4. 무료·공식 조건이 확인된 외부 연동</strong><p class="muted">기능 추가보다 검증 가능한 핵심 업무 흐름을 먼저 완성한다. 외부 연동은 실제 호출 전 mock으로 검증.</p></div></section>
-<section class="section"><h2>검증 상태</h2><ul><li class="ok">기존 Vite production build CI 성공 확인</li><li class="ok">기본 RLS 테스트 13/13 PASS: PostgreSQL 16 + auth.uid() shim + 합성 fixture · <a href="https://github.com/useformotor10/real-estate-office/actions/runs/50586289382">실행 결과</a></li><li class="wait">Supabase Auth/PostgREST 전체 스택 및 실제 Supabase 프로젝트 적용 검증은 미실시</li><li class="wait">정책 변조 mutation probe PASS: B-owner의 A 매물 노출 탐지 + transaction rollback 확인 · <a href="https://github.com/useformotor10/real-estate-office/actions/runs/50587269636">실행 결과</a></li><li class="wait">매물 기능/브라우저 자동 테스트 추가 필요</li><li class="wait">실제 웹 배포 URL 없음</li></ul></section>
+<section class="section"><h2>큰 그림 / 다음 우선순위</h2><div class="next"><strong>1. 브라우저 UI·localStorage 검증 → 2. 로그인/직원 권한 → 3. 고객·상담·광고 이력 → 4. 무료·공식 조건이 확인된 외부 연동</strong><p class="muted">기능 추가보다 검증 가능한 핵심 업무 흐름을 먼저 완성한다. 외부 연동은 실제 호출 전 mock으로 검증.</p></div></section>
+<section class="section"><h2>검증 상태</h2><ul><li class="ok">기존 Vite production build CI 성공 확인</li><li class="ok">기본 RLS 테스트 13/13 PASS: PostgreSQL 16 + auth.uid() shim + 합성 fixture · <a href="https://github.com/useformotor10/real-estate-office/actions/runs/50586289382">실행 결과</a></li><li class="wait">Supabase Auth/PostgREST 전체 스택 및 실제 Supabase 프로젝트 적용 검증은 미실시</li><li class="wait">정책 변조 mutation probe PASS: B-owner의 A 매물 노출 탐지 + transaction rollback 확인 · <a href="https://github.com/useformotor10/real-estate-office/actions/runs/50587269636">실행 결과</a></li><li class="ok">매물 도메인 자동 테스트 20개 PASS + production build PASS · <a href="https://github.com/useformotor10/real-estate-office/actions/runs/50590323548">최종 Actions 실행</a></li><li class="wait">실제 브라우저 UI 상호작용 및 localStorage 복원/실패 테스트는 후속 작업</li><li class="wait">실제 웹 배포 URL 없음</li></ul></section>
 <section class="section"><h2>프로젝트 바로가기</h2><div class="links"><a href="https://github.com/useformotor10/real-estate-office">저장소</a><a href="https://github.com/useformotor10/real-estate-office/issues">열린 이슈</a><a href="https://github.com/useformotor10/real-estate-office/commits/main">커밋 기록</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상황판</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a></div></section>
 <footer class="muted" style="margin-top:20px;font-size:12px">상황판은 GitHub 작업 반영 시 갱신한다. 배포 여부와 실제 테스트 결과는 확인된 사실만 표시한다.</footer>
 </main></body></html>

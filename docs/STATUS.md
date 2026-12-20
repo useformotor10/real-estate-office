@@ -20,8 +20,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 영역 | 상태 | 비고 |
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
-| 매물 목록/검색/필터 | POC | 합성 샘플 데이터 |
-| 매물 추가/상태 변경 | POC | 브라우저 저장, 단일 브라우저 한정 |
+| 매물 목록/검색/필터 | 앱 로직 검증 완료 | 매물명·ID·주소·담당자 검색 및 상태 필터, 조합 검색 자동 테스트 |
+| 매물 등록/수정/삭제/상태 변경 | UI + 로직 테스트 완료 | localStorage 기반 단일 브라우저 POC, 합성 데이터 테스트 20개 CI 통과 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
@@ -43,7 +43,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- 기존 Vite production build CI는 성공 확인.
+- 앱 레벨 매물 도메인 테스트 20개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
+- 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
+- 최종 구현 커밋 `cb517bcee65fc8873d1b9532fefb2c436eda9104`의 [GitHub Actions run #50590323548](https://github.com/useformotor10/real-estate-office/actions/runs/50590323548)에서 `build`와 `database-rls` 모두 success. `App-level listing workflow tests`, `Production build`, RLS 13개 테스트, mutation probe 각 step success 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
 - psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, psql exit code 및 3개 marker를 함께 검사해 SQL 오류는 성공으로 처리하지 않음.
 - 기본 RLS 13개 정상 시나리오 + mutation probe 검증 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 `database-rls`와 `build` 모두 success. 13개 테스트 step과 mutation probe step 모두 success. Probe는 B-owner의 A 매물 노출 예상 실패 marker, transaction rollback 확인 marker, 완료 marker를 workflow에서 확인해야 통과.
@@ -53,11 +55,10 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 매물 핵심 업무 흐름의 단위/브라우저 자동 테스트 추가.
-2. 매물 화면 생성·수정·상태 변경·검색·필터 로직을 테스트 가능한 단위로 분리.
-3. 로그인·직원 초대·공유 저장소 통합.
-4. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
-5. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
+1. 브라우저 UI 상호작용과 localStorage 저장/복원·저장 실패 동작을 합성 데이터로 자동 검증.
+2. 로그인·직원 초대·공유 저장소 통합.
+3. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
+4. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)

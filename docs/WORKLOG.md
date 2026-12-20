@@ -67,3 +67,16 @@
 - 실제 실행 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636), commit `80ca791877cfaeedcefaedb1d6a9340c6e2e650f`. `database-rls`와 `build` job 모두 success. `Run 13 RLS allow/deny scenarios`와 `Verify RLS tests detect weakened cross-office policy` step 모두 success.
 - Mutation probe 성공 판정은 단순 비정상 종료가 아니라 psql exit code 0 + `MUTATION_PROBE_EXPECTED_FAILURE:` + `MUTATION_PROBE_ROLLBACK_CONFIRMED` + `MUTATION_PROBE_PASS` 세 marker가 모두 존재하는 경우에만 성립한다. Actions step success로 이 조건들이 실제 실행에서 충족됨을 확인.
 - 정책 완화는 transaction 내에서만 수행됐고 rollback 후 `pg_policies`에 임시 정책이 남지 않는지 검사하도록 구성. RLS migration 파일은 변경하지 않음.
+
+
+## 2026-12-20 — 매물 CRUD·검색·필터 앱 로직 자동 테스트
+- 시작 시 최신 GitHub main `e7c9679f65a2105c96cd1f684d112fc3ae1131e2` 및 AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS.md, WORKLOG.md, FREE-ONLY-STRATEGY.md, CI, App.jsx, package.json, 열린 이슈 #1/#2 확인.
+- `src/listings.js` 추가: 매물 등록/수정/상태 변경/삭제, 검색 및 상태 필터를 순수 도메인 함수로 분리. 입력값 정규화와 필수값/유형/거래유형/길이/ID 중복/존재 여부를 검증하고 기존 객체를 변경하지 않도록 구현.
+- `tests/listings.test.js` 추가: Node 내장 `node:test` 기반 합성 fixture 20개 테스트. CRUD, 입력 검증, 검색 필드, 상태 필터, 조합 검색, 빈 결과, 불변성 검사 포함.
+- `src/App.jsx` 수정: 목록에서 매물 수정/삭제 UI 제공, 삭제 확인, 저장 시 입력 오류 표시, 기존 상태 보존, 검색/필터를 공통 도메인 로직에 연결. 데이터 저장은 기존 localStorage 한정이며 서버 동기화는 아님.
+- `src/style.css` 수정: 행별 수정/삭제 액션 및 폼 오류 스타일 추가.
+- `package.json`에 `npm test` 스크립트 추가. `.github/workflows/ci.yml`의 build job에서 앱 테스트 실행 후 production build. 기존 PostgreSQL RLS 13개 테스트와 mutation probe는 별도 `database-rls` job에서 유지.
+- 최종 구현 커밋: `cb517bcee65fc8873d1b9532fefb2c436eda9104`.
+- 실제 검증 성공: [GitHub Actions run #50590323548](https://github.com/useformotor10/real-estate-office/actions/runs/50590323548) — `build`와 `database-rls` 모두 success. `App-level listing workflow tests`, `Production build`, PostgreSQL RLS 13개, RLS mutation probe 모두 success.
+- 이 단계의 테스트는 앱 도메인 로직 테스트이며 실제 브라우저에서의 UI 자동 상호작용 테스트는 아직 미실시. localStorage 저장/복원 및 저장 실패 UI 테스트도 후속 이슈 #3으로 남김.
+- 비용/접근: Node 내장 테스트만 사용, 신규 외부 테스트 의존성/유료 서비스 없음. 공개 저장소 표준 GitHub-hosted runner만 사용. 합성 데이터만 사용했고 사용자 PC/로컬 접근·외부 연락 없음.
