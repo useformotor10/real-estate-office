@@ -108,3 +108,9 @@
 - 비용/접근: Public repo ubuntu-latest 표준 runner와 기존 Chromium만 사용. Larger runner, 유료 서비스, 외부 호스트 요청, 사용자 PC/로컬 접근, 외부 연락, 실고객 데이터 사용 없음.
 - 실제 Actions 결과는 최종 main commit 실행 후 아래에 기록.
 - 한계: viewport 에뮬레이션 기반 자동 검증이며 실제 모바일 기기/스크린리더 인증은 하지 않음.
+
+
+- 모바일 검증 디버깅 기록: 첫 실행 [#50591788540](https://github.com/useformotor10/real-estate-office/actions/runs/50591788540)과 후속 [#50591954197](https://github.com/useformotor10/real-estate-office/actions/runs/50591954197)에서 모바일 사이드바가 기본 상태로 화면 밖에 숨겨져 있는 점을 발견. 테스트가 실제 모바일 메뉴 버튼을 먼저 열도록 바꾸고, 메뉴 버튼에 한국어 accessible name, aria-expanded, aria-controls를 추가.
+- 다음 실행 [#50592178922](https://github.com/useformotor10/real-estate-office/actions/runs/50592178922)에서 수정 후 제목이 기존 검색어와 일치하지 않아 목록에서 제외되는 테스트 조건 오류를 발견. 합성 수정 매물명에 검색어를 유지하도록 수정.
+- 최종 모바일 기능 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [Actions #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642) 성공. build/database-rls 모두 success, 앱 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 포함), RLS 13개와 mutation probe 통과.
+- 모바일 E2E 성공 로그: 매물 전체 흐름, 공백 입력 검증, localStorage 저장 실패 UX, 모바일 viewport 업무 흐름 각각 PASS. 모바일 테스트는 Chromium 390×844 viewport 시뮬레이션이며 실제 단말/스크린리더 검증은 아님.
