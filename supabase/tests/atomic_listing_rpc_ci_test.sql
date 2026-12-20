@@ -70,9 +70,9 @@ BEGIN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: created_by or initial version incorrect';
   END IF;
   SELECT count(*) INTO row_count FROM public.listings
-  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-PEER-001';
-  IF row_count <> 1 THEN
-    RAISE EXCEPTION 'ATOMIC RPC FAIL: duplicate create row';
+  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code IN ('ATOMIC-001','ATOMIC-PEER-001');
+  IF row_count <> 2 THEN
+    RAISE EXCEPTION 'ATOMIC RPC FAIL: duplicate create row or peer fixture';
   END IF;
   RAISE NOTICE 'ATOMIC-01 PASS: create and durable result commit once; retry replays exact response';
 
