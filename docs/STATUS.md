@@ -2,7 +2,6 @@
 
 > 기준일: 2026-12-20  
 > 저장소: useformotor10/real-estate-office · Public  
-> 최신 확인 커밋: 4ae19a09df971d072be79a8cad01b1f0cf67db3e  
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
 ## 현재 단계
@@ -44,7 +43,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- GitHub Actions CI: 최신 main 커밋 4ae19a09df971d072be79a8cad01b1f0cf67db3e에서 success 확인.
+- GitHub Actions CI: 기준 기능 커밋 4ae19a09df971d072be79a8cad01b1f0cf67db3e의 Vite production build success 확인.
+- 무료 전용 운영 문서/상황판 변경 커밋들의 CI는 재실행 중이며, 최신 커밋의 최종 결론은 확인 후 기록한다.
 - 현재 CI는 의존성 설치 및 Vite production build 중심. 기능/브라우저 테스트가 충분하다는 뜻은 아님.
 - Supabase migration: GitHub 반영만 확인. 실제 적용 및 RLS 테스트 미실시.
 - 배포: 실제 공개 URL 미확인.
