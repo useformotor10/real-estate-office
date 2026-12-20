@@ -6,7 +6,7 @@
 </style></head><body><main>
 <header><div><div class="eyebrow">BUSINESS BUILD · LIVE STATUS</div><h1>REAL OFFICE</h1><div class="muted">부동산 사무실 통합 업무 플랫폼 · 사업 준비 프로젝트</div></div><div class="pill">POC / 운영 전</div></header>
 <div class="grid">
-<div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">인증·공유 데이터 기반 개발 전</div></div>
+<div class="card"><div class="muted">현재 단계</div><div class="metric">제품 기반 구축</div><div class="muted">인증·공유 데이터 기반 개발 중</div></div>
 <div class="card"><div class="muted">이번 기준일</div><div class="metric">2026.12.20</div><div class="muted">GitHub main 확인 기준</div></div>
 <div class="card"><div class="muted">다음 핵심 산출물</div><div class="metric">Supabase 기반</div><div class="muted">로그인 · 사무소 · 직원 권한 · RLS</div></div>
 </div>
@@ -15,14 +15,14 @@
 <tr><td>매물 목록·검색·상태 변경</td><td class="ok">POC</td><td>샘플 데이터와 브라우저 저장</td></tr>
 <tr><td>모바일/PC UI</td><td class="wait">초기 구현</td><td>실기기·접근성 검증 필요</td></tr>
 <tr><td>로그인·직원 계정</td><td class="wait">미구현</td><td>Supabase Auth 필요</td></tr>
-<tr><td>사무소별 권한·공유 저장</td><td class="wait">미구현</td><td>DB와 RLS 검증 필요</td></tr>
+<tr><td>사무소별 권한·공유 저장</td><td class="wait">SQL 초안</td><td>RLS migration 추가, Supabase 적용·검증 전</td></tr>
 <tr><td>고객·상담 관리</td><td class="wait">미구현</td><td>데이터 구조 설계 필요</td></tr>
 <tr><td>문자 발송</td><td class="wait">미구현</td><td>동의·수신거부·이력 포함</td></tr>
 <tr><td>지도·로드뷰·건축물대장</td><td class="wait">미구현</td><td>공식 API 및 사용 조건 확인</td></tr>
 <tr><td>네이버 부동산 등록/해제</td><td class="wait">미검증</td><td>공식 API/제휴 권한 확인 전 자동화 가정 금지</td></tr>
 <tr><td>실서비스 배포</td><td class="wait">미완료</td><td>Cloudflare Pages 연결 필요</td></tr>
 </tbody></table></section>
-<section class="section"><h2>다음 작업</h2><div class="next"><strong>1. 실행 검증 → 2. Supabase 인증·DB·RLS → 3. 서버 기반 매물 CRUD</strong><p class="muted">각 단계는 코드 반영, 자동 테스트/빌드, 작업 기록 및 상황판 갱신 후 완료 처리한다.</p></div></section>
+<section class="section"><h2>이번 대화 산출물</h2><ul><li>사무소 멤버십 및 역할별 매물 RLS migration 초안 추가</li><li>13개 RLS 허용/거부 테스트 시나리오 추가</li><li>Supabase 실제 적용 및 테스트는 미실시</li></ul></section><section class="section"><h2>다음 작업</h2><div class="next"><strong>Supabase 테스트 프로젝트 적용 → 13개 RLS 시나리오 검증 → Auth 및 직원 초대 기능</strong><p class="muted">SQL 반영과 보안 검증을 구분한다. 실제 테스트 통과 전까지 운영 데이터 사용 금지.</p></div></section>
 <section class="section"><h2>운영 프로토콜</h2><p>모든 개발 대화는 GitHub 확인 → 실제 산출물 → 검증 → 기록 → 상황판 갱신 순서로 진행한다.</p><p><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/CONVERSATION-PROTOCOL.md">대화 운영 규칙</a> · <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상태 문서</a> · <a href="https://github.com/useformotor10/real-estate-office/issues/2">상황판 배포 이슈 #2</a></p></section><section class="section"><h2>사업 운영 기준</h2><ul class="muted"><li>실제 고객 개인정보는 보안·권한·백업 검증 전 사용하지 않는다.</li><li>Public 저장소에 비밀키와 토큰을 커밋하지 않는다.</li><li>localStorage는 단일 브라우저 POC이며 다중 직원 운영용이 아니다.</li><li>실제 네이버 매물 등록 자동화는 공식 접근 권한 확인 전 약속하지 않는다.</li></ul></section>
 <section class="section"><h2>프로젝트 바로가기</h2><div class="links"><a href="https://github.com/useformotor10/real-estate-office">저장소</a><a href="https://github.com/useformotor10/real-estate-office/issues">열린 이슈</a><a href="https://github.com/useformotor10/real-estate-office/commits/main">커밋 기록</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a></div></section>
 <footer class="muted" style="margin-top:20px;font-size:12px">상황판은 GitHub 작업 반영 시 갱신한다. 배포 여부와 실제 테스트 결과는 확인된 사실만 표시한다.</footer>
