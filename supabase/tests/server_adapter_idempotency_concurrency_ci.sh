@@ -40,14 +40,14 @@ on conflict do nothing;
 
 create or replace function public.ci_pause_idempotent_insert()
 returns trigger language plpgsql set search_path=''
-as $trigger$
+as \$trigger\$
 begin
   if new.listing_code = '${listing_code}' then
     perform pg_catalog.pg_sleep(2);
   end if;
   return new;
 end;
-$trigger$;
+\$trigger\$;
 drop trigger if exists ci_pause_idempotent_insert on public.listings;
 create trigger ci_pause_idempotent_insert
 before insert on public.listings
