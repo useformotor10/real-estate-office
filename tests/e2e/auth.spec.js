@@ -52,7 +52,7 @@ test('owner 로그인 후 직원 초대를 생성·취소하고 로그아웃하�
   await expect(invite).toContainText('대기 중');
   await invite.getByRole('button', { name: '취소' }).click();
   await expect(invite).toContainText('취소됨');
-  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await page.locator('header').getByRole('button', { name: '로그아웃', exact: true }).click();
   await expect(page.getByRole('heading', { name: '데모 로그인' })).toBeVisible();
   await expect(page.getByRole('button', { name: '고객 관리', exact: true })).toHaveCount(0);
 });
@@ -62,7 +62,7 @@ test('manager는 agent 초대만 가능하고 agent는 초대 관리 권한이 �
   await openStaff(page);
   await expect(page.getByLabel('초대 역할', { exact: true })).toHaveValue('agent');
   await expect(page.getByLabel('초대 역할', { exact: true }).locator('option')).toHaveCount(1);
-  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await page.locator('header').getByRole('button', { name: '로그아웃', exact: true }).click();
   await login(page, 'agent@example.test');
   await openStaff(page);
   await expect(page.getByRole('heading', { name: '직원 초대 관리' })).toHaveCount(0);
@@ -103,7 +103,7 @@ test('초대 대상 합성 계정은 이메일이 일치할 때 초대를 수락
   const message = await page.getByRole('status').textContent();
   const invitationId = message.match(/mock-invite-\d+/)?.[0];
   expect(invitationId).toBeTruthy();
-  await page.getByRole('button', { name: '로그아웃', exact: true }).click();
+  await page.locator('header').getByRole('button', { name: '로그아웃', exact: true }).click();
   await login(page, 'new-agent@example.test');
   await openStaff(page);
   await page.getByLabel('초대 ID').fill(invitationId);
