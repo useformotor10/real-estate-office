@@ -127,3 +127,9 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 현재 schema에는 durable idempotency 저장소, listing_code unique, integer version column이 없다. assigned_user_id UUID를 위한 staff identity binding도 없다. 이를 해결하기 전 실제 server adapter 연결을 보류한다.
 - SQL listings CRUD는 PostgREST table operation이며 public listings_* RPC가 아니다. 초대 RPC의 procedure/argument/return shape는 별도 descriptor로 검사한다.
 - 실제 Supabase 프로젝트/JWT/PostgREST 연결 없이 $0 및 합성 데이터 조건을 유지한다.
+
+
+## 최종 main push 검증 (2026-12-20)
+- PR #11 squash merge 후 code main commit `0d516a30444671d24ca7641a1843bb7c17aabafc` [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871) build/database-rls 모두 success.
+- Node 55/55, Chromium E2E 14/14, Vite build PASS; PostgreSQL RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
+- public `ubuntu-latest` standard runners only. PostgreSQL was an ephemeral CI service; no external DB, Supabase project, JWT, PostgREST, paid API or larger runner.

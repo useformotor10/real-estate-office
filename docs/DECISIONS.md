@@ -101,3 +101,9 @@
 - **Auth gap:** SQL create_office는 있으나 현재 Auth provider contract에는 createOffice가 없다. invite/accept/revoke mock 반환형은 SQL UUID/UUID/boolean과 다르다. 실제 provider adapter에 result normalization 필요.
 - **대안/제외:** 실제 Supabase project/JWT/PostgREST/외부 API를 연결하지 않는다. $0, 공개 ubuntu-latest standard runner, 합성 데이터만 사용한다.
 - **검증:** PR #11 Actions #50605879461에서 Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback, build 모두 PASS.
+
+
+## 2026-12-20 — PR #11 merge 및 최신 main Actions 완료
+- PR #11 squash merge 완료. Code main `0d516a30444671d24ca7641a1843bb7c17aabafc`.
+- [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871): build/database-rls success. Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
+- 실제 server adapter는 여전히 blocked. schema/auth identity gaps 해소와 사용자 승인 전 실제 Supabase/JWT/PostgREST 연결하지 않음.
