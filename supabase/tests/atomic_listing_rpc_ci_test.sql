@@ -235,11 +235,45 @@ BEGIN
   response := public.update_listing_idempotent(
     '40000000-0000-4000-8000-000000000010',
     '41000000-0000-4000-8000-000000000009',
-    listing_id, 2, '{"title":"Manager updated synthetic listing"}'::jsonb
+    listing_id, 2,
+    '{"title":"Manager updated synthetic listing","assigned_user_id":"40000000-0000-4000-8000-000000000004"}'::jsonb
   );
   IF response #>> '{listing,version}' <> '3' THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: manager update version mismatch';
   END IF;
+END
+$manager_permissions$;
+RESET ROLE;
+
+-- Agent's old successful update key must not disclose a row after manager reassigns it.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000003',false);
+DO $replay_authorization$
+DECLARE listing_id uuid;
+BEGIN
+  SELECT id INTO listing_id FROM public.listings
+  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-AGENT-001';
+  BEGIN
+    PERFORM public.update_listing_idempotent(
+      '40000000-0000-4000-8000-000000000010',
+      '41000000-0000-4000-8000-000000000004',
+      listing_id, 1, '{"price_text":"합성 가격 수정"}'::jsonb
+    );
+    RAISE EXCEPTION 'ATOMIC RPC FAIL: agent replayed cached result after reassignment';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'ATOMIC-08 PASS: agent cannot replay cached result after assignment is revoked';
+  END;
+END
+$replay_authorization$;
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000002',false);
+DO $manager_delete$
+DECLARE listing_id uuid; deleted_response jsonb; replay jsonb;
+BEGIN
+  SELECT id INTO listing_id FROM public.listings
+  WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-AGENT-001';
   deleted_response := public.delete_listing_idempotent(
     '40000000-0000-4000-8000-000000000010',
     '41000000-0000-4000-8000-000000000010',
@@ -253,9 +287,9 @@ BEGIN
   IF deleted_response IS DISTINCT FROM replay OR deleted_response ->> 'deleted' <> 'true' THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: delete retry did not replay the original result';
   END IF;
-  RAISE NOTICE 'ATOMIC-08 PASS: manager update/delete authorized and delete replay is stable';
+  RAISE NOTICE 'ATOMIC-09 PASS: manager delete authorized and delete replay is stable';
 END
-$manager_permissions$;
+$manager_delete$;
 RESET ROLE;
 
 -- A non-member cannot use a SECURITY DEFINER wrapper to cross an office boundary.
@@ -271,7 +305,7 @@ BEGIN
     );
     RAISE EXCEPTION 'ATOMIC RPC FAIL: non-member created listing in another office';
   EXCEPTION WHEN insufficient_privilege THEN
-    RAISE NOTICE 'ATOMIC-09 PASS: cross-office mutation denied by auth.uid() membership';
+    RAISE NOTICE 'ATOMIC-10 PASS: cross-office mutation denied by auth.uid() membership';
   END;
 END
 $cross_office$;
@@ -289,7 +323,7 @@ BEGIN
     );
     RAISE EXCEPTION 'ATOMIC RPC FAIL: missing auth.uid() accepted';
   EXCEPTION WHEN insufficient_privilege THEN
-    RAISE NOTICE 'ATOMIC-10 PASS: missing auth.uid() denied';
+    RAISE NOTICE 'ATOMIC-11 PASS: missing auth.uid() denied';
   END;
 END
 $anonymous_identity$;
@@ -304,7 +338,7 @@ BEGIN
   IF completed_count < 4 THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: expected durable completed ledger entries, got %', completed_count;
   END IF;
-  RAISE NOTICE 'ATOMIC-11 PASS: successful create/update/delete requests persist completed results';
+  RAISE NOTICE 'ATOMIC-12 PASS: successful create/update/delete requests persist completed results';
 END
 $ledger_summary$;
 
