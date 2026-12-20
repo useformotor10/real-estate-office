@@ -1,4 +1,5 @@
 import { createListing, updateListing, changeListingStatus, deleteListing } from '../listings.js';
+import { canPerformListingOperation } from './sqlContract.js';
 
 const OWNER_BY_NAME = Object.freeze({
   '김민수': 'user-owner',
@@ -40,24 +41,17 @@ export function createMockListingRpcAdapter({ storage = globalThis.localStorage,
   let nextPostCommitFailure = null;
 
   function authorize(officeId, operation, principal, listing = null) {
-    if (!principal?.userId || principal.officeId !== officeId || !['owner','manager','agent'].includes(principal.role)) {
+    if (!principal?.userId || principal.officeId !== officeId) {
       throw rpcError('FORBIDDEN', '인증된 사무소 구성원만 요청할 수 있습니다.');
     }
-    if (operation === 'list') return;
-    const manages = ['owner','manager'].includes(principal.role);
-    if (operation === 'create') {
-      if (!manages && !(principal.role === 'agent' && listing?.assignedUserId === principal.userId)) {
-        throw rpcError('FORBIDDEN', '직원은 본인에게 배정된 매물만 등록할 수 있습니다.');
-      }
-      return;
+    if (!canPerformListingOperation({
+      operation,
+      role: principal.role,
+      actorUserId: principal.userId,
+      assignedUserId: listing?.assignedUserId
+    })) {
+      throw rpcError('FORBIDDEN', '현재 사무소 역할로 허용되지 않는 매물 작업입니다.');
     }
-    if (operation === 'update') {
-      if (!manages && !(principal.role === 'agent' && listing?.assignedUserId === principal.userId)) {
-        throw rpcError('FORBIDDEN', '직원은 본인에게 배정된 매물만 수정할 수 있습니다.');
-      }
-      return;
-    }
-    if (operation === 'delete' && !manages) throw rpcError('FORBIDDEN', '매물 삭제는 owner 또는 manager만 할 수 있습니다.');
   }
 
   function readOffice(officeId) {
