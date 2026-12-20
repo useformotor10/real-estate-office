@@ -217,3 +217,15 @@
 - 원인: 기존 domain updateListing은 editable fields만 정규화하므로 RPC adapter가 status patch를 updateListing에만 전달하면 상태 필드가 적용되지 않았다.
 - mock RPC update procedure에서 status patch를 별도 changeListingStatus 검증/적용하도록 수정하고 version 증가를 유지. Node CRUD 테스트에 상태 변경 및 version 증가 assertion을 추가.
 - 최종 main Actions에서 기존 13개 E2E 전체, Node, RLS, 초대 RPC, mutation probe 재검증.
+
+
+## 2026-12-20 — mock RPC CRUD 최종 main 검증 완료
+- PR #6 mock RPC adapter, PR #7 legacy test 계약 이관, PR #8 UI async CRUD 연결, PR #9 status patch 수정 모두 squash merge 완료.
+- 최종 코드 main commit: `a16e4f2808db2ba6eca062dd9cb4865f5aab36ee`.
+- 최종 code main Actions [#50603164821](https://github.com/useformotor10/real-estate-office/actions/runs/50603164821): build/database-rls 모두 success.
+- Node: 42/42 PASS. Chromium E2E: 13/13 PASS. Vite production build PASS.
+- PostgreSQL 16: RLS 13/13, invitation/authorization RPC 13/13, mutation probe의 cross-office 노출 탐지 + rollback PASS.
+- 최종 검증 과정에서 발견한 회귀를 모두 수정: 기존 save contract 테스트를 CRUD contract로 갱신, App UI를 async RPC repository에 연결, status patch가 updateListing의 editable-field 정규화에서 누락되지 않도록 changeListingStatus를 별도 적용.
+- UI 저장은 서버 응답(mock procedure 결과) 성공 후에만 확정. 실패 시 폼 오류가 남고 재시도 가능. office switch 후 이전 office 요청의 늦은 응답은 active office ref로 차단.
+- 기존 RLS migration, RLS SQL 13개, invitation RPC SQL 13개, mutation probe SQL 변경 없음.
+- 다음 문서/status PR은 이번 최종 검증 사실과 실제 서버 미연결 경계를 반영한다.

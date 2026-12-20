@@ -81,3 +81,12 @@
 - **저장/실행:** mock adapter는 localStorage를 테스트용 persistence로만 사용한다. GitHub Actions 공개 `ubuntu-latest` 표준 runner에서 Node/Chromium 및 기존 임시 PostgreSQL 보안 테스트를 실행한다.
 - **대안/제외:** 실제 Supabase 프로젝트, JWT, PostgREST, 외부 API, 유료 서비스/runner는 연결하지 않는다. 브라우저 mock은 server-side authorization, RLS, cross-device sync를 대체하지 않는다.
 - **영향:** 서버 연결 전 단계에서 retry/conflict/idempotency/office isolation 계약을 회귀 테스트로 고정한다. 실제 server adapter 구현 시 같은 계약을 구현하되 서버에서 권한·버전 검사를 강제해야 한다.
+
+
+## 2026-12-20 — Mock RPC CRUD adapter main 반영 및 검증
+- **상태:** mock simulator와 UI integration main 반영, 자동 검증 성공. 실제 서버 연동은 보류.
+- **결정:** 매물 화면은 async listing repository의 list/create/update/remove만 호출한다. mock 구현은 명시적 procedure dispatcher로 list/create/update/delete를 처리한다.
+- **무결성:** create/update/delete 요청은 idempotency key를 지원하며 update/delete는 expectedVersion을 검사한다. stale version은 conflict로 거부한다. 상태 변경은 허용 상태 검증을 거쳐 매물 version을 증가시킨다.
+- **실패 처리:** 저장 실패는 UI 변경을 확정하지 않고 오류를 남겨 재시도할 수 있게 한다. office 전환 전 시작한 요청의 늦은 응답은 active office 확인 후 UI 적용에서 제외한다.
+- **검증:** main Actions #50603164821에서 Node 42/42, Chromium 13/13, RLS 13/13, invitation RPC 13/13, mutation probe/rollback PASS.
+- **한계:** localStorage-backed mock은 RPC semantics와 UI 경계를 시험하는 simulator이지 server persistence/security가 아니다. 실제 Auth/JWT/PostgREST/RLS enforcement와 multi-device sync는 미검증.
