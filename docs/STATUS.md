@@ -176,3 +176,17 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실제 Supabase 프로젝트/JWT/PostgREST/외부 API는 연결하지 않았다. mock principal은 테스트 전용이며 실제 보안 경계가 아니다.
 - 기존 RLS migration, RLS 13개, 초대 RPC 13개, mutation probe 파일은 수정하지 않았다. 추가한 SQL contract test는 기존 테스트 이후 읽기 전용 catalog/grant/policy/signature 검증으로 실행된다.
 - PR #11 squash merge 완료. 최종 code main commit `0d516a30444671d24ca7641a1843bb7c17aabafc`의 [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871) build/database-rls 모두 success. Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
+
+
+## 2026-12-20 — 서버 adapter 전 SQL migration 설계 (PR 진행 중)
+- [x] 최신 main d44c60f7b5f60aa32fcb47e383c7e80f10a65933, AGENTS.md, 운영 문서, 열린 이슈 #1~#3 재확인.
+- [x] 20261220000300_server_adapter_prerequisites.sql 설계: 기존 listing_code 공백/NULL/중복 deterministic backfill, NOT NULL, UNIQUE(office_id, listing_code) 적용.
+- [x] version bigint NOT NULL DEFAULT 1 및 UPDATE trigger 추가. 서버 adapter는 id + expected version 조건부 UPDATE/DELETE 후 0 rows를 conflict로 처리하도록 설계.
+- [x] private idempotency ledger: (office_id, actor_user_id, request_key) unique, operation/payload hash/result/state 저장, 클라이언트 직접 권한 차단.
+- [x] 사무소별 staff profile: display name은 표시용, 실제 assigned_user_id는 office_members.user_id UUID. 사무소 내 대소문자/공백 정규화 이름 unique, 본인 이름 변경 RPC 및 같은 사무소 SELECT RLS.
+- [x] Auth provider contract에 createOffice 추가, mock 사무소 생성 지원, SQL UUID/boolean scalar RPC 결과를 표준 객체로 정규화하는 함수/테스트 추가.
+- [x] CI에 임시 PostgreSQL migration assertion과 두 세션 동시 CAS 테스트 추가. 기존 RLS 13개, 초대/권한 RPC 13개, mutation probe는 기존 파일/단계를 보존.
+- 검증 상태: PR CI 실행 전. 결과를 확인하기 전 성공으로 표시하지 않는다.
+- 중요 제한: idempotency ledger만으로는 PostgREST의 여러 HTTP 요청을 원자화할 수 없다. 실제 idempotency 보장은 매물 mutation과 ledger 기록을 같은 DB transaction에서 처리하는 server-side RPC/transaction wrapper를 추가한 뒤에만 가능하다.
+- 실제 Supabase project/JWT/PostgREST/external API 연결 없음. 합성 데이터, $0, public ubuntu-latest standard runner만 사용.
+- 이슈 #1은 trusted JWT/session, 원자적 mutation wrapper, 실제 provider, 실제 server adapter가 남아 있어 open 유지.
