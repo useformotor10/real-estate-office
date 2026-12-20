@@ -92,3 +92,13 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - mock 세션은 새로고침/브라우저 재시작 후 유지되지 않는다. 실제 이메일 검증, JWT 발급, 네트워크 RPC를 흉내 내어 실서비스 보안으로 주장하지 않는다.
 - 실제 Auth 공급자 연결은 provider interface 및 보안·무료 한도 검토 후 별도 작업으로 수행한다. service_role 키는 브라우저에 넣지 않는다.
 - 직원/초대 UI 테스트는 Node 내장 테스트와 Playwright Chromium으로 합성 데이터만 사용하며 외부 네트워크 요청을 차단한다.
+
+
+## 앱 인증 gate 및 저장소 adapter 경계
+- React 업무 UI는 공통 Auth provider가 유효한 메모리 세션과 사무소 context를 반환할 때만 렌더링한다. 로그인 전에는 업무 홈/매물/고객 등 모든 업무 기능이 숨겨진다.
+- mock 세션 TTL은 15분이며 만료/로그아웃 시 메모리 상태를 제거하고 로그인으로 돌아간다. 새로고침 시 mock 세션은 사라진다.
+- `src/providers/contracts.js`는 Auth provider의 비동기 세션/멤버십/초대 메서드와 listing repository의 비동기 list/save 메서드를 정의·검증한다. 화면은 구현체에 직접 의존하지 않는다.
+- 현재 adapter는 mock 전용. listing mock repository는 `real-office:listings:v1:<officeId>` namespace로 사무소별 브라우저 저장 데이터를 분리하고 합성 fixture만 사용한다.
+- localStorage namespace는 UI/테스트의 데이터 혼선을 막는 개발용 경계이지 보안 경계가 아니다. 실제 사무소 격리는 인증 서버와 DB RLS에서 강제되어야 하며, 이 단계에서는 실데이터를 저장하지 않는다.
+- Supabase adapter를 추가할 때는 같은 async contract를 구현하고 JWT/서버 권한/RLS 검증을 통과해야 한다. 실제 프로젝트 생성/연결은 $0 비용, 무료 한도, 보안, 계정 권한을 확인하고 사용자가 승인하기 전 금지.
+- GitHub Actions Public `ubuntu-latest` 표준 runner + 합성 fixture만 사용. Larger runner, 유료 API, 실제 외부 네트워크 요청, 사용자 PC/로컬 접근, 외부 연락 없음.
