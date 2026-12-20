@@ -1,0 +1,60 @@
+import React, { useMemo, useState } from 'react';
+import { LayoutDashboard, Building2, Users, MessageSquare, Map, Megaphone, Settings, Search, Plus, Bell, Menu, X, ChevronDown, MapPin, MoreHorizontal, ArrowUpRight, Clock3, CheckCircle2, AlertCircle, Home, SlidersHorizontal } from 'lucide-react';
+
+const initialListings = [
+ {id:'RO-26001',title:'해운대구 우동 센텀파크 84㎡',type:'아파트',price:'6억 8,000만',deal:'매매',status:'광고중',owner:'김민수',address:'부산 해운대구 우동'},
+ {id:'RO-26002',title:'수영구 광안동 상가 1층 52㎡',type:'상가',price:'보증금 3,000 / 월 180',deal:'월세',status:'검토중',owner:'박지현',address:'부산 수영구 광안동'},
+ {id:'RO-26003',title:'남구 대연동 신축 오피스텔 28㎡',type:'오피스텔',price:'1억 4,500만',deal:'전세',status:'광고중',owner:'이준호',address:'부산 남구 대연동'},
+ {id:'RO-26004',title:'동래구 온천동 단독주택 2층',type:'주택',price:'3억 2,000만',deal:'매매',status:'광고중',owner:'김민수',address:'부산 동래구 온천동'},
+ {id:'RO-26005',title:'연제구 연산동 사무실 90㎡',type:'사무실',price:'보증금 2,000 / 월 110',deal:'월세',status:'광고중지',owner:'박지현',address:'부산 연제구 연산동'}
+];
+const nav = [{label:'업무 홈',icon:LayoutDashboard},{label:'매물 관리',icon:Building2},{label:'고객 관리',icon:Users},{label:'상담 및 문자',icon:MessageSquare},{label:'지도 · 로드뷰',icon:Map},{label:'광고 관리',icon:Megaphone}];
+
+function ListingTable({items,setStatus}) {
+ return <div className="table-wrap"><table><thead><tr><th>매물 정보</th><th>거래 유형</th><th>가격</th><th>담당자</th><th>상태</th><th>관리</th></tr></thead><tbody>
+ {items.map(x=><tr key={x.id}><td><b className="listing-title">{x.title}</b><small className="listing-sub">{x.id} · {x.address}</small></td><td>{x.deal}</td><td className="price">{x.price||'미입력'}</td><td>{x.owner}</td><td><span className={'status '+(x.status==='광고중'?'live':x.status==='검토중'?'review':'paused')}>{x.status}</span></td><td><select className="row-select" aria-label="매물 상태 변경" value={x.status} onChange={e=>setStatus(x.id,e.target.value)}><option>광고중</option><option>검토중</option><option>광고중지</option></select></td></tr>)}
+ </tbody></table></div>;
+}
+
+export default function App(){
+ const [page,setPage]=useState('업무 홈'),[listings,setListings]=useState(initialListings),[query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[mobileNav,setMobileNav]=useState(false);
+ const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});
+ const visible=useMemo(()=>listings.filter(x=>(filter==='전체'||x.status===filter)&&[x.title,x.id,x.address,x.owner].join(' ').toLowerCase().includes(query.toLowerCase())),[listings,filter,query]);
+ const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
+ function addListing(e){e.preventDefault();if(!form.title.trim())return;setListings([{...form,id:'RO-'+Date.now().toString().slice(-5),status:'검토중',address:form.address||'주소 미입력'},...listings]);setForm({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});setShowAdd(false);setPage('매물 관리');}
+ function setStatus(id,status){setListings(listings.map(x=>x.id===id?{...x,status}:x));}
+ return <div className="app">
+  <aside className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
+   <div className="office-switch"><div className="office-avatar">해</div><div><b>해운대공인중개사</b><small>사무소 워크스페이스</small></div><ChevronDown size={16}/></div>
+   <p className="nav-caption">WORKSPACE</p>{nav.map(n=><button key={n.label} className={'nav-item '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setMobileNav(false)}}><n.icon size={18}/><span>{n.label}</span>{n.label==='상담 및 문자'&&<i>3</i>}</button>)}
+   <p className="nav-caption management">MANAGEMENT</p><button className={'nav-item '+(page==='직원 및 권한'?'active':'')} onClick={()=>setPage('직원 및 권한')}><Settings size={18}/><span>직원 및 권한</span></button>
+   <div className="sidebar-bottom"><div className="profile"><div className="profile-avatar">김</div><div><b>김민수</b><small>대표 · 관리자</small></div><MoreHorizontal size={18}/></div><small className="version">POC 0.1.0 · 테스트 데이터</small></div>
+  </aside>
+  {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
+  <main className="main"><header className="topbar"><button className="mobile-menu" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">해운대공인중개사 <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">2026년 12월 20일 일요일</span><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">김</div></div></header>
+   <div className="content"><div className="welcome"><div><div className="eyebrow">OFFICE OVERVIEW</div><h1>{page==='업무 홈'?'안녕하세요, 김민수님':page}</h1><p>{page==='업무 홈'?'오늘의 사무소 운영 현황을 확인하고 업무를 이어가세요.':page+' 현황을 확인하고 관리할 수 있습니다.'}</p></div><button className="primary" onClick={()=>setShowAdd(true)}><Plus size={17}/> 매물 등록</button></div>
+   {page==='업무 홈'?<>
+    <div className="stats">{stats.map((s,i)=><div className="stat-card" key={s.label}><div className="stat-top"><span>{s.label}</span><div className={'stat-icon c'+i}><s.icon size={18}/></div></div><strong>{s.value}<small>건</small></strong><p>{s.sub}</p></div>)}</div>
+    <div className="section-grid"><section className="panel listing-panel"><div className="panel-head"><div><h2>최근 매물</h2><p>최근 등록 및 수정된 매물입니다.</p></div><button className="text-btn" onClick={()=>setPage('매물 관리')}>전체 보기 <ArrowUpRight size={15}/></button></div><ListingTable items={listings.slice(0,4)} setStatus={setStatus}/></section>
+    <section className="panel task-panel"><div className="panel-head"><div><h2>오늘 확인할 업무</h2><p>처리가 필요한 항목을 확인하세요.</p></div><span className="count-pill">3건</span></div>
+    <div className="task"><div className="task-icon amber"><Clock3 size={17}/></div><div><b>신규 매물 정보 검토</b><small>검토중 매물 1건 · 매물 관리</small></div><ChevronDown size={16}/></div>
+    <div className="task"><div className="task-icon blue"><MessageSquare size={17}/></div><div><b>고객 상담 후속 연락</b><small>연락 예정 고객 2명 · 고객 관리</small></div><ChevronDown size={16}/></div>
+    <div className="task"><div className="task-icon green"><CheckCircle2 size={17}/></div><div><b>광고 상태 점검</b><small>광고중지 매물 1건 · 광고 관리</small></div><ChevronDown size={16}/></div>
+    <div className="notice"><AlertCircle size={16}/><span>현재 표시되는 매물과 고객 관련 수치는 검증용 샘플 데이터입니다.</span></div></section></div>
+    <section className="panel quick-panel"><div className="panel-head"><div><h2>빠른 업무</h2><p>자주 사용하는 메뉴로 바로 이동합니다.</p></div></div><div className="quick-grid">
+    {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:()=>setShowAdd(true)},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
+    </div></section>
+   </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={()=>setShowAdd(true)}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 브라우저 임시 상태로 저장됩니다.</div></section>
+   :<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
+   <footer>REAL OFFICE <span>·</span> 고객 맞춤형 선행 개발 및 검증본 <span>·</span> 실제 고객 정보 입력 금지</footer></div>
+  </main>
+  {showAdd&&<div className="modal-backdrop" onClick={()=>setShowAdd(false)}><form className="modal" onSubmit={addListing} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><h2>신규 매물 등록</h2><p>필수 정보를 입력해 매물을 추가합니다.</p></div><button type="button" className="icon-btn" onClick={()=>setShowAdd(false)}><X size={19}/></button></div>
+   <label>매물명 <input required placeholder="예: 해운대구 우동 아파트 84㎡" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
+   <div className="form-row"><label>매물 유형<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option>아파트</option><option>오피스텔</option><option>상가</option><option>주택</option><option>사무실</option><option>토지</option></select></label><label>거래 유형<select value={form.deal} onChange={e=>setForm({...form,deal:e.target.value})}><option>매매</option><option>전세</option><option>월세</option></select></label></div>
+   <label>가격 정보<input placeholder="예: 3억 5,000만 또는 보증금 2,000 / 월 100" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label>
+   <label>주소<input placeholder="주소 입력" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+   <label>담당 직원<select value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})}><option>김민수</option><option>박지현</option><option>이준호</option></select></label>
+   <div className="modal-note"><AlertCircle size={15}/> 등록 후 상태는 '검토중'으로 설정됩니다.</div><div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowAdd(false)}>취소</button><button className="primary" type="submit">매물 추가</button></div>
+  </form></div>}
+ </div>;
+}
