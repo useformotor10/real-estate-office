@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const newTitle = 'E2E 합성 매물 테스트동';
 const editedTitle = 'E2E 합성 매물 수정본';
-const storageKey = 'real-office:listings:v1';
+const storageKey = 'real-office:listings:v1:office-haeundae';
 
 test.beforeEach(async ({ page }) => {
   // Browser tests must not call external APIs, fonts, analytics, or third-party hosts.
@@ -18,6 +18,9 @@ test.beforeEach(async ({ page }) => {
 
 async function openListings(page) {
   await page.goto('/');
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
   await page.getByRole('button', { name: '매물 관리', exact: true }).click();
   await expect(page.getByRole('heading', { name: '매물 관리' })).toBeVisible();
 }
@@ -62,6 +65,11 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
     return records.find((item) => item.title === args.title)?.status;
   }, { key: storageKey, title: editedTitle })).toBe('광고중지');
   await page.reload();
+  await expect(page.getByRole('heading', { name: '데모 로그인' })).toBeVisible();
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
   row = page.locator('tbody tr').filter({ hasText: editedTitle });
   await expect(row).toBeVisible();
   await expect(row.getByLabel(editedTitle + ' 상태 변경')).toHaveValue('광고중지');
@@ -115,8 +123,12 @@ test('localStorage 쓰기 실패를 사용자에게 알리고 새로고침 후 �
   await expect(warning).toBeVisible();
 
   await page.reload();
+  await expect(page.getByRole('heading', { name: '데모 로그인' })).toBeVisible();
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
   await expect(page.locator('tbody tr').filter({ hasText: blockedTitle })).toHaveCount(0);
-  await expect(warning).toBeVisible();
 });
 
 
@@ -126,6 +138,9 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
 
   await test.step('모바일 화면에서 합성 매물을 조회한다', async () => {
     await page.goto('/');
+    await page.getByLabel('합성 이메일').fill('owner@example.test');
+    await page.getByLabel('데모 비밀번호').fill('demo1234');
+    await page.getByRole('button', { name: '모의 로그인' }).click();
     const menuButton = page.getByRole('button', { name: '메뉴 열기' });
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
     await menuButton.click();

@@ -2,17 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutDashboard, Building2, Users, MessageSquare, Map, Megaphone, Settings, Search, Plus, Bell, Menu, X, ChevronDown, MapPin, MoreHorizontal, ArrowUpRight, Clock3, CheckCircle2, AlertCircle, Home, SlidersHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 import AuthWorkspace from './AuthWorkspace.jsx';
+import { createMockAuthAdapter } from './auth.js';
+import { createMockListingRepository } from './repositories/listingRepository.js';
+import { assertAuthProvider, assertListingRepository } from './providers/contracts.js';
 import { createListing, updateListing, changeListingStatus, deleteListing, filterListings } from './listings.js';
 
-const STORAGE_KEY = 'real-office:listings:v1';
-
-const initialListings = [
- {id:'RO-26001',title:'해운대구 우동 센텀파크 84㎡',type:'아파트',price:'6억 8,000만',deal:'매매',status:'광고중',owner:'김민수',address:'부산 해운대구 우동'},
- {id:'RO-26002',title:'수영구 광안동 상가 1층 52㎡',type:'상가',price:'보증금 3,000 / 월 180',deal:'월세',status:'검토중',owner:'박지현',address:'부산 수영구 광안동'},
- {id:'RO-26003',title:'남구 대연동 신축 오피스텔 28㎡',type:'오피스텔',price:'1억 4,500만',deal:'전세',status:'광고중',owner:'이준호',address:'부산 남구 대연동'},
- {id:'RO-26004',title:'동래구 온천동 단독주택 2층',type:'주택',price:'3억 2,000만',deal:'매매',status:'광고중',owner:'김민수',address:'부산 동래구 온천동'},
- {id:'RO-26005',title:'연제구 연산동 사무실 90㎡',type:'사무실',price:'보증금 2,000 / 월 110',deal:'월세',status:'광고중지',owner:'박지현',address:'부산 연제구 연산동'}
-];
 const nav = [{label:'업무 홈',icon:LayoutDashboard},{label:'매물 관리',icon:Building2},{label:'고객 관리',icon:Users},{label:'상담 및 문자',icon:MessageSquare},{label:'지도 · 로드뷰',icon:Map},{label:'광고 관리',icon:Megaphone}];
 
 function ListingTable({items,setStatus,onEdit,onDelete}) {
@@ -21,24 +15,25 @@ function ListingTable({items,setStatus,onEdit,onDelete}) {
  </tbody></table></div>;
 }
 
-export default function App(){
+function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
- const [listings,setListings]=useState(()=>{
-  try {
-   const saved=window.localStorage.getItem(STORAGE_KEY);
-   if(!saved) return initialListings;
-   const parsed=JSON.parse(saved);
-   return Array.isArray(parsed) ? parsed : initialListings;
-  } catch { return initialListings; }
- });
+ const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:[],loaded:false}));
+ const listings=listingState.officeId===context.office.id?listingState.items:[];
+ const setListings=(next)=>setListingState({officeId:context.office.id,items:typeof next==='function'?next(listings):next,loaded:true});
+ useEffect(()=>{
+  let active=true;
+  setListingState({officeId:context.office.id,items:[],loaded:false});
+  repository.list(context.office.id).then(items=>{if(active)setListingState({officeId:context.office.id,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
+  return ()=>{active=false;};
+ },[context.office.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[editingId,setEditingId]=useState(null),[formError,setFormError]=useState(''),[mobileNav,setMobileNav]=useState(false);
  useEffect(()=>{
   try {
-   window.localStorage.setItem(STORAGE_KEY,JSON.stringify(listings));
-   setStorageWarning(false);
+   if(listingState.officeId!==context.office.id||!listingState.loaded)return;
+   repository.save(context.office.id,listings).then(()=>setStorageWarning(false)).catch(()=>setStorageWarning(true));
   } catch { setStorageWarning(true); }
- },[listings]);
+ },[listings,context.office.id,listingState.officeId,listingState.loaded,repository]);
  const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});
  const visible=useMemo(()=>filterListings(listings,{query,status:filter}),[listings,filter,query]);
  const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
@@ -64,14 +59,14 @@ export default function App(){
  }
  return <div className="app">
   <aside id="workspace-navigation" className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button type="button" className="close-nav" aria-label="메뉴 닫기" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
-   <div className="office-switch"><div className="office-avatar">해</div><div><b>해운대공인중개사</b><small>사무소 워크스페이스</small></div><ChevronDown size={16}/></div>
+   <label className="office-switch"><div className="office-avatar">{context.office.name.slice(0,1)}</div><div><b>접속 사무소</b><small>{context.role} 권한</small></div><select aria-label="업무 사무소 선택" value={context.office.id} onChange={e=>onOfficeChange(e.target.value)}>{offices.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
    <p className="nav-caption">WORKSPACE</p>{nav.map(n=><button key={n.label} className={'nav-item '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setMobileNav(false)}}><n.icon size={18}/><span>{n.label}</span>{n.label==='상담 및 문자'&&<i>3</i>}</button>)}
    <p className="nav-caption management">MANAGEMENT</p><button className={'nav-item '+(page==='직원 및 권한'?'active':'')} onClick={()=>setPage('직원 및 권한')}><Settings size={18}/><span>직원 및 권한</span></button>
-   <div className="sidebar-bottom"><div className="profile"><div className="profile-avatar">김</div><div><b>김민수</b><small>대표 · 관리자</small></div><MoreHorizontal size={18}/></div><small className="version">POC 0.1.0 · 테스트 데이터</small></div>
+   <div className="sidebar-bottom"><div className="profile"><div className="profile-avatar">{session.user.name.slice(0,1)}</div><div><b>{session.user.name}</b><small>{context.role} · {session.user.email}</small></div><MoreHorizontal size={18}/></div><small className="version">POC 0.1.0 · 테스트 데이터</small></div>
   </aside>
   {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
-  <main className="main"><header className="topbar"><button type="button" className="mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">해운대공인중개사 <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">2026년 12월 20일 일요일</span><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">김</div></div></header>
-   <div className="content"><div className="welcome"><div><div className="eyebrow">OFFICE OVERVIEW</div><h1>{page==='업무 홈'?'안녕하세요, 김민수님':page}</h1><p>{page==='업무 홈'?'오늘의 사무소 운영 현황을 확인하고 업무를 이어가세요.':page+' 현황을 확인하고 관리할 수 있습니다.'}</p></div><button className="primary" onClick={openCreate}><Plus size={17}/> 매물 등록</button></div>
+  <main className="main"><header className="topbar"><button type="button" className="mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">{context.office.name} <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">MOCK SESSION</span><button type="button" className="secondary" onClick={onSessionExpired}>세션 만료 테스트</button><button type="button" className="secondary" onClick={onLogout}>로그아웃</button><div className="top-avatar">{session.user.name.slice(0,1)}</div></div></header>
+   <div className="content"><div className="welcome"><div><div className="eyebrow">OFFICE OVERVIEW</div><h1>{page==='업무 홈'?'안녕하세요, '+session.user.name+'님':page}</h1><p>{page==='업무 홈'?'오늘의 사무소 운영 현황을 확인하고 업무를 이어가세요.':page+' 현황을 확인하고 관리할 수 있습니다.'}</p></div><button className="primary" onClick={openCreate}><Plus size={17}/> 매물 등록</button></div>
    {storageWarning&&<div className="storage-alert" role="alert">브라우저 저장 공간에 기록하지 못했습니다. 변경 사항은 새로고침 후 사라질 수 있습니다.</div>}
    {page==='업무 홈'?<>
     <div className="stats">{stats.map((s,i)=><div className="stat-card" key={s.label}><div className="stat-top"><span>{s.label}</span><div className={'stat-icon c'+i}><s.icon size={18}/></div></div><strong>{s.value}<small>건</small></strong><p>{s.sub}</p></div>)}</div>
@@ -85,7 +80,7 @@ export default function App(){
     {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:openCreate},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
     </div></section>
    </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input aria-label="매물 검색" placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select aria-label="매물 상태 필터" value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={openCreate}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
-   :page==='직원 및 권한'?<AuthWorkspace/>:<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
+   :page==='직원 및 권한'?<AuthWorkspace auth={auth} initialSession={session} onSignedOut={onLogout} onContextChange={onContextChange}/>:<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
    <footer>REAL OFFICE <span>·</span> 고객 맞춤형 선행 개발 및 검증본 <span>·</span> 실제 고객 정보 입력 금지</footer></div>
   </main>
   {showAdd&&<div className="modal-backdrop" onClick={closeForm}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="listing-form-title" onSubmit={saveListing} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><h2 id="listing-form-title">{editingId?'매물 정보 수정':'신규 매물 등록'}</h2><p>{editingId?'변경할 매물 정보를 수정합니다.':'필수 정보를 입력해 매물을 추가합니다.'}</p></div><button type="button" className="icon-btn" onClick={closeForm}><X size={19}/></button></div>
@@ -97,4 +92,48 @@ export default function App(){
    {formError&&<p className="form-error" role="alert">{formError}</p>}<div className="modal-note"><AlertCircle size={15}/> {editingId?'수정 시 기존 매물 상태는 유지됩니다.':"등록 후 상태는 '검토중'으로 설정됩니다."}</div><div className="modal-actions"><button type="button" className="secondary" onClick={closeForm}>취소</button><button className="primary" type="submit">{editingId?'변경 저장':'매물 추가'}</button></div>
   </form></div>}
  </div>;
+}
+export default function App(){
+ const [auth]=useState(()=>assertAuthProvider(createMockAuthAdapter()));
+ const [repository]=useState(()=>assertListingRepository(createMockListingRepository()));
+ const [session,setSession]=useState(null);
+ const [context,setContext]=useState(null);
+ const [offices,setOffices]=useState([]);
+ const [loginNotice,setLoginNotice]=useState('');
+ async function authenticated(next){
+  setSession(next);
+  const nextOffices=await auth.listOffices();
+  setOffices(nextOffices);
+  let nextContext=null;
+  try { nextContext=await auth.getContext(); } catch (reason) { if(nextOffices.length) throw reason; }
+  setContext(nextContext);
+  setLoginNotice('');
+ }
+ async function selectOffice(officeId){
+  await auth.selectOffice(officeId);
+  const nextContext=await auth.getContext();
+  setContext(nextContext);
+  return nextContext;
+ }
+ async function logout(){
+  await auth.signOut();
+  setSession(null);setContext(null);setOffices([]);
+  setLoginNotice('로그아웃했습니다. 업무 화면은 다시 로그인해야 접근할 수 있습니다.');
+ }
+ async function expireSession(){
+  await auth.expireSession();
+  setSession(null);setContext(null);setOffices([]);
+  setLoginNotice('세션이 만료되었습니다. 다시 로그인해 주세요.');
+ }
+ useEffect(()=>{
+  if(!session)return undefined;
+  const timer=setInterval(async()=>{
+   const current=await auth.getSession();
+   if(!current){setSession(null);setContext(null);setOffices([]);setLoginNotice('세션이 만료되었습니다. 다시 로그인해 주세요.');}
+  },5000);
+  return ()=>clearInterval(timer);
+ },[auth,session]);
+ if(!session)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} onAuthenticated={authenticated} onSignedOut={logout} loginNotice={loginNotice}/></div></main></div>;
+ if(!context)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} initialSession={session} onSignedOut={logout} onContextChange={setContext} loginNotice={loginNotice}/></div></main></div>;
+ return <WorkspaceApp auth={auth} session={session} context={context} offices={offices} onLogout={logout} onSessionExpired={expireSession} onOfficeChange={selectOffice} onContextChange={setContext} repository={repository}/>;
 }
