@@ -29,7 +29,7 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 ## 4. 테스트를 많이 확보하는 방법
 1. 단위 테스트: 가격/거래유형/상태/필터/권한 판정 등 순수 로직을 외부 서비스 없이 검증.
 2. 컴포넌트 테스트: 폼 검증, 빈 목록, 오류, 로딩, 모바일 내비게이션 검증.
-3. 브라우저 E2E: 합성 계정·합성 매물로 등록→수정→상태 변경→검색→삭제를 자동 반복.
+3. 브라우저 E2E: Playwright + Chromium 한 종류만 사용해 합성 매물 등록→수정→상태 변경→검색/필터→삭제, 새로고침 복원, localStorage 쓰기 실패 UX를 실제 UI에서 검증. 외부 호스트 요청은 테스트에서 차단.
 4. 권한 테스트: 사무소 A/B, owner/manager/agent/outsider fixture로 허용/거부 검증.
 5. 회귀 테스트: 발견한 버그마다 최소 재현 테스트를 추가.
 6. 통합 DB 테스트: 임시 PostgreSQL 또는 Supabase Free를 제한적으로 사용. 반복 시나리오 전체를 매번 외부 DB에 보내지 않는다.
@@ -37,6 +37,7 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 
 ## 5. 무료 한도 안전장치
 - GitHub Actions 공개 저장소 표준 runner는 무료이므로 주 테스트 엔진으로 선택한다. 유료 Larger runner는 사용하지 않는다.
+- 브라우저 E2E는 `ubuntu-latest` 표준 runner에서 Chromium만 설치한다. Playwright는 개발 의존성으로 버전을 고정하고, 테스트용 preview 서버/브라우저는 job 종료 시 폐기한다. 테스트 중 외부 호스트 요청은 차단한다.
 - Codespaces는 월 quota가 제한되어 있으므로 장시간 켜 두지 않고 꼭 필요할 때만 쓴다.
 - Cloudflare Pages 무료 빌드 한도에 가까워지지 않도록 중복 push/build를 줄인다.
 - Supabase Free 프로젝트는 낮은 활동이 일주일 지속되면 pause될 수 있다. 상용 운영 DB로 간주하지 않는다.
@@ -72,6 +73,9 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 ## 공식 근거
 - GitHub Codespaces: https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
 - GitHub Actions: https://docs.github.com/en/actions/concepts/billing-and-usage
+- GitHub-hosted public runner 비용/사양: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Playwright CI 설정: https://playwright.dev/docs/ci
+- Playwright 브라우저 설치: https://playwright.dev/docs/browsers
 - Cloudflare Pages: https://developers.cloudflare.com/pages/platform/limits/
 - Supabase 가격: https://supabase.com/pricing
 - Supabase Free 프로젝트 pause: https://supabase.com/docs/guides/platform/free-project-pausing

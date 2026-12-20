@@ -80,3 +80,19 @@
 - 실제 검증 성공: [GitHub Actions run #50590323548](https://github.com/useformotor10/real-estate-office/actions/runs/50590323548) — `build`와 `database-rls` 모두 success. `App-level listing workflow tests`, `Production build`, PostgreSQL RLS 13개, RLS mutation probe 모두 success.
 - 이 단계의 테스트는 앱 도메인 로직 테스트이며 실제 브라우저에서의 UI 자동 상호작용 테스트는 아직 미실시. localStorage 저장/복원 및 저장 실패 UI 테스트도 후속 이슈 #3으로 남김.
 - 비용/접근: Node 내장 테스트만 사용, 신규 외부 테스트 의존성/유료 서비스 없음. 공개 저장소 표준 GitHub-hosted runner만 사용. 합성 데이터만 사용했고 사용자 PC/로컬 접근·외부 연락 없음.
+
+
+## 2026-12-20 — Playwright 브라우저 E2E 및 localStorage 오류 검증
+- 시작 시 GitHub main `739b10305cb9adbdc59905b1d8f6f670415ec29b`, AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS.md, WORKLOG.md, FREE-ONLY-STRATEGY.md, DECISIONS.md, package/CI/App/test 코드와 열린 이슈 #1~#3 확인.
+- 결정: 실제 배포 대신 production build를 GitHub Actions 임시 preview 서버로 실행하고, 공개 저장소 표준 `ubuntu-latest` runner에서 Playwright 1.66.0 + Chromium 한 종류만 설치/실행. 별도 유료 서비스나 상시 브라우저 인프라 없음.
+- 추가: `playwright.config.js`, `tests/e2e/listings.spec.js`, `@playwright/test` 고정 버전 및 `npm run test:e2e`.
+- E2E 1: 합성 매물 등록 → 수정 → 상태 변경 → localStorage 저장 → 새로고침 복원 → 검색/필터 조합 → 삭제 확인까지 실제 Chromium UI에서 수행.
+- E2E 2: 공백만 있는 매물명 제출 시 앱 검증 오류가 표시되고 입력창이 유지되는지 확인.
+- E2E 3: 테스트에서만 Storage.setItem을 quota 오류로 대체해 저장 실패 경고를 확인하고, 새로고침 후 미저장 매물이 복원되지 않는지 확인.
+- 앱 개선: 저장 실패 시 어느 페이지에서도 확인할 수 있는 `role=alert` 경고 추가. 검색/상태 필터에 명시적 접근성 이름을 추가하고 매물 폼을 접근성 dialog로 표시.
+- 외부 요청 차단: E2E는 로컬 preview 주소 이외의 모든 네트워크 요청을 abort하여 폰트/외부 API/분석 요청에 의존하지 않음.
+- CI 통합: 기존 build job에 Chromium 설치 및 E2E step 추가. 기존 `database-rls` job은 분리 유지.
+- 첫 실행 [Actions #50590827693](https://github.com/useformotor10/real-estate-office/actions/runs/50590827693)은 2/3 통과, 주 업무 흐름은 새로고침 후 앱이 기본 홈으로 돌아가는 UI 동작을 테스트가 고려하지 않아 검색 입력을 찾지 못해 실패. 실제 오류를 확인하고 새로고침 후 매물 관리 페이지로 다시 이동하도록 테스트를 보정.
+- 수정 커밋 `1e1cd4cb5580935abbae2345cdb17da0f863a96f) 후 [Actions #50590982616](https://github.com/useformotor10/real-estate-office/actions/runs/50590982616)에서 `build`와 `database-rls` 모두 success. 브라우저 E2E 3/3 PASS, 기존 도메인 테스트 21개, production build, RLS 13개 및 mutation probe도 success.
+- 미실시: 모바일 viewport의 UI 조작/접근성 테스트, 실제 Supabase Auth/PostgREST 통합, 실프로젝트 적용, 실제 서버 저장/다중 기기 동기화. 앱 데이터는 localStorage 한정.
+- 비용/접근: `ubuntu-latest` 표준 GitHub-hosted runner만 사용. Public repo 표준 runner는 무료라는 GitHub 공식 정책 확인. Larger runner/유료 API/외부 서비스/사용자 PC/로컬 환경/외부인 연락/실고객 데이터 사용 없음.

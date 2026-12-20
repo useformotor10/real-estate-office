@@ -20,8 +20,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 영역 | 상태 | 비고 |
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
-| 매물 목록/검색/필터 | 앱 로직 검증 완료 | 매물명·ID·주소·담당자 검색 및 상태 필터, 조합 검색 자동 테스트 |
-| 매물 등록/수정/삭제/상태 변경 | UI + 로직 테스트 완료 | localStorage 기반 단일 브라우저 POC, 합성 데이터 테스트 21개 CI 통과 |
+| 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
+| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 3개 Chromium E2E 통과. localStorage 복원/쓰기 실패 UX 확인 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
@@ -44,8 +44,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 
 ## 검증 상태
 - 앱 레벨 매물 도메인 테스트 21개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
+- Playwright 1.66.0 + Chromium 브라우저 E2E 3개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
-- 최종 구현 커밋 `cb517bcee65fc8873d1b9532fefb2c436eda9104`의 [GitHub Actions run #50590323548](https://github.com/useformotor10/real-estate-office/actions/runs/50590323548)에서 `build`와 `database-rls` 모두 success. `App-level listing workflow tests`, `Production build`, RLS 13개 테스트, mutation probe 각 step success 확인.
+- 최신 브라우저 테스트 구현 커밋 `1e1cd4cb5580935abbae2345cdb17da0f863a96f`의 [GitHub Actions run #50590982616](https://github.com/useformotor10/real-estate-office/actions/runs/50590982616)에서 `build`와 `database-rls` 모두 success. 앱 단위 테스트, production build, Chromium E2E 3/3, PostgreSQL RLS 13개, mutation probe 모두 통과.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
 - psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, psql exit code 및 3개 marker를 함께 검사해 SQL 오류는 성공으로 처리하지 않음.
 - 기본 RLS 13개 정상 시나리오 + mutation probe 검증 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 `database-rls`와 `build` 모두 success. 13개 테스트 step과 mutation probe step 모두 success. Probe는 B-owner의 A 매물 노출 예상 실패 marker, transaction rollback 확인 marker, 완료 marker를 workflow에서 확인해야 통과.
@@ -55,7 +56,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 브라우저 UI 상호작용과 localStorage 저장/복원·저장 실패 동작을 합성 데이터로 자동 검증.
+1. 모바일 화면의 표·수정/삭제 조작 및 키보드 접근성 브라우저 검증.
 2. 로그인·직원 초대·공유 저장소 통합.
 3. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
 4. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
