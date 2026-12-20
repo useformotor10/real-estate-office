@@ -65,6 +65,11 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
     return records.find((item) => item.title === args.title)?.status;
   }, { key: storageKey, title: editedTitle })).toBe('광고중지');
   await page.reload();
+  await expect(page.getByRole('heading', { name: '데모 로그인' })).toBeVisible();
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
   row = page.locator('tbody tr').filter({ hasText: editedTitle });
   await expect(row).toBeVisible();
   await expect(row.getByLabel(editedTitle + ' 상태 변경')).toHaveValue('광고중지');
