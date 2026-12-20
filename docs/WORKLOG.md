@@ -247,3 +247,19 @@
 - PR #11 squash merge 완료. 최종 main commit `0d516a30444671d24ca7641a1843bb7c17aabafc`의 [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871)에서 build/database-rls 모두 success.
 - 최종 main push 로그: Node 55/55, Chromium E2E 14/14, Vite production build PASS, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter SQL contract PASS, mutation probe/rollback PASS.
 - PR #11 squash merge 결과 및 issue #1 업데이트 완료. 이슈 #1은 실제 서버 adapter blockers가 남아 open 유지.
+
+
+## 2026-12-20 — SQL migration prerequisites 및 동시성 설계 (PR 진행 중)
+- 작업 시작 시 최신 main d44c60f7b5f60aa32fcb47e383c7e80f10a65933 확인. AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS, WORKLOG, FREE-ONLY-STRATEGY, DECISIONS, issue #1~#3 및 schema/RLS/invitation/adapter contract/CI를 재검토.
+- supabase/migrations/20261220000300_server_adapter_prerequisites.sql 추가.
+  - 기존 listing_code의 NULL/공백/사무소 내 중복을 deterministic legacy code로 보정하고 NOT NULL 및 UNIQUE(office_id, listing_code) 적용.
+  - version bigint 및 UPDATE trigger로 매 수정 시 version +1. PostgREST adapter는 id=... AND version=expectedVersion 조건부 쓰기와 0-row conflict 처리가 필요.
+  - private.listing_request_deduplication에 office+actor+request UUID unique key, operation, SHA-256 payload hash, pending/completed 및 JSON result 저장. 직접 client grants 없음.
+  - office_member_profiles는 display label을 membership UUID와 연결하며 사무소 내 normalized label unique. RLS read scope와 본인 display name RPC 적용.
+- server_adapter_migration_ci_test.sql는 backfill, null/duplicate 제약, office-scoped code, version increment/stale update, idempotency key collision/hash mismatch non-overwrite, private grants, profile UUID resolution/duplicate label/RLS를 검증하도록 작성.
+- server_adapter_concurrency_ci.sh는 임시 PostgreSQL에서 두 psql 세션을 실제 겹쳐 실행하여 첫 writer commit 후 stale writer가 0 rows를 갱신하는지 검사.
+- src/providers/contracts.js, src/auth.js, tests/auth.test.js에 createOffice method 및 mock office creation을 반영. src/repositories/sqlContract.js에 SQL RPC scalar result normalizer 추가하고 tests/server-contract.test.js 확장.
+- .github/workflows/ci.yml에 신규 migration 및 CAS test를 추가. 기존 RLS-13, invitation-13, mutation probe 단계는 그대로 유지.
+- 현재 PR CI 실행 전이며, SQL/Node/Chromium 검증 결과는 Actions 로그 확인 후 별도 기록한다.
+- 경계: durable ledger schema는 준비하지만, listing mutation과 ledger 기록을 동일 transaction으로 수행하는 실제 RPC wrapper는 아직 구현하지 않았다. 따라서 완전한 server idempotency 또는 실제 adapter 준비 완료로 표현하지 않는다.
+- 실제 Supabase project/Auth JWT/PostgREST/외부 API는 연결하지 않음. 공개 ubuntu-latest standard runner + ephemeral PostgreSQL, 합성 데이터, $0 정책 유지.
