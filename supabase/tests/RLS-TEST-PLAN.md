@@ -47,3 +47,13 @@
 - 모든 13개 시나리오가 GitHub Actions에서 성공해야 CI 통과.
 - 한 시나리오라도 예상과 다른 결과 또는 SQL 오류가 있으면 전체 workflow 실패.
 - 실제 Supabase 적용/검증 전까지 운영 실데이터 사용 금지.
+
+
+## 정책 변조 감지 테스트(Mutation probe)
+- 기본 RLS-01~13 이후 같은 임시 PostgreSQL DB와 합성 fixture에서 \`supabase/tests/rls_mutation_probe.sql\` 실행.
+- 하나의 transaction에서만 authenticated 대상 permissive SELECT 정책(\`USING (true)\`)을 임시 추가한다. 운영 migration은 수정하지 않는다.
+- B-owner identity로 사무소 A의 합성 매물 ID를 조회한다. 노출 시 \`MUTATION_PROBE_EXPECTED_FAILURE:\` marker를 출력하고, 노출되지 않으면 \`MUTATION_PROBE_NOT_DETECTED\` 예외로 CI 실패.
+- 예상된 P0001 assertion만 내부에서 구분한다. 다른 SQLSTATE/SQL 오류는 그대로 실패.
+- transaction을 명시적으로 ROLLBACK한 뒤 pg_policies에서 임시 정책이 제거됐는지 확인.
+- workflow는 psql exit code 0과 예상 실패, rollback, 완료 marker를 모두 요구한다. 임의 SQL 오류는 성공으로 처리하지 않는다.
+- CI 통과 조건: 정상 RLS 13개 PASS + mutation probe가 정책 완화에 따른 cross-office 노출 탐지 + rollback 확인.

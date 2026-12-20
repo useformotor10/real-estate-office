@@ -53,3 +53,13 @@
 
 - 최초 CI 검증 완료: [GitHub Actions run #50586223058](https://github.com/useformotor10/real-estate-office/actions/runs/50586223058)에서 `database-rls`와 `build` 두 job 모두 success. PostgreSQL bootstrap, base schema, RLS migration, RLS-01~13 각각 PASS 로그 및 production build 성공 확인.
 - 검증 범위: GitHub Actions 임시 PostgreSQL 16의 SQL 권한/RLS 정책. 실제 Supabase 프로젝트, Auth 서버, PostgREST/API 설정 검증은 포함하지 않음.
+
+
+## 2026-12-20 — RLS 정책 변조 감지(mutation probe) 추가
+- 작업 시작 시 GitHub main: \`2c6420d870a9d29d8e647700339e2c498c02cec0\`. AGENTS.md, 대화 운영 규칙, 무료 전용 전략, 기존 RLS 테스트/CI, 상황판, 이슈 #1/#2 재확인.
+- 추가: \`supabase/tests/rls_mutation_probe.sql\`. 기존 합성 fixture를 재사용해 테스트 transaction 안에서만 \`public.listings\` SELECT 정책을 임시 완화하고 B-owner가 A 사무소 매물을 조회하는지 검사. 노출은 고유 marker \`MUTATION_PROBE_EXPECTED_FAILURE\`로 식별하며, 노출되지 않으면 \`MUTATION_PROBE_NOT_DETECTED\`로 실패.
+- 변경: \`.github/workflows/ci.yml\`. 13개 정상 테스트 뒤 mutation probe 실행. psql exit code 0과 예상 실패/rollback/완료 marker를 모두 요구해 임의 SQL 오류를 mutation 탐지 성공으로 오인하지 않음.
+- 변경: RLS 테스트 계획, STATUS, WORKLOG, public 상황판. migration은 수정하지 않음.
+- 테스트 트랜잭션을 명시적으로 ROLLBACK하고 pg_policies에서 임시 정책이 제거됐는지 검증.
+- 사용자 PC/로컬 환경, 실데이터, 실제 Supabase 프로젝트, 외부인 연락, 유료 서비스 사용 없음.
+- 신규 mutation probe CI 실제 결과는 구현 반영 후 Actions에서 확인하여 추가 기록.

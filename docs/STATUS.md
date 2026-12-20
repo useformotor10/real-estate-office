@@ -24,7 +24,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 추가/상태 변경 | POC | 브라우저 저장, 단일 브라우저 한정 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
-| 사무소별 데이터 격리 | CI 테스트 구현 | 임시 PostgreSQL + 합성 fixture 13개 시나리오; 첫 실행 결과 대기 |
+| 사무소별 데이터 격리 | CI 검증 확장 | PostgreSQL 16 + RLS 13개 정상 테스트 + 정책 완화 mutation probe |
 | 서버 저장/다중 기기 동기화 | 미구현 | 무료 한도 안에서 검증 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
@@ -45,19 +45,19 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 ## 검증 상태
 - 기존 Vite production build CI는 성공 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
-- psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패하도록 구성.
-- RLS CI 검증 성공: [GitHub Actions run #50586289382](https://github.com/useformotor10/real-estate-office/actions/runs/50586289382)에서 `database-rls`와 `build` 모두 success. PostgreSQL 16 schema/migration 적용, RLS-01~13 전체 PASS 및 Vite production build 성공 로그 확인.
+- psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, SQL 오류는 성공으로 처리하지 않음.
+- 기존 RLS 13개 정상 시나리오 검증 성공: [GitHub Actions run #50586289382](https://github.com/useformotor10/real-estate-office/actions/runs/50586289382)에서 `database-rls`와 `build` 모두 success. Mutation probe 신규 실행 결과는 추가 CI에서 확인.
 - 이 검증은 PostgreSQL RLS/GRANT 테스트이며 Supabase Auth·PostgREST 전체 스택 또는 실제 Supabase 프로젝트 검증은 아님.
 - Supabase migration 실제 적용 및 실프로젝트 API 테스트는 미실시.
 - 배포: 실제 공개 URL 미확인.
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 신규 PostgreSQL RLS CI 최초 실행 결과 확인 및 실패 assertion 수정.
-2. 매물 핵심 업무 흐름의 단위/브라우저 자동 테스트 추가.
-3. 매물 화면 생성·수정·상태 변경·검색·필터 로직을 테스트 가능한 단위로 분리.
-4. 로그인·직원 초대·공유 저장소 통합.
-5. 무료 배포 후보를 비교하고 Cloudflare Pages Free로 상황판/POC 배포.
+1. 매물 핵심 업무 흐름의 단위/브라우저 자동 테스트 추가.
+2. 매물 화면 생성·수정·상태 변경·검색·필터 로직을 테스트 가능한 단위로 분리.
+3. 로그인·직원 초대·공유 저장소 통합.
+4. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
+5. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)

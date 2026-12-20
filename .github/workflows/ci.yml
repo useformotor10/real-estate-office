@@ -58,3 +58,21 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000100_office_rls.sql
       - name: Run 13 RLS allow/deny scenarios
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_ci_test.sql
+      - name: Verify RLS tests detect weakened cross-office policy
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          probe_log="$(mktemp)"
+          trap 'rm -f "$probe_log"' EXIT
+          if psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_mutation_probe.sql >"$probe_log" 2>&1; then
+            cat "$probe_log"
+          else
+            probe_status=$?
+            cat "$probe_log"
+            echo "::error::Mutation probe SQL failed (exit \${probe_status}); SQL errors are not accepted as successful mutation detection."
+            exit "$probe_status"
+          fi
+          grep -Fq 'MUTATION_PROBE_EXPECTED_FAILURE:' "$probe_log" || { echo "::error::Expected mutation marker missing."; exit 1; }
+          grep -Fq 'MUTATION_PROBE_ROLLBACK_CONFIRMED' "$probe_log" || { echo "::error::Rollback marker missing."; exit 1; }
+          grep -Fq 'MUTATION_PROBE_PASS' "$probe_log" || { echo "::error::Completion marker missing."; exit 1; }
+          echo "Mutation probe PASS: weakened policy exposed cross-office data and was rolled back."
