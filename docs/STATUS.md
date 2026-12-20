@@ -23,7 +23,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
 | 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
-| 로그인/직원 계정 | 브라우저 mock UI PR 검증 중 | 메모리 mock 로그인/로그아웃·사무소 선택·직원 초대 UI 및 role-gating 추가. 실제 Supabase Auth 미연결 |
+| 로그인/직원 계정 | mock UI 구현 및 CI 검증 완료 | 메모리 mock 로그인/로그아웃·사무소 선택·직원 초대 UI. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
 | 서버 저장/다중 기기 동기화 | DB 기반 설계·권한 RPC 검증 | 매물 CRUD의 브라우저 연결 및 실제 서버 동기화는 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
@@ -57,11 +57,10 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. PR #4 mock Auth UI의 CI 통과 및 main 반영. 이후 provider interface를 실제 Supabase Auth와 분리 검증.
-2. 실제 Auth/JWT/PostgREST 연결은 $0 조건·계정 권한·공식 한도 확인 후 별도 승인 단계.
-2. 모바일 실기기/스크린리더 검증은 실제 기기 검증이 가능해질 때 별도 수행(이번 자동화는 Chromium viewport 기준).
-3. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
-4. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
+1. 실제 Supabase Auth/JWT/PostgREST 연결의 무료 한도·계정 권한·보안 검토. 사용자 승인 전 실제 프로젝트 생성/연결 금지.
+2. 서버 매물 CRUD와 다중 기기 동기화: Auth/RPC provider 호환성 검증 후 합성 데이터로 진행.
+3. 고객/상담·광고 이력 등 핵심 중개 업무 확장.
+4. 실제 모바일 기기/스크린리더 검증과 Cloudflare Pages Free 배포 검토(배포 이슈 #2).
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
@@ -108,4 +107,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - owner는 manager/agent 초대, manager는 agent 초대만, agent는 초대 관리 UI/기능 접근 불가. 사무소 선택은 현재 사용자의 멤버십으로 제한.
 - tests/auth.test.js와 tests/e2e/auth.spec.js 추가. 기존 npm test와 Playwright 발견 규칙에 포함되며 외부 호스트 요청은 E2E에서 차단.
 - 실제 Supabase Auth/JWT/PostgREST/RPC, 이메일 전송, 새로고침 이후 세션 유지, 서버 매물 저장/다중 기기 동기화는 여전히 미구현.
-- PR #4에서 자동 테스트 실행 중이며 최종 CI 결과 확인 후 main 반영 여부를 결정한다.
+- PR #4는 squash merge 완료. [PR 검증 Actions #50596627073](https://github.com/useformotor10/real-estate-office/actions/runs/50596627073)에서 build/database-rls 모두 success.
+
+## 브라우저 인증 mock UI 최종 검증 (2026-12-20)
+- PR #4 squash merge: `533b9ee7e00622f44b651f83e568f97b27abe23`.
+- Node 테스트 25/25 PASS(기존 매물 도메인 21 + mock Auth 4), Vite production build PASS.
+- Playwright Chromium E2E 8/8 PASS(기존 매물 4 + 로그인/로그아웃·역할·사무소·초대 UI 4).
+- PostgreSQL 16 CI: RLS 13/13, 초대/권한 RPC 13/13, mutation probe/rollback PASS.
+- [PR Actions #50596627073](https://github.com/useformotor10/real-estate-office/actions/runs/50596627073) build/database-rls 모두 success. Main push 검증은 별도 실행 결과 확인 중.
+- 브라우저 인증은 메모리 mock이며 새로고침 후 세션 유지, 실제 Supabase Auth/JWT/PostgREST/RPC, 이메일 자동 발송, 매물 서버 저장/다중 기기 동기화는 미구현.
