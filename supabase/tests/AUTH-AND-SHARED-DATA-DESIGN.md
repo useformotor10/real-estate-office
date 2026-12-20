@@ -29,3 +29,10 @@
 - 실제 Supabase 프로젝트/계정은 생성하거나 연결하지 않았다.
 - Supabase Auth/PostgREST JWT, RPC schema exposure, migration 적용, 브라우저 로그인/세션, 매물 서버 CRUD/다중 기기 동기화는 미검증.
 - Public 저장소에는 합성 이메일/사용자만 사용한다. 실고객 데이터 운영 금지.
+
+
+## 2026-12-20 — 브라우저 mock 인증 UI
+- src/auth.js와 src/AuthWorkspace.jsx로 로그인/로그아웃, 사무소 선택, 직원 목록 및 초대 관리 화면을 추가했다. UI는 실제 인증이 아닌 mock only로 표시한다.
+- 데모 계정은 합성 @example.test 주소만 사용하며 세션은 메모리에서만 유지된다.
+- 권한 제한은 mock adapter에서 재검사한다. owner/manager/agent 역할별 초대 범위, 사무소 멤버십, 이메일 일치, 초대 1회 수락을 검증한다.
+- 실제 Supabase Auth/RPC, 자동 이메일, server-side listing persistence 및 cross-device sync는 구현하지 않았다.
