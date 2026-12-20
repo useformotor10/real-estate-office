@@ -186,7 +186,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - [x] 사무소별 staff profile: display name은 표시용, 실제 assigned_user_id는 office_members.user_id UUID. 사무소 내 대소문자/공백 정규화 이름 unique, 본인 이름 변경 RPC 및 같은 사무소 SELECT RLS.
 - [x] Auth provider contract에 createOffice 추가, mock 사무소 생성 지원, SQL UUID/boolean scalar RPC 결과를 표준 객체로 정규화하는 함수/테스트 추가.
 - [x] CI에 임시 PostgreSQL migration assertion과 두 세션 동시 CAS 테스트 추가. 기존 RLS 13개, 초대/권한 RPC 13개, mutation probe는 기존 파일/단계를 보존.
-- 검증 상태: PR CI 실행 전. 결과를 확인하기 전 성공으로 표시하지 않는다.
+- PR CI [Actions #50615060475](https://github.com/useformotor10/real-estate-office/actions/runs/50615060475) 성공: Node 57/57, Chromium 14/14, Vite production build PASS, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS PASS, mutation probe/rollback PASS.
+- PR #13 squash merge 완료: `90316730af031dafbc247dff50563743fae6b7ab`. 최종 main push Actions 검증은 문서 PR merge 후 별도 확인.
 - 중요 제한: idempotency ledger만으로는 PostgREST의 여러 HTTP 요청을 원자화할 수 없다. 실제 idempotency 보장은 매물 mutation과 ledger 기록을 같은 DB transaction에서 처리하는 server-side RPC/transaction wrapper를 추가한 뒤에만 가능하다.
 - 실제 Supabase project/JWT/PostgREST/external API 연결 없음. 합성 데이터, $0, public ubuntu-latest standard runner만 사용.
-- 이슈 #1은 trusted JWT/session, 원자적 mutation wrapper, 실제 provider, 실제 server adapter가 남아 있어 open 유지.
+- 이슈 #1은 trusted JWT/session, 원자적 mutation wrapper, 실제 provider, 실제 server adapter가 남아 있어 open 유지. Issue #1에도 PR/테스트 결과 기록.
