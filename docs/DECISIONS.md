@@ -70,3 +70,14 @@
 - **저장 범위:** 현재는 officeId별 localStorage namespace를 쓰는 mock repository뿐이다. 이는 보안 경계가 아니며 실고객/실운영 데이터에 사용하지 않는다. 실제 격리는 서버 인증과 RLS가 담당해야 한다.
 - **대안/제외:** 이번 단계에서 실제 Supabase 프로젝트/Auth/JWT/PostgREST, 이메일 발송, 외부 API, server-side listing CRUD를 연결하지 않는다. $0 비용 및 사용자 승인 조건을 유지한다.
 - **영향:** 로그인 전 업무 화면 노출을 막고 mock 환경에서 office switch/data-scope 회귀를 자동 테스트할 수 있다. 실서비스 수준의 보안/동기화 완료를 의미하지 않는다.
+
+
+## 2026-12-20 — 매물 저장용 mock RPC 계약과 충돌 제어
+- **상태:** mock 구현 및 자동 테스트 추가. PR/main CI 검증 결과는 WORKLOG에 기록.
+- **맥락:** 기존 async listing repository는 office-scoped list/save만 제공했고, CRUD 재요청·동시 수정·지연 응답·저장 실패 재시도 의미가 명확하지 않았다.
+- **결정:** UI와 저장 구현 사이에 `list/create/update/remove` async repository 계약을 둔다. 현재 구현은 procedure 기반 mock RPC adapter로 연결하며 실제 endpoint나 vendor SDK는 사용하지 않는다.
+- **무결성:** create/update/delete 요청에는 idempotency key를 사용한다. 각 매물에는 version을 두고 update/delete는 expectedVersion을 검사해 낡은 쓰기를 CONFLICT로 거부한다. 실패한 요청은 성공 cache에 기록하지 않아 같은 요청 키로 안전하게 재시도할 수 있다.
+- **비동기 경계:** officeId를 각 RPC 요청에 명시하고 UI는 응답 시점의 active office와 요청 office가 일치할 때만 결과를 반영한다. office 전환 전 요청의 늦은 응답은 새 office 상태를 덮지 않는다.
+- **저장/실행:** mock adapter는 localStorage를 테스트용 persistence로만 사용한다. GitHub Actions 공개 `ubuntu-latest` 표준 runner에서 Node/Chromium 및 기존 임시 PostgreSQL 보안 테스트를 실행한다.
+- **대안/제외:** 실제 Supabase 프로젝트, JWT, PostgREST, 외부 API, 유료 서비스/runner는 연결하지 않는다. 브라우저 mock은 server-side authorization, RLS, cross-device sync를 대체하지 않는다.
+- **영향:** 서버 연결 전 단계에서 retry/conflict/idempotency/office isolation 계약을 회귀 테스트로 고정한다. 실제 server adapter 구현 시 같은 계약을 구현하되 서버에서 권한·버전 검사를 강제해야 한다.

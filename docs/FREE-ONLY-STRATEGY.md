@@ -102,3 +102,12 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - localStorage namespace는 UI/테스트의 데이터 혼선을 막는 개발용 경계이지 보안 경계가 아니다. 실제 사무소 격리는 인증 서버와 DB RLS에서 강제되어야 하며, 이 단계에서는 실데이터를 저장하지 않는다.
 - Supabase adapter를 추가할 때는 같은 async contract를 구현하고 JWT/서버 권한/RLS 검증을 통과해야 한다. 실제 프로젝트 생성/연결은 $0 비용, 무료 한도, 보안, 계정 권한을 확인하고 사용자가 승인하기 전 금지.
 - GitHub Actions Public `ubuntu-latest` 표준 runner + 합성 fixture만 사용. Larger runner, 유료 API, 실제 외부 네트워크 요청, 사용자 PC/로컬 접근, 외부 연락 없음.
+
+
+## Mock RPC 매물 저장 안정성 검증 (2026-12-20)
+- 실제 네트워크 호출 없이 `mockListingRpc` procedure dispatcher를 사용한다. 브라우저 localStorage는 합성 데이터용 mock backing store일 뿐 서버/보안 경계가 아니다.
+- mock RPC는 officeId scope, create/update/delete/list, 요청 idempotency key, 매물 version 기반 optimistic concurrency, 응답 지연, 일회성 오류 주입을 제공한다.
+- 동시 수정은 최신 version과 다른 expectedVersion을 거부한다. 저장 실패는 변경을 확정하지 않고 같은 요청 키로 재시도할 수 있게 한다.
+- Node 및 Chromium E2E는 CRUD, 중복 요청, conflict, fail/retry, 지연 응답, office switch 중 stale response 폐기와 데이터 혼합 방지를 합성 데이터로 검증한다.
+- CI는 기존과 동일하게 GitHub Actions Public `ubuntu-latest` 표준 runner + Node 22 + Chromium + 임시 PostgreSQL 16만 사용. Larger runner, 유료 서비스, 외부 API/네트워크, 사용자 PC/로컬 접근, 외부 연락 없음.
+- 실제 Supabase/Auth/JWT/PostgREST는 이 단계에서 연결하지 않는다. 추후 실제 adapter를 고려할 때도 동일 contract, server-side RLS, authorization, idempotency 및 conflict semantics를 별도로 검증해야 한다.

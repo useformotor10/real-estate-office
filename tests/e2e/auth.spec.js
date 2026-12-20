@@ -82,7 +82,7 @@ test('복수 사무소 사용자의 전환에 따라 역할·매물 목록·저�
   await expect(page.locator('tbody tr').filter({ hasText: 'SY-26001' })).toBeVisible();
   await expect(page.locator('tbody tr').filter({ hasText: 'RO-26001' })).toHaveCount(0);
   await expect(page.getByText('manager · multi-office@example.test')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('real-office:listings:v1:office-suyeong'))).not.toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('real-office:mock-rpc:v1:office-suyeong'))).not.toBeNull();
 });
 
 test('세션 만료 시 업무 화면을 닫고 로그인 화면으로 되돌린다', async ({ page }) => {
