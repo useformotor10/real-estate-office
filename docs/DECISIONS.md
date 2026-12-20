@@ -59,3 +59,14 @@
 - 권한: owner는 manager/agent, manager는 agent만 초대/취소 가능, agent는 관리 불가. 멤버십 없는 사무소 선택 거부. 초대 수락은 인증된 합성 이메일 일치 및 1회 사용을 검사.
 - 대안: 실제 Supabase Auth 연결, 외부 이메일, localStorage 기반 세션은 이번 범위에서 제외. 메모리 세션은 새로고침 시 사라지므로 실서비스 인증을 가장하지 않음.
 - 영향: 브라우저 화면과 역할별 흐름을 외부 네트워크/비용 없이 자동 검증할 수 있으나 실제 Auth/JWT/PostgREST/RPC 및 서버 공유 저장소는 미구현으로 남음.
+
+
+## 2026-12-20 — 앱 전체 인증 보호와 비동기 adapter 계약
+- **상태:** mock 구현 및 자동 검증 진행 중(PR #5).
+- **맥락:** 이전 로그인 UI는 직원/권한 메뉴에만 존재해 매물·고객 등 업무 화면이 로그인 없이 노출되는 구조였다. 단일 office mock은 멀티 사무소 사용자와 사무소별 매물 범위를 검증하지 못했다.
+- **결정:** React 앱 진입점에 공통 mock session gate를 두고 세션이 없거나 만료되면 업무 셸 전체를 렌더링하지 않는다. 세션 TTL은 15분이며 로그아웃/만료 시 메모리 상태를 초기화한다.
+- **복수 사무소:** `multi-office@example.test`는 해운대 agent와 수영 manager 멤버십을 갖는 합성 사용자로 fixture한다. 선택된 사무소의 role/context와 매물 목록이 함께 전환된다.
+- **adapter:** Auth provider와 listing repository를 별도 주입 경계로 분리한다. UI가 Supabase SDK에 직접 의존하지 않도록 하고 listing repository는 비동기 list/save 계약을 사용해 추후 RPC 기반 adapter로 교체 가능하게 한다.
+- **저장 범위:** 현재는 officeId별 localStorage namespace를 쓰는 mock repository뿐이다. 이는 보안 경계가 아니며 실고객/실운영 데이터에 사용하지 않는다. 실제 격리는 서버 인증과 RLS가 담당해야 한다.
+- **대안/제외:** 이번 단계에서 실제 Supabase 프로젝트/Auth/JWT/PostgREST, 이메일 발송, 외부 API, server-side listing CRUD를 연결하지 않는다. $0 비용 및 사용자 승인 조건을 유지한다.
+- **영향:** 로그인 전 업무 화면 노출을 막고 mock 환경에서 office switch/data-scope 회귀를 자동 테스트할 수 있다. 실서비스 수준의 보안/동기화 완료를 의미하지 않는다.
