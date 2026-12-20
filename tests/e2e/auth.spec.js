@@ -37,7 +37,7 @@ test('manager는 agent 초대만 가능하고 agent는 직원 초대 UI를 볼 �
   await login(page, 'manager@example.test');
   await expect(page.getByLabel('역할', { exact: true })).toHaveValue('agent');
   await expect(page.getByLabel('역할', { exact: true }).locator('option')).toHaveCount(1);
-  await page.getByButton('로그아웃').click();
+  await page.getByRole('button', { name: '로그아웃' }).click();
   await login(page, 'agent@example.test');
   await expect(page.getByRole('heading', { name: '직원 초대 관리' })).toHaveCount(0);
   await expect(page.getByLabel('직원 이메일')).toHaveCount(0);
@@ -48,6 +48,7 @@ test('다른 사무소를 임의 선택할 수 없으며 등록된 사무소만 
   await login(page, 'owner@example.test');
   const officeSelect = page.getByLabel('접속 사무소 선택');
   await expect(officeSelect.locator('option')).toHaveCount(1);
+  await page.getByRole('button', { name: '로그아웃' }).click();
   await login(page, 'second-owner@example.test');
   await expect(officeSelect).toHaveValue('office-suyeong');
   await expect(officeSelect.locator('option')).toHaveCount(1);
