@@ -87,6 +87,12 @@ begin
   if caller_role is null then
     raise exception using errcode = '42501', message = 'OFFICE_MEMBERSHIP_REQUIRED';
   end if;
+  if p_operation = 'delete' and caller_role not in ('owner','manager') then
+    raise exception using errcode = '42501', message = 'LISTING_DELETE_FORBIDDEN';
+  end if;
+  if caller_role not in ('owner','manager','agent') then
+    raise exception using errcode = '42501', message = 'LISTING_OPERATION_FORBIDDEN';
+  end if;
 
   request_hash := private.listing_request_sha256(
     pg_catalog.jsonb_build_object(
