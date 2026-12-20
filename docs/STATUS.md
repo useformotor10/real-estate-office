@@ -46,7 +46,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 기존 Vite production build CI는 성공 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
 - psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패하도록 구성.
-- 새 RLS CI 최초 실행은 GitHub Actions에서 대기/실행 중이며, 성공 여부는 아직 미확인.
+- RLS CI 검증 성공: [GitHub Actions run #50586289382](https://github.com/useformotor10/real-estate-office/actions/runs/50586289382)에서 `database-rls`와 `build` 모두 success. PostgreSQL 16 schema/migration 적용, RLS-01~13 전체 PASS 및 Vite production build 성공 로그 확인.
 - 이 검증은 PostgreSQL RLS/GRANT 테스트이며 Supabase Auth·PostgREST 전체 스택 또는 실제 Supabase 프로젝트 검증은 아님.
 - Supabase migration 실제 적용 및 실프로젝트 API 테스트는 미실시.
 - 배포: 실제 공개 URL 미확인.
