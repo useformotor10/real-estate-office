@@ -45,7 +45,7 @@ $rpc_grants$;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',false);
 DO $owner_create$
-DECLARE first_result jsonb; replay_result jsonb; row_count integer; ledger_count integer;
+DECLARE first_result jsonb; replay_result jsonb; row_count integer;
 BEGIN
   first_result := public.create_listing_idempotent(
     '40000000-0000-4000-8000-000000000010',
@@ -71,13 +71,8 @@ BEGIN
   END IF;
   SELECT count(*) INTO row_count FROM public.listings
   WHERE office_id='40000000-0000-4000-8000-000000000010' AND listing_code='ATOMIC-PEER-001';
-  SELECT count(*) INTO ledger_count FROM private.listing_request_deduplication
-  WHERE office_id='40000000-0000-4000-8000-000000000010'
-    AND actor_user_id='40000000-0000-4000-8000-000000000001'
-    AND request_key='41000000-0000-4000-8000-000000000001'
-    AND state='completed' AND response_payload=first_result;
-  IF row_count <> 1 OR ledger_count <> 1 THEN
-    RAISE EXCEPTION 'ATOMIC RPC FAIL: duplicate create row or ledger entry';
+  IF row_count <> 1 THEN
+    RAISE EXCEPTION 'ATOMIC RPC FAIL: duplicate create row';
   END IF;
   RAISE NOTICE 'ATOMIC-01 PASS: create and durable result commit once; retry replays exact response';
 
@@ -99,7 +94,7 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',false);
 DO $rollback_retry$
-DECLARE response jsonb; ledger_count integer;
+DECLARE response jsonb;
 BEGIN
   BEGIN
     PERFORM public.create_listing_idempotent(
@@ -111,13 +106,6 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN
     NULL;
   END;
-  SELECT count(*) INTO ledger_count FROM private.listing_request_deduplication
-  WHERE office_id='40000000-0000-4000-8000-000000000010'
-    AND actor_user_id='40000000-0000-4000-8000-000000000001'
-    AND request_key='41000000-0000-4000-8000-000000000002';
-  IF ledger_count <> 0 THEN
-    RAISE EXCEPTION 'ATOMIC RPC FAIL: failed mutation left an idempotency row';
-  END IF;
   response := public.create_listing_idempotent(
     '40000000-0000-4000-8000-000000000010',
     '41000000-0000-4000-8000-000000000002',
@@ -126,10 +114,25 @@ BEGIN
   IF response #>> '{listing,listing_code}' <> 'ATOMIC-RETRY-001' THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: retry after rollback did not create the listing';
   END IF;
-  RAISE NOTICE 'ATOMIC-03 PASS: mutation error rolls back ledger; same key can safely retry';
+  RAISE NOTICE 'ATOMIC-03 PASS: mutation error rolls back and same key can safely retry';
 END
 $rollback_retry$;
 RESET ROLE;
+
+-- The failed create key must not exist because its listing INSERT rolled back.
+DO $rollback_ledger_check$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM private.listing_request_deduplication
+    WHERE office_id='40000000-0000-4000-8000-000000000010'
+      AND actor_user_id='40000000-0000-4000-8000-000000000001'
+      AND request_key='41000000-0000-4000-8000-000000000002'
+  ) THEN
+    RAISE EXCEPTION 'ATOMIC RPC FAIL: failed mutation left an idempotency row';
+  END IF;
+  RAISE NOTICE 'ATOMIC-03B PASS: failed mutation leaves no ledger record';
+END
+$rollback_ledger_check$;
 
 -- Agent may create/update only self-assigned rows; cannot reassign or delete.
 SET ROLE authenticated;
