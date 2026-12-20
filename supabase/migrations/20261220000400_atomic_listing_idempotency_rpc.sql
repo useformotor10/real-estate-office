@@ -62,7 +62,7 @@ declare
   existing_hash text;
   existing_state text;
   existing_response jsonb;
-  response_payload jsonb;
+  v_response_payload jsonb;
   listing_input jsonb;
   patch_input jsonb;
   assigned_id uuid;
@@ -201,7 +201,7 @@ begin
     )
     returning * into listing_row;
 
-    response_payload := pg_catalog.jsonb_build_object(
+    v_response_payload := pg_catalog.jsonb_build_object(
       'operation','create','listing',pg_catalog.to_jsonb(listing_row)
     );
 
@@ -307,7 +307,7 @@ begin
 
   update private.listing_request_deduplication d
   set state = 'completed',
-      response_payload = response_payload,
+      response_payload = v_response_payload,
       completed_at = pg_catalog.clock_timestamp()
   where d.office_id = p_office_id
     and d.actor_user_id = caller_id
@@ -318,7 +318,7 @@ begin
     raise exception using errcode = '40001', message = 'IDEMPOTENCY_COMPLETION_WRITE_FAILED';
   end if;
 
-  return response_payload;
+  return v_response_payload;
 end;
 $$;
 revoke all on function private.mutate_listing_atomically(text,uuid,uuid,jsonb) from public, anon, authenticated;
