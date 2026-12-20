@@ -47,7 +47,7 @@
 - 추가: `supabase/tests/rls_ci_test.sql` — A-owner, A-manager, A-agent, peer agent, B-owner, outsider와 사무소 A/B 합성 fixture, RLS-01~13 실행형 assertion.
 - 변경: `.github/workflows/ci.yml`에 별도 database-rls job 추가. PostgreSQL 16 서비스에서 bootstrap → schema → migration → 테스트 실행. psql ON_ERROR_STOP=1로 실패 시 job 실패.
 - 변경: `supabase/tests/RLS-TEST-PLAN.md`를 실제 CI 실행 순서, 테스트 사용자, 13개 시나리오, Supabase shim의 범위/한계에 맞게 갱신.
-- 검증: GitHub Actions 실행이 시작됨. 최초 database-rls job 결과는 아직 확인 전이며, 성공으로 간주하지 않음.
+- 검증 성공: [GitHub Actions run #50586289382](https://github.com/useformotor10/real-estate-office/actions/runs/50586289382)에서 `database-rls`와 `build` 두 job 모두 success. RLS-01~13 PASS 로그와 Vite production build success 확인.
 - 미실시: 이 실행은 Supabase Auth/PostgREST 전체 스택 및 실제 Supabase 프로젝트 적용 검증이 아님. 실프로젝트 연결, 실제 고객 데이터 사용, 유료 서비스는 하지 않음.
 - 비용/접근: GitHub 공개 저장소 표준 runner와 일회성 CI PostgreSQL 서비스만 사용. 사용자 PC/로컬 환경 접근 및 외부인 연락 없음.
 
