@@ -45,3 +45,9 @@
 - **결정:** Playwright `@playwright/test` 버전을 고정하고 GitHub Actions 공개 저장소 표준 `ubuntu-latest` runner에서 Chromium headless만 설치·실행한다. production build를 preview 서버로 띄워 실제 앱 UI를 테스트한다.
 - **맥락:** Node 도메인 단위 테스트만으로는 React 화면 연결, 페이지 전환, localStorage 저장/복원, 브라우저 저장 실패 경고를 검증할 수 없다.
 - **영향:** 브라우저 E2E는 한 종류의 브라우저로 범위를 제한해 실행 시간과 설치 용량을 줄인다. 테스트 중 로컬 preview 주소 외 외부 네트워크 요청을 차단한다. 공개 저장소 표준 runner를 사용하며 Larger runner 및 유료 외부 브라우저 서비스는 사용하지 않는다.
+
+## 2026-12-20 — verified-email 사무소 초대 RPC
+- **상태:** DB migration 및 임시 PostgreSQL CI 검증 구현. 실제 Supabase 연결/앱 UI는 미구현.
+- **결정:** owner는 manager/agent, manager는 agent만 초대한다. 초대는 7일 만료 UUID이며 verified Auth 이메일이 일치할 때 한 번만 수락 가능하다. 취소 및 사무소별 조회를 서버에서 검사한다.
+- **맥락:** 클라이언트가 office_members에 직접 INSERT하지 않고 제한된 SECURITY DEFINER RPC를 통해서만 membership을 변경한다.
+- **영향:** public schema에 최소 RPC만 노출하고 private helper schema는 비노출 유지. 이메일 자동 발송은 하지 않으며 관리자가 UUID를 직접 전달한다. 실제 Auth/PostgREST/세션/브라우저 연결은 후속 검증이 필요하다.

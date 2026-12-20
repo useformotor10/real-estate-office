@@ -114,3 +114,13 @@
 - 다음 실행 [#50592178922](https://github.com/useformotor10/real-estate-office/actions/runs/50592178922)에서 수정 후 제목이 기존 검색어와 일치하지 않아 목록에서 제외되는 테스트 조건 오류를 발견. 합성 수정 매물명에 검색어를 유지하도록 수정.
 - 최종 모바일 기능 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [Actions #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642) 성공. build/database-rls 모두 success, 앱 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 포함), RLS 13개와 mutation probe 통과.
 - 모바일 E2E 성공 로그: 매물 전체 흐름, 공백 입력 검증, localStorage 저장 실패 UX, 모바일 viewport 업무 흐름 각각 PASS. 모바일 테스트는 Chromium 390×844 viewport 시뮬레이션이며 실제 단말/스크린리더 검증은 아님.
+
+## 2026-12-20 — 인증·직원 초대·공유 저장 보안 기반
+- 시작 시 최신 main `2c6e1d671c52dfba306b7cc68ecb3f6c13481124` 확인. AGENTS.md, 대화 프로토콜, STATUS/WORKLOG/FREE-ONLY/DECISIONS, schema/RLS/CI 및 열린 이슈 #1/#2 재검토.
+- Migration `supabase/migrations/20261220000200_office_invitations.sql`: `office_invitations` RLS, public office creation wrapper, invite/accept/revoke RPC. SECURITY DEFINER, 빈 search_path, schema-qualified references, authenticated-only EXECUTE. 초대 테이블 직접 쓰기 차단.
+- verified Auth email 일치, 7일 만료, 1회 수락, 취소, 사무소 scope, owner/manager/agent 초대 권한을 서버 함수로 강제.
+- CI Auth shim에 합성 email/email_confirmed_at 추가. `supabase/tests/office_invitation_ci_test.sql`에 사무소 생성 및 초대 권한·verified email·1회성·만료·취소·office isolation·직접 쓰기 차단·anon 차단 시나리오 13개 추가.
+- `supabase/tests/AUTH-AND-SHARED-DATA-DESIGN.md`와 RLS 테스트 계획 추가. CI는 기존 도메인 21개, Chromium E2E 4개, RLS 13개, mutation probe를 보존.
+- 미구현/미검증: 실제 Supabase 프로젝트, Auth/PostgREST/JWT, 브라우저 로그인/세션, 초대 이메일 전송, 매물 서버 저장/다중 기기 동기화. 실제 고객 데이터는 계속 금지.
+- 비용/접근: 임시 PostgreSQL 16 + 공개 `ubuntu-latest` runner만 사용. 유료 API/서비스/runner/Larger runner 없음. 사용자 PC/로컬 접근·외부인 연락 없음.
+- 최종 Actions 결과는 최신 main 커밋에서 확인 후 기록.

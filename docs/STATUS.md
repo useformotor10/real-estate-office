@@ -23,9 +23,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
 | 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
-| 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
-| 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
-| 서버 저장/다중 기기 동기화 | 미구현 | 무료 한도 안에서 검증 |
+| 로그인/직원 계정 | DB 초대 RPC 구현, Auth/UI 미구현 | verified-email 초대/수락 CI 검증. 실제 로그인 세션 연결 필요 |
+| 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
+| 서버 저장/다중 기기 동기화 | DB 기반 설계·권한 RPC 검증 | 매물 CRUD의 브라우저 연결 및 실제 서버 동기화는 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
@@ -90,3 +90,10 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - database-rls: PostgreSQL 16에서 RLS 허용/거부 13개와 정책 변조 mutation probe 모두 success.
 - 모바일 테스트는 메뉴 열기/닫기 접근성 이름과 expanded 상태, 390×844 viewport의 검색·목록 가로 스크롤, 상태 변경, 키보드 Enter 수정/저장/삭제, Tab 이동을 검증.
 - 실제 모바일 기기와 스크린리더 검증은 미실시. 실제 서비스 배포도 아직 없음.
+
+## 인증·직원 초대·공유 데이터 진행 (2026-12-20)
+- Migration `20261220000200_office_invitations.sql`: `public.create_office`, `invite_office_member`, `accept_office_invitation`, `revoke_office_invitation` RPC와 `office_invitations` RLS 추가.
+- owner는 manager/agent 초대 가능, manager는 agent만 가능, agent 초대 금지. 초대 7일 만료, verified email 일치, 1회 수락, 취소 및 사무소 scope를 DB에서 검사.
+- 초대 테이블 직접 쓰기 차단, owner/manager만 같은 사무소 초대 조회. private helper schema 비노출 유지.
+- 신규 초대/권한 시나리오 13개 추가. 기존 RLS 13개와 mutation probe는 그대로 유지.
+- 로그인 UI/실제 Supabase Auth/PostgREST/브라우저 RPC/매물 서버 CRUD는 미구현. 이메일 자동 전송은 하지 않으며 초대 UUID 수동 전달 방식. 실고객 데이터 사용 금지.

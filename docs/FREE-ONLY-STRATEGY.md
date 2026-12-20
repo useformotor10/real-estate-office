@@ -79,3 +79,9 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - Cloudflare Pages: https://developers.cloudflare.com/pages/platform/limits/
 - Supabase 가격: https://supabase.com/pricing
 - Supabase Free 프로젝트 pause: https://supabase.com/docs/guides/platform/free-project-pausing
+
+## 인증/초대/공유 데이터 추가 결정
+- 실제 Supabase 프로젝트를 연결하지 않고 migration과 SECURITY DEFINER RPC를 GitHub Actions 임시 PostgreSQL에서 먼저 검증한다.
+- verified Auth email 기반 초대, 7일 만료, 1회 수락, 취소, 역할별 초대 권한을 DB에서 강제한다.
+- 이메일 전송 서비스나 유료 API를 사용하지 않는다. 초대 UUID는 관리자가 직접 전달해야 하며 자동 이메일은 보류한다.
+- 실제 Supabase Free 연결은 현재 무료 한도/일시중지 정책과 $0 조건 확인 전 보류한다. 사용량 초과 과금으로 넘어가지 않는다.
