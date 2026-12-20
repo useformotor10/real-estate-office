@@ -39,7 +39,9 @@ test('초대는 verified email 일치 시 1회 수락, 취소 후 수락 불가'
   await assert.rejects(auth.acceptInvitation(invite.id), /이메일과 초대 이메일/);
   await auth.signOut();
   await auth.signIn('new-agent@example.test', 'demo1234');
-  assert.equal((await auth.acceptInvitation(invite.id)).role, 'agent');
+  const accepted = await auth.acceptInvitation(invite.id);
+  assert.equal(accepted.role, 'agent');
+  assert.equal(accepted.officeId, accepted.office.id);
   await assert.rejects(auth.acceptInvitation(invite.id), /유효하지/);
   await auth.signOut();
   await auth.signIn('owner@example.test', 'demo1234');
@@ -96,6 +98,7 @@ test('Auth provider는 SQL create_office RPC와 호환되는 사무소 생성 �
   await auth.signIn('owner@example.test', 'demo1234');
   const context = await auth.createOffice('신규 합성 사무소');
   assert.equal(context.office.name, '신규 합성 사무소');
+  assert.equal(context.officeId, context.office.id);
   assert.equal(context.role, 'owner');
   assert.equal((await auth.listOffices()).some((office) => office.id === context.office.id && office.role === 'owner'), true);
   await assert.rejects(auth.createOffice('x'), /2~100자/);
