@@ -15,11 +15,14 @@ export default function AuthWorkspace({ auth, initialSession = null, onAuthentic
   const [error, setError] = useState('');
 
   async function refresh() {
-    const nextContext = await auth.getContext();
+    const nextOffices = await auth.listOffices();
+    setOffices(nextOffices);
+    let nextContext = null;
+    try { nextContext = await auth.getContext(); }
+    catch (reason) { if (nextOffices.length) throw reason; }
     setContext(nextContext);
-    setOffices(await auth.listOffices());
-    setMembers(await auth.listMembers());
-    setInvitations(['owner', 'manager'].includes(nextContext.role) ? await auth.listInvitations() : []);
+    setMembers(nextContext ? await auth.listMembers() : []);
+    setInvitations(nextContext && ['owner', 'manager'].includes(nextContext.role) ? await auth.listInvitations() : []);
     onContextChange?.(nextContext);
   }
 
@@ -60,12 +63,12 @@ export default function AuthWorkspace({ auth, initialSession = null, onAuthentic
         <div><b>{session.user.name}</b><small>{session.user.email} · 이메일 인증 상태: {session.user.verified ? '확인됨(합성)' : '미확인'}</small></div>
         
       </div>
-      <div className="auth-context">
-        <label>접속 사무소<select aria-label="접속 사무소 선택" value={context?.office.id || ''} onChange={e=>chooseOffice(e.target.value)}>{offices.map(item=><option key={item.id} value={item.id}>{item.name} · {item.role}</option>)}</select></label>
-        <p>현재 역할: <strong>{context?.role}</strong> · 사무소 데이터는 현재 선택한 사무소 범위로 제한됩니다.</p>
-      </div>
+      {context ? <div className="auth-context">
+        <label>접속 사무소<select aria-label="접속 사무소 선택" value={context.office.id} onChange={e=>chooseOffice(e.target.value)}>{offices.map(item=><option key={item.id} value={item.id}>{item.name} · {item.role}</option>)}</select></label>
+        <p>현재 역할: <strong>{context.role}</strong> · 사무소 데이터는 현재 선택한 사무소 범위로 제한됩니다.</p>
+      </div> : <p className="auth-hint">아직 가입된 사무소가 없습니다. 초대받은 경우 아래 초대 ID를 입력해 가입하세요.</p>}
       <div className="auth-columns">
-        <section><h3>직원 목록</h3><ul className="auth-list">{members.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.email}</small></span><em>{item.role}</em></li>)}</ul></section>
+        {context && <section><h3>직원 목록</h3><ul className="auth-list">{members.map(item=><li key={item.id}><span><b>{item.name}</b><small>{item.email}</small></span><em>{item.role}</em></li>)}</ul></section>}
         <section><h3>초대 수락</h3><form onSubmit={acceptInvite}><label>초대 ID<input value={inviteId} onChange={e=>setInviteId(e.target.value)} placeholder="mock-invite-1" required/></label><button className="secondary" type="submit">초대 수락</button><p className="auth-hint">초대받은 이메일의 합성 계정으로 다시 로그인한 뒤 수락하세요.</p></form></section>
       </div>
       {['owner','manager'].includes(context?.role) && <section className="auth-invites">
