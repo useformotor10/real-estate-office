@@ -28,7 +28,11 @@ test('mock RPC 매물 CRUD: 생성·수정·삭제와 version 증가', async () 
   const changed = updated.find((row) => row.id === item.id);
   assert.equal(changed.title, '수정된 RPC 합성 매물');
   assert.equal(changed.version, 2);
-  const removed = await repo.remove('office-haeundae', item.id, { expectedVersion: changed.version, idempotencyKey: 'delete-1' });
+  const statusChanged = await repo.update('office-haeundae', item.id, { status: '광고중지' }, { expectedVersion: changed.version, idempotencyKey: 'status-1' });
+  const paused = statusChanged.find((row) => row.id === item.id);
+  assert.equal(paused.status, '광고중지');
+  assert.equal(paused.version, 3);
+  const removed = await repo.remove('office-haeundae', item.id, { expectedVersion: paused.version, idempotencyKey: 'delete-1' });
   assert.equal(removed.some((row) => row.id === item.id), false);
 });
 

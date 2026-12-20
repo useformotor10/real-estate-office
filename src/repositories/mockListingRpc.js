@@ -1,4 +1,4 @@
-import { createListing, updateListing, deleteListing } from '../listings.js';
+import { createListing, updateListing, changeListingStatus, deleteListing } from '../listings.js';
 
 const SEEDS = {
   'office-haeundae': [
@@ -80,7 +80,9 @@ export function createMockListingRpcAdapter({ storage = globalThis.localStorage,
       if (args.expectedVersion !== current.version) {
         throw rpcError('CONFLICT', '다른 요청에서 매물이 먼저 변경되었습니다. 최신 내용을 다시 불러와 주세요.', { expectedVersion: args.expectedVersion, currentVersion: current.version });
       }
-      const updated = updateListing(state.items, args.id, args.changes).map((item) => item.id === args.id ? { ...item, version: current.version + 1 } : item);
+      let updated = updateListing(state.items, args.id, args.changes);
+      if (Object.hasOwn(args.changes || {}, 'status')) updated = changeListingStatus(updated, args.id, args.changes.status);
+      updated = updated.map((item) => item.id === args.id ? { ...item, version: current.version + 1 } : item);
       const next = { revision: state.revision + 1, items: updated };
       persist(officeId, next);
       result = { items: clone(next.items), revision: next.revision };
