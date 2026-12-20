@@ -102,9 +102,11 @@ export default function App(){
  const [loginNotice,setLoginNotice]=useState('');
  async function authenticated(next){
   setSession(next);
-  const nextContext=await auth.getContext();
+  const nextOffices=await auth.listOffices();
+  setOffices(nextOffices);
+  let nextContext=null;
+  try { nextContext=await auth.getContext(); } catch (reason) { if(nextOffices.length) throw reason; }
   setContext(nextContext);
-  setOffices(await auth.listOffices());
   setLoginNotice('');
  }
  async function selectOffice(officeId){
@@ -131,6 +133,7 @@ export default function App(){
   },5000);
   return ()=>clearInterval(timer);
  },[auth,session]);
- if(!session||!context)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} onAuthenticated={authenticated} onSignedOut={logout} loginNotice={loginNotice}/></div></main></div>;
+ if(!session)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} onAuthenticated={authenticated} onSignedOut={logout} loginNotice={loginNotice}/></div></main></div>;
+ if(!context)return <div className="app auth-entry"><main className="main"><div className="content"><AuthWorkspace auth={auth} initialSession={session} onSignedOut={logout} onContextChange={setContext} loginNotice={loginNotice}/></div></main></div>;
  return <WorkspaceApp auth={auth} session={session} context={context} offices={offices} onLogout={logout} onSessionExpired={expireSession} onOfficeChange={selectOffice} onContextChange={setContext} repository={repository}/>;
 }
