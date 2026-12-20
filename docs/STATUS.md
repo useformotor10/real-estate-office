@@ -125,4 +125,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - `multi-office@example.test` 합성 사용자는 해운대 agent + 수영 manager 두 멤버십을 갖는다. 사무소 변경 시 현재 역할과 매물 목록이 바뀌며 매물 localStorage namespace도 사무소별 분리.
 - `src/providers/contracts.js`에 비동기 Auth provider 및 listing repository method contract를 분리. UI는 Supabase SDK에 직접 의존하지 않으며 추후 RPC adapter를 주입할 수 있다.
 - 실제 Auth/JWT/PostgREST/서버 동기화가 아닌 메모리 mock + 사무소별 브라우저 저장이다. 브라우저 저장은 서버 보안 경계가 아니며 실고객 데이터 사용 금지.
-- PR #5: https://github.com/useformotor10/real-estate-office/pull/5. CI 실행 #50600972016 진행 중; 결과는 완료 후 갱신.
+- PR #5: https://github.com/useformotor10/real-estate-office/pull/5. [Actions #50601434288](https://github.com/useformotor10/real-estate-office/actions/runs/50601434288) build/database-rls 모두 success.
+
+### PR #5 자동 검증 결과
+- [Actions #50601434288](https://github.com/useformotor10/real-estate-office/actions/runs/50601434288), commit `7025a9e2df7eea991cd02757b8036a40e0fed1e5`: build/database-rls 모두 success.
+- Node `node --test`: 31/31 PASS. 기존 매물 도메인 + Auth/session/office-scope + async repository/provider contract 포함.
+- Playwright Chromium E2E: 11/11 PASS. 미인증 화면 차단, 잘못된 계정/비밀번호, 로그아웃, manager/agent 권한, multi-office 전환 및 데이터 분리, 세션 만료, 초대 대상의 invite-only onboarding/수락, 기존 매물 CRUD/localStorage/모바일 흐름 포함.
+- PostgreSQL 16: 기존 RLS 13/13, 초대/권한 RPC INV-01~13 13/13, mutation probe의 cross-office 노출 탐지 및 rollback PASS.
+- 초기 브라우저 실행에서 option 텍스트의 visible assertion, 초대 수락 전 membership이 없는 사용자의 onboarding 진입, logout 중복 locator, 새로고침 후 재인증 누락을 발견해 수정하고 재검증 성공.
+- 실제 Supabase/Auth/JWT/PostgREST/메일/서버 저장은 미연결. localStorage namespace는 mock 전용이며 보안 경계가 아님.
