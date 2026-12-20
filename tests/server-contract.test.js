@@ -99,7 +99,7 @@ test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/uniqu
   assert.match(SERVER_ADAPTER_READINESS.optimisticConcurrency, /SCHEMA-READY/);
   assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /PARTIAL/);
   assert.match(SERVER_ADAPTER_READINESS.trustedIdentity, /BLOCKED/);
-  assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /PARTIAL/);
   const provider = await readFile(new URL('../src/providers/contracts.js', import.meta.url), 'utf8');
   assert.match(provider, /createOffice/);
   const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
