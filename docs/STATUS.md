@@ -191,3 +191,10 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 중요 제한: idempotency ledger만으로는 PostgREST의 여러 HTTP 요청을 원자화할 수 없다. 실제 idempotency 보장은 매물 mutation과 ledger 기록을 같은 DB transaction에서 처리하는 server-side RPC/transaction wrapper를 추가한 뒤에만 가능하다.
 - 실제 Supabase project/JWT/PostgREST/external API 연결 없음. 합성 데이터, $0, public ubuntu-latest standard runner만 사용.
 - 이슈 #1은 trusted JWT/session, 원자적 mutation wrapper, 실제 provider, 실제 server adapter가 남아 있어 open 유지. Issue #1에도 PR/테스트 결과 기록.
+
+
+## 최종 latest main Actions 검증 (2026-12-20)
+- 최종 main SHA: a6418100a4ff50946e8f117a3211347240b11e08.
+- [Actions #50615581549](https://github.com/useformotor10/real-estate-office/actions/runs/50615581549): build/database-rls 모두 success.
+- Node 57/57, Chromium E2E 14/14, Vite production build PASS, PostgreSQL RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback PASS.
+- 실제 Supabase/JWT/PostgREST 연결 없음. 합성 데이터 및 public ubuntu-latest standard runner만 사용.

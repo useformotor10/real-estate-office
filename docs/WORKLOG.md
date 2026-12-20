@@ -262,6 +262,8 @@
 - .github/workflows/ci.yml에 신규 migration 및 CAS test를 추가. 기존 RLS-13, invitation-13, mutation probe 단계는 그대로 유지.
 - PR CI [Actions #50615060475](https://github.com/useformotor10/real-estate-office/actions/runs/50615060475) 성공: Node 57/57, Chromium 14/14, Vite build PASS. PostgreSQL RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS PASS, mutation probe/rollback PASS.
 - 초기 PR 실행 #50614961452는 legacy seed 추가 전 코드로 backfill assertion이 실패했다. CI에 합성 중복/blank legacy seed를 추가하고 PR #13을 재검증해 #50615060475에서 전체 통과. 실패를 숨기지 않고 재현/수정했다.
-- PR #13 squash merge 완료, code main merge commit 90316730af031dafbc247dff50563743fae6b7ab. 최종 main push Actions는 문서 PR merge 후 재확인.
+- PR #13 squash merge 완료, code main merge commit 90316730af031dafbc247dff50563743fae6b7ab.
+- PR #14 squash merge 후 latest main SHA a6418100a4ff50946e8f117a3211347240b11e08. 최종 main Actions #50615581549 build/database-rls 모두 success.
+- 최종 main 로그: Node 57/57, Chromium 14/14, Vite build PASS, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback PASS.
 - 경계: durable ledger schema는 준비하지만, listing mutation과 ledger 기록을 동일 transaction으로 수행하는 실제 RPC wrapper는 아직 구현하지 않았다. 따라서 완전한 server idempotency 또는 실제 adapter 준비 완료로 표현하지 않는다.
 - 실제 Supabase project/Auth JWT/PostgREST/외부 API는 연결하지 않음. 공개 ubuntu-latest standard runner + ephemeral PostgreSQL, 합성 데이터, $0 정책 유지.

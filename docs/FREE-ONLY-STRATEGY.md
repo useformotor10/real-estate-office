@@ -146,3 +146,5 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - migration 및 concurrent CAS 테스트는 합성 데이터와 ephemeral PostgreSQL만 사용하며 실제 Supabase project/JWT/PostgREST/API는 연결하지 않는다.
 
 - PR #13 Actions #50615060475에서 Node 57/57, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback 모두 PASS. Public ubuntu-latest standard runner만 사용.
+
+- Final latest-main Actions #50615581549 for commit a6418100a4ff50946e8f117a3211347240b11e08: build/database-rls success, Node 57/57, Chromium 14/14, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS and mutation probe/rollback PASS. Public ubuntu-latest standard runners only.
