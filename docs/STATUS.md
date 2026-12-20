@@ -24,7 +24,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 추가/상태 변경 | POC | 브라우저 저장, 단일 브라우저 한정 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
-| 사무소별 데이터 격리 | CI 검증 확장 | PostgreSQL 16 + RLS 13개 정상 테스트 + 정책 완화 mutation probe |
+| 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 정상 테스트 + mutation probe 및 rollback 확인 |
 | 서버 저장/다중 기기 동기화 | 미구현 | 무료 한도 안에서 검증 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
@@ -45,8 +45,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 ## 검증 상태
 - 기존 Vite production build CI는 성공 확인.
 - 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
-- psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, SQL 오류는 성공으로 처리하지 않음.
-- 기존 RLS 13개 정상 시나리오 검증 성공: [GitHub Actions run #50586289382](https://github.com/useformotor10/real-estate-office/actions/runs/50586289382)에서 `database-rls`와 `build` 모두 success. Mutation probe 신규 실행 결과는 추가 CI에서 확인.
+- psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패. Mutation probe는 임시 SELECT 정책으로 B-owner의 A 매물 노출을 검증한 뒤 transaction rollback과 정책 제거를 확인하며, psql exit code 및 3개 marker를 함께 검사해 SQL 오류는 성공으로 처리하지 않음.
+- 기본 RLS 13개 정상 시나리오 + mutation probe 검증 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 `database-rls`와 `build` 모두 success. 13개 테스트 step과 mutation probe step 모두 success. Probe는 B-owner의 A 매물 노출 예상 실패 marker, transaction rollback 확인 marker, 완료 marker를 workflow에서 확인해야 통과.
 - 이 검증은 PostgreSQL RLS/GRANT 테스트이며 Supabase Auth·PostgREST 전체 스택 또는 실제 Supabase 프로젝트 검증은 아님.
 - Supabase migration 실제 적용 및 실프로젝트 API 테스트는 미실시.
 - 배포: 실제 공개 URL 미확인.

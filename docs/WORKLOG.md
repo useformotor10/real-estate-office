@@ -63,3 +63,7 @@
 - 테스트 트랜잭션을 명시적으로 ROLLBACK하고 pg_policies에서 임시 정책이 제거됐는지 검증.
 - 사용자 PC/로컬 환경, 실데이터, 실제 Supabase 프로젝트, 외부인 연락, 유료 서비스 사용 없음.
 - 신규 mutation probe CI 실제 결과는 구현 반영 후 Actions에서 확인하여 추가 기록.
+
+- 실제 실행 성공: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636), commit `80ca791877cfaeedcefaedb1d6a9340c6e2e650f`. `database-rls`와 `build` job 모두 success. `Run 13 RLS allow/deny scenarios`와 `Verify RLS tests detect weakened cross-office policy` step 모두 success.
+- Mutation probe 성공 판정은 단순 비정상 종료가 아니라 psql exit code 0 + `MUTATION_PROBE_EXPECTED_FAILURE:` + `MUTATION_PROBE_ROLLBACK_CONFIRMED` + `MUTATION_PROBE_PASS` 세 marker가 모두 존재하는 경우에만 성립한다. Actions step success로 이 조건들이 실제 실행에서 충족됨을 확인.
+- 정책 완화는 transaction 내에서만 수행됐고 rollback 후 `pg_policies`에 임시 정책이 남지 않는지 검사하도록 구성. RLS migration 파일은 변경하지 않음.

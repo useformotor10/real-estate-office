@@ -57,3 +57,5 @@
 - transaction을 명시적으로 ROLLBACK한 뒤 pg_policies에서 임시 정책이 제거됐는지 확인.
 - workflow는 psql exit code 0과 예상 실패, rollback, 완료 marker를 모두 요구한다. 임의 SQL 오류는 성공으로 처리하지 않는다.
 - CI 통과 조건: 정상 RLS 13개 PASS + mutation probe가 정책 완화에 따른 cross-office 노출 탐지 + rollback 확인.
+
+- 실행 증거: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 RLS 13개 step, mutation probe step, production build job 모두 success.
