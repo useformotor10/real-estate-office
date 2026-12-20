@@ -21,11 +21,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
-| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 55개 Node 테스트 + 14개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
+| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 58개 Node 테스트 + 14개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
 | 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
-| 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
-| 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage namespace와 async repository contract. 실제 서버 저장/다중 기기 동기화는 미구현 |
+| 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
+| 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
@@ -57,9 +57,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. mock RPC와 SQL/RLS/초대 RPC 계약 검증 완료. 실제 서버 adapter는 idempotency·listing_code 고유성·직원 UUID 매핑·Auth provider 차이를 해결하기 전 보류.
-2. 실제 Supabase Auth/JWT/PostgREST 연결은 무료 한도·계정 권한·보안 검토 및 사용자 승인 전 보류.
-3. 서버 매물 CRUD와 다중 기기 동기화는 provider contract를 유지하며 실제 연결 전 합성 데이터로만 검증.
+1. SQL atomic listing RPC는 CI 검증 완료. 실제 Supabase Auth/JWT transport와 provider adapter 구현·검증은 계정/비용/보안 검토 및 사용자 승인 전 보류.
+2. idempotency ledger 보존 기간과 안전한 정리 정책 설계. 운영 시 보존기간이 중복 방지 보장 기간을 약화시키지 않도록 결정 필요.
+3. 실제 서버 저장/다중 기기 동기화 연결 전, SQL RPC payload와 UI repository contract를 연결하는 adapter contract를 합성 fixture로 추가 검증.
 4. 고객/상담·광고 이력, 실기기 접근성, 무료 배포 검토(이슈 #2).
 
 ## 주요 링크
@@ -198,3 +198,16 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - [Actions #50615581549](https://github.com/useformotor10/real-estate-office/actions/runs/50615581549): build/database-rls 모두 success.
 - Node 57/57, Chromium E2E 14/14, Vite production build PASS, PostgreSQL RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback PASS.
 - 실제 Supabase/JWT/PostgREST 연결 없음. 합성 데이터 및 public ubuntu-latest standard runner만 사용.
+
+
+## 원자적 매물 변경 RPC — PR #16 (2026-12-20)
+- Migration `20261220000400_atomic_listing_idempotency_rpc.sql`에서 authenticated 전용 SECURITY DEFINER RPC 3개를 추가: `create_listing_idempotent`, `update_listing_idempotent`, `delete_listing_idempotent`.
+- 각 호출은 `auth.uid()`로 actor를 결정하고 `office_members`에서 office membership/role을 확인한다. caller가 보낸 actor/role 값은 받지 않는다.
+- private ledger의 (office_id, actor_user_id, request_key) unique key와 SHA-256 JSONB payload hash를 사용. 동일 요청은 기존 JSONB 응답을 반환하고 payload hash mismatch는 충돌로 거부한다.
+- listing mutation과 completed ledger response가 같은 PostgreSQL function transaction에 기록된다. 오류 시 pending ledger insert도 rollback되어 동일 key 재시도가 가능하다.
+- 동시 동일 키 요청은 unique constraint로 직렬화된다. PR CI에서 겹치는 두 PostgreSQL session이 같은 응답을 받고 매물 1개/완료 ledger 1개만 남는지 확인했다.
+- update/delete는 office scope의 listing row를 FOR UPDATE로 잠그고 expected version을 비교한다. stale version은 `LISTING_VERSION_CONFLICT`.
+- owner/manager는 사무소 내 CRUD, agent는 본인 UUID 배정 매물 생성/수정만 가능. agent의 재배정·삭제를 거부하며 캐시 replay 시 현재 assigned UUID도 재검증한다.
+- authenticated direct INSERT/UPDATE/DELETE on public.listings 권한을 revoke하여 idempotency wrapper 우회 쓰기를 차단. SELECT는 RLS 보호 아래 유지.
+- PR #16 merge commit: `4dbcf1d44a375555b311df374123583f1e8b3f6f`. PR Actions [#50620436378](https://github.com/useformotor10/real-estate-office/actions/runs/50620436378) 성공: Node 58/58, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, atomic RPC 12 시나리오, 동시 idempotency, version CAS, mutation probe/rollback PASS.
+- 실제 Supabase 프로젝트/JWT/PostgREST/provider/external API 연결은 없음. CI 전용 Auth shim + 합성 데이터 + ephemeral PostgreSQL 16 + 공개 ubuntu-latest만 사용. 실서비스 adapter 완료로 간주하지 않는다.

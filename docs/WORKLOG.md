@@ -267,3 +267,25 @@
 - 최종 main 로그: Node 57/57, Chromium 14/14, Vite build PASS, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback PASS.
 - 경계: durable ledger schema는 준비하지만, listing mutation과 ledger 기록을 동일 transaction으로 수행하는 실제 RPC wrapper는 아직 구현하지 않았다. 따라서 완전한 server idempotency 또는 실제 adapter 준비 완료로 표현하지 않는다.
 - 실제 Supabase project/Auth JWT/PostgREST/외부 API는 연결하지 않음. 공개 ubuntu-latest standard runner + ephemeral PostgreSQL, 합성 데이터, $0 정책 유지.
+
+
+## 2026-12-20 — 원자적 매물 idempotency RPC 구현 및 검증 (PR #16)
+- 작업 시작 시 main `111a7a5e9b0b68f5c63e18af7de1f8512e2e79da`를 재확인하고 AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS, WORKLOG, FREE-ONLY-STRATEGY, DECISIONS, 이슈 #1~#3 및 RLS/초대/사전 migration/CI 코드를 다시 읽었다.
+- `supabase/migrations/20261220000400_atomic_listing_idempotency_rpc.sql` 추가.
+  - public authenticated-only SECURITY DEFINER RPC 3개: create_listing_idempotent, update_listing_idempotent, delete_listing_idempotent.
+  - `auth.uid()` 기반 actor identity 및 office_members membership/role 검사. membership row를 FOR SHARE로 잠가 권한 변경 race 방지.
+  - private helper는 empty search_path + row_security=off, private hash/helper/ledger 직접 execute/read/write 권한 없음.
+  - request key scope는 (office_id, actor_user_id, request_key), payload는 operation/office/request를 포함한 canonical JSONB SHA-256 hash.
+  - unique conflict를 이용해 동일 키 동시 요청을 직렬화. 완료 ledger는 원본 JSONB 응답 반환, payload hash 불일치는 SQLSTATE 22023.
+  - listing mutation과 ledger completion을 한 function transaction에 포함. mutation 실패 시 pending ledger도 rollback.
+  - update/delete는 office-scoped listing row FOR UPDATE + expected version 검사. agent는 self-assigned create/update only, reassign/delete 금지. replay 시 agent의 현재 assignment도 재검증.
+  - authenticated direct INSERT/UPDATE/DELETE on public.listings 권한 revoke, SELECT는 RLS 유지해 wrapper 우회 방지.
+- `supabase/tests/atomic_listing_rpc_ci_test.sql` 신규 12 assertions: create replay, payload mismatch, rollback/no ledger + same-key retry, CAS conflict, agent assignment/peer/update/delete restrictions, stale agent replay denial, manager update/delete replay, cross-office and unauthenticated denial, completed ledger.
+- `supabase/tests/server_adapter_idempotency_concurrency_ci.sh` 신규: test-only BEFORE INSERT delay trigger와 pg_stat_activity barrier로 두 psql session이 실제 겹치게 하고 동일 응답/매물 1개/완료 ledger 1개 확인.
+- `.github/workflows/ci.yml`에서 migration 004 적용 및 atomic RPC/동시 idempotency 테스트 추가. 기존 RLS 13, invitation RPC 13, legacy migration/CAS, mutation probe 순서는 유지.
+- `src/repositories/sqlContract.js`에 atomic mutation RPC names/atomicity/readiness를 기록. 이는 SQL contract/readiness이며 실제 Supabase provider나 browser transport 구현을 의미하지 않는다.
+- 초기 CI에서 Node contract 테스트의 동적 regex escaping 오류, PL/pgSQL response variable ambiguity, rollback assertion 순서, peer fixture 대상, shell heredoc dollar quote 확장 오류를 발견했다. 각 원인을 고쳐 재실행했으며 실패한 실행을 성공으로 집계하지 않았다.
+- 최종 PR Actions [#50620436378](https://github.com/useformotor10/real-estate-office/actions/runs/50620436378): build/database-rls 모두 success. Node 58/58, Chromium 14/14, Vite production build PASS, RLS 13/13, invitation RPC 13/13, migration 6/6, atomic RPC 12 assertions PASS, same-key concurrent two-session PASS, version CAS PASS, mutation probe/rollback PASS.
+- PR #16 squash merge 완료. Merge commit `4dbcf1d44a375555b311df374123583f1e8b3f6f`. 최신 main push Actions #50620581519는 docs PR 반영 후 최종 재확인한다.
+- 남은 위험/차단: 실제 Supabase Auth/JWT/auth.uid() transport, provider/PostgREST adapter, end-to-end app repository integration은 미구현. Ledger retention/cleanup policy도 미정이며 무기한 보존 시 테이블 증가 위험이 있다.
+- 실제 Supabase project/JWT/PostgREST/external API 연결 없음. 합성 data, $0, public ubuntu-latest standard runner only. no Larger runner, local/user PC access, or external contact.
