@@ -35,7 +35,11 @@ BEGIN
      OR has_function_privilege('anon','public.delete_listing_idempotent(uuid,uuid,uuid,bigint)','EXECUTE')
      OR has_function_privilege('authenticated','private.mutate_listing_atomically(text,uuid,uuid,jsonb)','EXECUTE')
      OR has_table_privilege('authenticated','private.listing_request_deduplication','SELECT')
-     OR has_table_privilege('authenticated','private.listing_request_deduplication','INSERT') THEN
+     OR has_table_privilege('authenticated','private.listing_request_deduplication','INSERT')
+     OR has_table_privilege('authenticated','public.listings','INSERT')
+     OR has_table_privilege('authenticated','public.listings','UPDATE')
+     OR has_table_privilege('authenticated','public.listings','DELETE')
+     OR NOT has_table_privilege('authenticated','public.listings','SELECT') THEN
     RAISE EXCEPTION 'ATOMIC RPC FAIL: anonymous/internal execution or direct ledger access granted';
   END IF;
 END
