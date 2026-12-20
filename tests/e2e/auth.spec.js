@@ -59,7 +59,7 @@ test('초대 대상 합성 계정은 이메일이 일치할 때 초대를 수락
   await page.getByLabel('직원 이메일').fill('new-agent@example.test');
   await page.getByRole('button', { name: '초대 생성' }).click();
   const message = await page.getByRole('status').textContent();
-  const invitationId = message.match(/mock-invite-\\d+/)?.[0];
+  const invitationId = message.match(/mock-invite-\d+/)?.[0];
   expect(invitationId).toBeTruthy();
 
   await page.getByRole('button', { name: '로그아웃' }).click();
