@@ -30,16 +30,21 @@ test('owner는 manager/agent 초대, manager는 agent만 초대하고 agent는 �
 test('초대는 verified email 일치 시 1회 수락, 취소 후 수락 불가', async () => {
   const auth = createMockAuthAdapter();
   await auth.signIn('owner@example.test', 'demo1234');
-  const invite = await auth.inviteMember('agent@example.test', 'agent');
+  const invite = await auth.inviteMember('new-agent@example.test', 'agent');
   const cancelled = await auth.inviteMember('cancelled@example.test', 'agent');
   await auth.signOut();
   await auth.signIn('manager@example.test', 'demo1234');
   await assert.rejects(auth.acceptInvitation(invite.id), /이메일과 초대 이메일/);
   await auth.signOut();
-  await auth.signIn('agent@example.test', 'demo1234');
+  await auth.signIn('new-agent@example.test', 'demo1234');
   assert.equal((await auth.acceptInvitation(invite.id)).role, 'agent');
   await assert.rejects(auth.acceptInvitation(invite.id), /유효하지/);
-  await assert.rejects(auth.acceptInvitation(cancelled.id), /이메일과 초대 이메일/);
+  await auth.signOut();
+  await auth.signIn('owner@example.test', 'demo1234');
+  await auth.revokeInvitation(cancelled.id);
+  await auth.signOut();
+  await auth.signIn('cancelled@example.test', 'demo1234');
+  await assert.rejects(auth.acceptInvitation(cancelled.id), /유효하지/);
 });
 
 test('manager는 자기 사무소의 초대만 관리하고 manager 초대를 취소할 수 없다', async () => {
