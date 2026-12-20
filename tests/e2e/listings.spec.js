@@ -26,6 +26,7 @@ async function createSyntheticListing(page, title = newTitle) {
   await page.getByRole('button', { name: '매물 등록' }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+    console.log('MOBILE: dialog visible');
   await dialog.getByLabel('매물명').fill(title);
   await dialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
   await dialog.getByLabel('거래 유형').selectOption({ label: '매매' });
@@ -37,6 +38,7 @@ async function createSyntheticListing(page, title = newTitle) {
 
 test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 전체 업무 흐름', async ({ page }) => {
   await openListings(page);
+    console.log('MOBILE: listings opened');
 
   await createSyntheticListing(page);
   let row = page.locator('tbody tr').filter({ hasText: newTitle });
@@ -123,12 +125,16 @@ test('localStorage 쓰기 실패를 사용자에게 알리고 새로고침 후 �
 
 test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·키보드 수정·삭제와 접근성 이름을 검증한다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  console.log('MOBILE: viewport set');
 
   await test.step('모바일 화면에서 합성 매물을 조회한다', async () => {
     await openListings(page);
     await createSyntheticListing(page, 'E2E 모바일 합성 매물');
+    console.log('MOBILE: listing created');
     await page.getByLabel('매물 검색').fill('모바일 합성');
+    console.log('MOBILE: search applied');
     await expect(page.locator('tbody tr').filter({ hasText: 'E2E 모바일 합성 매물' })).toBeVisible();
+    console.log('MOBILE: row found');
     await expect(page.getByLabel('매물 상태 필터')).toBeVisible();
   });
 
@@ -136,14 +142,19 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
   const region = page.getByRole('region', { name: '매물 목록 가로 스크롤' });
   await test.step('목록 가로 스크롤과 키보드 포커스를 확인한다', async () => {
     await expect(region).toBeVisible();
+    console.log('MOBILE: region visible');
     const dimensions = await region.evaluate((element) => ({
       clientWidth: element.clientWidth,
       scrollWidth: element.scrollWidth
     }));
     expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+    console.log('MOBILE: overflow verified', dimensions);
     await region.focus();
+    console.log('MOBILE: region focused');
     await expect(region).toBeFocused();
+    console.log('MOBILE: region focus verified');
     await region.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+    console.log('MOBILE: region scrolled');
     await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   });
 
@@ -151,22 +162,28 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
     const status = row.getByLabel('E2E 모바일 합성 매물 상태 변경');
     const edit = row.getByRole('button', { name: 'E2E 모바일 합성 매물 수정' });
     const remove = row.getByRole('button', { name: 'E2E 모바일 합성 매물 삭제' });
+    console.log('MOBILE: checking accessible names');
     await expect(status).toHaveAccessibleName('E2E 모바일 합성 매물 상태 변경');
     await expect(edit).toHaveAccessibleName('E2E 모바일 합성 매물 수정');
     await expect(remove).toHaveAccessibleName('E2E 모바일 합성 매물 삭제');
     await status.selectOption({ label: '광고중지' });
+    console.log('MOBILE: status changed');
     await expect(row).toContainText('광고중지');
   });
 
   await test.step('키보드 Enter와 Tab으로 수정하고 저장한다', async () => {
     const edit = row.getByRole('button', { name: 'E2E 모바일 합성 매물 수정' });
     await edit.focus();
+    console.log('MOBILE: edit focused');
     await page.keyboard.press('Enter');
+    console.log('MOBILE: edit Enter pressed');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     const titleInput = dialog.getByLabel('매물명');
     await titleInput.focus();
     await page.keyboard.press('Tab');
+    console.log('MOBILE: second Tab pressed');
+    console.log('MOBILE: first Tab pressed');
     await expect(dialog.getByLabel('매물 유형')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(dialog.getByLabel('거래 유형')).toBeFocused();
@@ -175,6 +192,7 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
     const save = dialog.getByRole('button', { name: '변경 저장' });
     await save.focus();
     await page.keyboard.press('Enter');
+    console.log('MOBILE: save Enter pressed');
     const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 수정 매물' });
     await expect(editedRow).toBeVisible();
     await expect(editedRow).toContainText('모바일 수정 합성 가격');
@@ -186,7 +204,9 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
     page.once('dialog', (browserDialog) => browserDialog.accept());
     const deleteButton = editedRow.getByRole('button', { name: 'E2E 모바일 수정 매물 삭제' });
     await deleteButton.focus();
+    console.log('MOBILE: delete focused');
     await page.keyboard.press('Enter');
+    console.log('MOBILE: delete Enter pressed');
     await expect(editedRow).toHaveCount(0);
   });
 });
