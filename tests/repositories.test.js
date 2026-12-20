@@ -101,7 +101,7 @@ test('사무소 전환 중 이전 사무소의 늦은 응답은 새 사무소 �
   rpc.setDelayMs(30);
   const pendingOld = repo.list('office-haeundae').then((items) => { if (activeOffice === 'office-haeundae') displayed = items; });
   activeOffice = 'office-suyeong';
-  const newItems = await repo.list('office-suyeong');
+  const newItems = await repo.list('office-suyeong',{principal:{userId:'user-multi-office',officeId:'office-suyeong',role:'manager'}});
   displayed = newItems;
   await pendingOld;
   assert.ok(displayed.some((row) => row.id === 'SY-26001'));
@@ -163,6 +163,7 @@ test('인증 주체 또는 사무소 scope가 없거나 불일치하면 모든 R
   const repo = createMockListingRepository({ rpc: createMockListingRpcAdapter({ storage: memoryStorage() }) });
   await assert.rejects(repo.list('office-haeundae'), { code: 'FORBIDDEN' });
   await assert.rejects(repo.list('office-haeundae', { principal: { userId: 'user-owner', officeId: 'office-suyeong', role: 'owner' } }), { code: 'FORBIDDEN' });
+  await assert.rejects(repo.list('office-haeundae', { principal: { userId: 'user-agent', officeId: 'office-haeundae', role: 'owner' } }), { code: 'FORBIDDEN' });
 });
 
 test('동일 idempotency key를 다른 payload에 재사용하면 거부한다', async () => {
@@ -177,4 +178,12 @@ test('commit 후 응답 유실 상황에서 같은 키 재시도는 중복 변�
   await assert.rejects(repo.create('office-haeundae', listing(), { idempotencyKey: 'ambiguous-commit' }), { code: 'RESPONSE_LOST' });
   const retried = await repo.create('office-haeundae', listing(), { idempotencyKey: 'ambiguous-commit' });
   assert.equal(retried.filter((row) => row.id === 'SYN-RPC-001').length, 1);
+});
+
+test('idempotency cache는 mock adapter 인스턴스 범위이며 서버의 durable 보장으로 간주하지 않는다', async () => {
+  const storage = memoryStorage();
+  const firstAdapterRepo = makeRepo(createMockListingRpcAdapter({ storage }));
+  await firstAdapterRepo.create('office-haeundae', listing(), { idempotencyKey: 'adapter-local-only' });
+  const restartedAdapterRepo = makeRepo(createMockListingRpcAdapter({ storage }));
+  await assert.rejects(restartedAdapterRepo.create('office-haeundae', listing(), { idempotencyKey: 'adapter-local-only' }), { code: 'DUPLICATE_ID' });
 });
