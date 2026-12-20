@@ -23,9 +23,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
 | 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
-| 로그인/직원 계정 | mock UI 구현 및 CI 검증 완료 | 메모리 mock 로그인/로그아웃·사무소 선택·직원 초대 UI. 실제 Supabase Auth 미연결 |
+| 로그인/직원 계정 | 앱 전체 mock 세션 보호 구현·PR 검증 중 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
-| 서버 저장/다중 기기 동기화 | DB 기반 설계·권한 RPC 검증 | 매물 CRUD의 브라우저 연결 및 실제 서버 동기화는 미구현 |
+| 사무소별 매물 데이터 범위 | office-scoped mock repository 구현·PR 검증 중 | 사무소별 localStorage namespace와 async repository contract. 실제 서버 저장/다중 기기 동기화는 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
@@ -57,10 +57,10 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 실제 Supabase Auth/JWT/PostgREST 연결의 무료 한도·계정 권한·보안 검토. 사용자 승인 전 실제 프로젝트 생성/연결 금지.
-2. 서버 매물 CRUD와 다중 기기 동기화: Auth/RPC provider 호환성 검증 후 합성 데이터로 진행.
-3. 고객/상담·광고 이력 등 핵심 중개 업무 확장.
-4. 실제 모바일 기기/스크린리더 검증과 Cloudflare Pages Free 배포 검토(배포 이슈 #2).
+1. PR #5 앱 전체 세션 보호·만료·복수 사무소 격리 Node/Chromium 검증 완료 후 main 반영.
+2. 실제 Supabase Auth/JWT/PostgREST 연결은 무료 한도·계정 권한·보안 검토 및 사용자 승인 전 보류.
+3. 서버 매물 CRUD와 다중 기기 동기화는 provider contract를 유지하며 실제 연결 전 합성 데이터로만 검증.
+4. 고객/상담·광고 이력, 실기기 접근성, 무료 배포 검토(이슈 #2).
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
@@ -96,7 +96,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - owner는 manager/agent 초대 가능, manager는 agent만 가능, agent 초대 금지. 초대 7일 만료, verified email 일치, 1회 수락, 취소 및 사무소 scope를 DB에서 검사.
 - 초대 테이블 직접 쓰기 차단, owner/manager만 같은 사무소 초대 조회. private helper schema 비노출 유지.
 - 신규 초대/권한 시나리오 13개 추가. 기존 RLS 13개와 mutation probe는 그대로 유지.
-- 로그인 UI/실제 Supabase Auth/PostgREST/브라우저 RPC/매물 서버 CRUD는 미구현. 이메일 자동 전송은 하지 않으며 초대 UUID 수동 전달 방식. 실고객 데이터 사용 금지.
+- 브라우저 mock 로그인/로그아웃 UI와 전체 업무 화면 보호는 구현. 실제 Supabase Auth/PostgREST/브라우저 RPC/매물 서버 CRUD는 미구현. 이메일 자동 전송은 하지 않으며 초대 UUID 수동 전달 방식. 실고객 데이터 사용 금지.
 
 - 인증/초대 RPC 포함 최신 main `44b8cef2b0de4cdab2ba0d481818b9cd0f50191f` 최종 검증: [Actions #50593450668](https://github.com/useformotor10/real-estate-office/actions/runs/50593450668) — build/database-rls 모두 success. build 로그: 도메인 테스트 21개, production build, Chromium E2E 4/4. database-rls 로그: 기존 RLS 13/13, 신규 INV-01~INV-13 13/13, mutation probe/rollback success.
 
@@ -116,3 +116,13 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - PostgreSQL 16 CI: RLS 13/13, 초대/권한 RPC 13/13, mutation probe/rollback PASS.
 - [PR Actions #50596627073](https://github.com/useformotor10/real-estate-office/actions/runs/50596627073) build/database-rls 모두 success. Main push 검증은 별도 실행 결과 확인 중.
 - 브라우저 인증은 메모리 mock이며 새로고침 후 세션 유지, 실제 Supabase Auth/JWT/PostgREST/RPC, 이메일 자동 발송, 매물 서버 저장/다중 기기 동기화는 미구현.
+
+
+## 앱 전체 인증 보호·복수 사무소 격리 (PR #5, 2026-12-20)
+- 미인증 상태에서는 React 업무 셸을 렌더링하지 않고 mock 로그인 화면만 제공한다. 업무 홈, 매물, 고객, 상담/문자, 지도, 광고, 직원 권한 메뉴가 모두 보호된다.
+- 로그아웃 및 15분 mock 세션 만료 시 보호 화면 상태를 제거하고 로그인 화면으로 복귀한다. 데모용 세션 만료 테스트 동작도 제공한다.
+- 잘못된 합성 계정/비밀번호는 로그인 거부. Node 테스트로 만료 후 provider API 호출 거부를 확인하도록 추가.
+- `multi-office@example.test` 합성 사용자는 해운대 agent + 수영 manager 두 멤버십을 갖는다. 사무소 변경 시 현재 역할과 매물 목록이 바뀌며 매물 localStorage namespace도 사무소별 분리.
+- `src/providers/contracts.js`에 비동기 Auth provider 및 listing repository method contract를 분리. UI는 Supabase SDK에 직접 의존하지 않으며 추후 RPC adapter를 주입할 수 있다.
+- 실제 Auth/JWT/PostgREST/서버 동기화가 아닌 메모리 mock + 사무소별 브라우저 저장이다. 브라우저 저장은 서버 보안 경계가 아니며 실고객 데이터 사용 금지.
+- PR #5: https://github.com/useformotor10/real-estate-office/pull/5. CI 실행 #50600972016 진행 중; 결과는 완료 후 갱신.
