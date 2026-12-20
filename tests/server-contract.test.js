@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { buildAtomicListingRpcCall, decodeAtomicListingRpcResult } from '../src/repositories/atomicListingRpcContract.js';
 import {
   AUTH_RPC_CONTRACT, LISTING_STATUS_TO_SQL, LISTING_STATUS_FROM_SQL,
   DEAL_TYPE_TO_SQL, encodeListingForSql, decodeListingFromSql,
@@ -164,4 +165,64 @@ test('atomic listing SQL RPCs bind auth.uid, ledger and mutation in one transact
   const concurrent = await readFile(new URL('../supabase/tests/server_adapter_idempotency_concurrency_ci.sh', import.meta.url), 'utf8');
   assert.match(concurrent, /IDEMPOTENCY_CONCURRENCY_PASS/);
   assert.match(concurrent, /wait_event = 'PgSleep'/);
+});
+
+
+test('atomic RPC request serializer matches SQL signatures and never accepts client actor identity', async () => {
+  const officeId = '10000000-0000-4000-8000-000000000010';
+  const requestKey = '10000000-0000-4000-8000-000000000011';
+  const listingId = '10000000-0000-4000-8000-000000000012';
+  const created = buildAtomicListingRpcCall('create', {
+    officeId, requestKey, assignedUserId: actor,
+    listing: { id: 'RO-001', title: '합성 매물', type: '아파트', deal: '매매', status: '검토중' }
+  });
+  assert.equal(created.procedure, 'create_listing_idempotent');
+  assert.deepEqual(created.args, {
+    p_office_id: officeId, p_request_key: requestKey,
+    p_listing: {
+      listing_code: 'RO-001', title: '합성 매물', property_type: '아파트',
+      deal_type: 'sale', price_text: null, address_text: null, status: 'review',
+      assigned_user_id: actor
+    }
+  });
+  assert.equal('created_by' in created.args.p_listing, false);
+
+  const updated = buildAtomicListingRpcCall('update', {
+    officeId, requestKey, listingId, expectedVersion: 3,
+    patch: { status: '광고중', deal: '전세', title: '수정 매물' }
+  });
+  assert.equal(updated.procedure, 'update_listing_idempotent');
+  assert.deepEqual(updated.args, {
+    p_office_id: officeId, p_request_key: requestKey, p_listing_id: listingId,
+    p_expected_version: 3,
+    p_patch: { status: 'active', deal_type: 'lease', title: '수정 매물' }
+  });
+
+  const deleted = buildAtomicListingRpcCall('delete', { officeId, requestKey, listingId, expectedVersion: 4 });
+  assert.equal(deleted.procedure, 'delete_listing_idempotent');
+  assert.deepEqual(deleted.args, {
+    p_office_id: officeId, p_request_key: requestKey, p_listing_id: listingId, p_expected_version: 4
+  });
+
+  const migration = await readFile(new URL('../supabase/migrations/20261220000400_atomic_listing_idempotency_rpc.sql', import.meta.url), 'utf8');
+  assert.match(migration, /create_listing_idempotent\(\s*p_office_id uuid,\s*p_request_key uuid,\s*p_listing jsonb/s);
+  assert.match(migration, /update_listing_idempotent\(\s*p_office_id uuid,\s*p_request_key uuid,\s*p_listing_id uuid,\s*p_expected_version bigint,\s*p_patch jsonb/s);
+  assert.match(migration, /delete_listing_idempotent\(\s*p_office_id uuid,\s*p_request_key uuid,\s*p_listing_id uuid,\s*p_expected_version bigint/s);
+});
+
+test('atomic RPC serializer rejects invalid keys, stale versions and unsupported fields', () => {
+  const base = { officeId: uuid, requestKey: actor, listingId: uuid, expectedVersion: 1 };
+  assert.throws(() => buildAtomicListingRpcCall('delete', { ...base, requestKey: 'not-a-uuid' }), { code: 'INVALID_RPC_ARGUMENT' });
+  assert.throws(() => buildAtomicListingRpcCall('delete', { ...base, expectedVersion: 0 }), { code: 'INVALID_RPC_ARGUMENT' });
+  assert.throws(() => buildAtomicListingRpcCall('update', { ...base, patch: { role: 'owner' } }), { code: 'UNSUPPORTED_PATCH_FIELD' });
+  assert.throws(() => buildAtomicListingRpcCall('update', { ...base, patch: { status: '종료' } }), { code: 'UNSUPPORTED_LISTING_STATUS' });
+  assert.throws(() => buildAtomicListingRpcCall('remove', base), { code: 'UNSUPPORTED_LISTING_OPERATION' });
+});
+
+test('atomic RPC result decoder enforces operation and deletion shape', () => {
+  const row = { id: uuid, listing_code: 'RO-001', version: 2 };
+  assert.deepEqual(decodeAtomicListingRpcResult({ operation: 'create', listing: row }, 'create'), row);
+  assert.deepEqual(decodeAtomicListingRpcResult({ operation: 'delete', deleted: true, listing: row }, 'delete'), { deleted: true, listing: row });
+  assert.throws(() => decodeAtomicListingRpcResult({ operation: 'update', listing: row }, 'create'), { code: 'RPC_OPERATION_MISMATCH' });
+  assert.throws(() => decodeAtomicListingRpcResult({ operation: 'delete', deleted: false, listing: row }, 'delete'), { code: 'INVALID_RPC_RESULT' });
 });
