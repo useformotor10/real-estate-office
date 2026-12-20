@@ -137,3 +137,14 @@
 - tests/e2e/auth.spec.js: Chromium에서 로그인/로그아웃, 직원 초대/취소, 역할별 UI 제한, 사무소별 목록 격리 확인. 기존 E2E 외부 호스트 차단 규칙 유지.
 - 테스트/문서/상황판/이슈 업데이트 및 CI 결과는 PR 검증 후 최종 기록한다.
 - 제한: 실제 Supabase Auth/JWT/PostgREST/RPC, 자동 이메일, 서버 저장, cross-device sync는 미구현. 실제 Supabase 프로젝트 생성/연결 없음.
+
+
+## 2026-12-20 — mock Auth UI CI 통과 및 main 반영
+- PR #4에서 첫 실행의 이메일 정규식 escape 오류, 다음 실행의 초대 역할 select 접근성 이름 오류를 CI 로그로 확인하고 수정했다. 실패 원인을 수정한 뒤 재실행했다.
+- 최종 PR 검증: [Actions #50596627073](https://github.com/useformotor10/real-estate-office/actions/runs/50596627073) — build/database-rls 모두 success.
+- build: Node 테스트 25/25, Vite production build success, Playwright Chromium E2E 8/8 success.
+- database-rls: 기존 RLS 13/13, 초대/권한 RPC INV-01~INV-13 13/13, mutation probe 예상 노출 탐지 및 rollback success.
+- E2E에는 owner 초대 생성/취소, manager agent 전용 권한, agent 초대 관리 UI 제한, 멤버십 없는 사무소 접근 제한, 초대 대상 합성 계정의 이메일 일치 수락 시나리오가 포함된다.
+- PR #4 squash merge 완료. main merge commit: `533b9ee7e00622f44b651f83e568f97b27abe23`.
+- 사용자 비용 $0, 공개 저장소 표준 runner, 합성 데이터, 외부 호스트 차단 유지. 실제 Supabase 프로젝트/Auth/PostgREST/이메일 발송/서버 매물 CRUD는 미연결.
+- main push 후속 Actions 실행 및 최종 main SHA는 확인 후 별도 기록한다.
