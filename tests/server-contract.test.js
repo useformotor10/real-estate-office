@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   AUTH_RPC_CONTRACT, LISTING_STATUS_TO_SQL, LISTING_STATUS_FROM_SQL,
   DEAL_TYPE_TO_SQL, encodeListingForSql, decodeListingFromSql,
-  canPerformListingOperation, SERVER_ADAPTER_READINESS
+  canPerformListingOperation, SERVER_ADAPTER_READINESS, normalizeAuthRpcResult
 } from '../src/repositories/sqlContract.js';
 
 const uuid = '10000000-0000-4000-8000-000000000001';
@@ -95,17 +95,37 @@ test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/uniqu
   assert.match(schema, /assigned_user_id uuid references auth\.users\(id\)/i);
   assert.doesNotMatch(schema, /idempotency/i);
   assert.match(SERVER_ADAPTER_READINESS.idempotency, /BLOCKED/);
-  assert.match(SERVER_ADAPTER_READINESS.listingCodeUniqueness, /BLOCKED/);
-  assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.listingCodeUniqueness, /SCHEMA-READY/);
+  assert.match(SERVER_ADAPTER_READINESS.optimisticConcurrency, /SCHEMA-READY/);
+  assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /PARTIAL/);
   assert.match(SERVER_ADAPTER_READINESS.trustedIdentity, /BLOCKED/);
   assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /BLOCKED/);
   const provider = await readFile(new URL('../src/providers/contracts.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(provider, /createOffice/);
+  assert.match(provider, /createOffice/);
   const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
+  assert.match(auth, /async createOffice/);
   assert.match(auth, /async inviteMember/);
   assert.match(auth, /return \{ \.\.\.invitation \}/);
   assert.match(auth, /async acceptInvitation/);
   assert.match(auth, /return this\.getContext\(\)/);
   assert.match(auth, /async revokeInvitation/);
-  assert.doesNotMatch(auth, /async createOffice/);
+  const migration = await readFile(new URL('../supabase/migrations/20261220000300_server_adapter_prerequisites.sql', import.meta.url), 'utf8');
+  assert.match(migration, /alter column listing_code set not null/i);
+  assert.match(migration, /unique index listings_office_listing_code_uidx/i);
+  assert.match(migration, /version bigint not null default 1/i);
+  assert.match(migration, /listing_request_deduplication/i);
+  assert.match(migration, /office_member_profiles/i);
+});
+
+
+test('Auth RPC scalar UUID/boolean results normalize to stable provider result objects', () => {
+  const invitationId = '10000000-0000-4000-8000-000000000099';
+  assert.deepEqual(normalizeAuthRpcResult('createOffice', uuid), { officeId: uuid });
+  assert.deepEqual(normalizeAuthRpcResult('inviteMember', invitationId), { invitationId });
+  assert.deepEqual(normalizeAuthRpcResult('acceptInvitation', uuid), { officeId: uuid });
+  assert.deepEqual(normalizeAuthRpcResult('revokeInvitation', true), { revoked: true });
+  assert.deepEqual(normalizeAuthRpcResult('revokeInvitation', false), { revoked: false });
+  assert.throws(() => normalizeAuthRpcResult('createOffice', 'office-haeundae'), { code: 'INVALID_SERVER_IDENTITY' });
+  assert.throws(() => normalizeAuthRpcResult('revokeInvitation', 'true'), { code: 'INVALID_AUTH_RPC_RESULT' });
+  assert.throws(() => normalizeAuthRpcResult('unknown', true), { code: 'UNKNOWN_AUTH_RPC' });
 });
