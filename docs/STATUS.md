@@ -24,7 +24,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 추가/상태 변경 | POC | 브라우저 저장, 단일 브라우저 한정 |
 | 모바일/PC 레이아웃 | 초기 구현 | 실기기/접근성 검증 필요 |
 | 로그인/직원 계정 | 미구현 | Auth 연결 필요 |
-| 사무소별 데이터 격리 | SQL 초안 | 실제 DB 적용·테스트 전 |
+| 사무소별 데이터 격리 | CI 테스트 구현 | 임시 PostgreSQL + 합성 fixture 13개 시나리오; 첫 실행 결과 대기 |
 | 서버 저장/다중 기기 동기화 | 미구현 | 무료 한도 안에서 검증 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
 | 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
@@ -43,19 +43,21 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- GitHub Actions CI: 기준 기능 커밋 4ae19a09df971d072be79a8cad01b1f0cf67db3e의 Vite production build success 확인.
-- 무료 전용 운영 문서/상황판 변경 커밋들의 CI는 재실행 중이며, 최신 커밋의 최종 결론은 확인 후 기록한다.
-- 현재 CI는 의존성 설치 및 Vite production build 중심. 기능/브라우저 테스트가 충분하다는 뜻은 아님.
-- Supabase migration: GitHub 반영만 확인. 실제 적용 및 RLS 테스트 미실시.
+- 기존 Vite production build CI는 성공 확인.
+- 새 CI workflow에 `database-rls` job 추가: 임시 PostgreSQL 16, Auth shim, schema → RLS migration → 13개 합성 데이터 테스트 순서.
+- psql `ON_ERROR_STOP=1`로 SQL/검증 오류가 나면 job 실패하도록 구성.
+- 새 RLS CI 최초 실행은 GitHub Actions에서 대기/실행 중이며, 성공 여부는 아직 미확인.
+- 이 검증은 PostgreSQL RLS/GRANT 테스트이며 Supabase Auth·PostgREST 전체 스택 또는 실제 Supabase 프로젝트 검증은 아님.
+- Supabase migration 실제 적용 및 실프로젝트 API 테스트는 미실시.
 - 배포: 실제 공개 URL 미확인.
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 무료 CI에서 테스트 러너 확장, 매물 핵심 시나리오 단위/브라우저 테스트 추가.
-2. 매물 화면을 실제 업무 기준으로 다듬고 생성·수정·상태 변경·검색·필터 로직 분리.
-3. RLS migration을 실행 가능한 자동 테스트로 전환하고 사무소 간 격리 검증.
-4. 무료 배포 후보를 비교하고 Cloudflare Pages Free로 상황판/POC 배포.
-5. 로그인·직원 초대·공유 저장소 통합.
+1. 신규 PostgreSQL RLS CI 최초 실행 결과 확인 및 실패 assertion 수정.
+2. 매물 핵심 업무 흐름의 단위/브라우저 자동 테스트 추가.
+3. 매물 화면 생성·수정·상태 변경·검색·필터 로직을 테스트 가능한 단위로 분리.
+4. 로그인·직원 초대·공유 저장소 통합.
+5. 무료 배포 후보를 비교하고 Cloudflare Pages Free로 상황판/POC 배포.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
