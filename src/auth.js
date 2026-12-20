@@ -4,7 +4,8 @@ const USERS = [
   { id: 'user-agent', email: 'agent@example.test', name: '이준호', verified: true },
   { id: 'user-new-agent', email: 'new-agent@example.test', name: '신규 직원', verified: true },
   { id: 'user-cancelled', email: 'cancelled@example.test', name: '초대 취소 대상', verified: true },
-  { id: 'user-second-owner', email: 'second-owner@example.test', name: '최서연', verified: true }
+  { id: 'user-second-owner', email: 'second-owner@example.test', name: '최서연', verified: true },
+  { id: 'user-multi-office', email: 'multi-office@example.test', name: '정다은', verified: true }
 ];
 const OFFICES = [
   { id: 'office-haeundae', name: '해운대공인중개사' },
@@ -14,17 +15,20 @@ const MEMBERSHIPS = [
   { userId: 'user-owner', officeId: 'office-haeundae', role: 'owner' },
   { userId: 'user-manager', officeId: 'office-haeundae', role: 'manager' },
   { userId: 'user-agent', officeId: 'office-haeundae', role: 'agent' },
-  { userId: 'user-second-owner', officeId: 'office-suyeong', role: 'owner' }
+  { userId: 'user-second-owner', officeId: 'office-suyeong', role: 'owner' },
+  { userId: 'user-multi-office', officeId: 'office-haeundae', role: 'agent' },
+  { userId: 'user-multi-office', officeId: 'office-suyeong', role: 'manager' }
 ];
 
-export function createMockAuthAdapter() {
+export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {}) {
   let session = null;
   let activeOfficeId = null;
   let invitations = [];
   let sequence = 0;
   const membership = MEMBERSHIPS.map((item) => ({ ...item }));
   const currentMembership = () => membership.find((item) => item.userId === session?.user.id && item.officeId === activeOfficeId);
-  const requireSession = () => { if (!session) throw new Error('로그인이 필요합니다.'); };
+  const expireIfNeeded = () => { if (session && session.expiresAt <= Date.now()) { session = null; activeOfficeId = null; } };
+  const requireSession = () => { expireIfNeeded(); if (!session) throw new Error('로그인이 필요하거나 세션이 만료되었습니다.'); };
   const requireManager = () => {
     requireSession();
     const role = currentMembership()?.role;
@@ -38,13 +42,15 @@ export function createMockAuthAdapter() {
       if (password !== 'demo1234') throw new Error('데모 비밀번호가 올바르지 않습니다.');
       const user = USERS.find((item) => item.email === normalized);
       if (!user) throw new Error('등록된 데모 계정이 없습니다.');
-      session = { user: { ...user }, issuedAt: Date.now() };
+      const issuedAt = Date.now();
+      session = { user: { ...user }, issuedAt, expiresAt: issuedAt + sessionDurationMs };
       const first = membership.find((item) => item.userId === user.id);
       activeOfficeId = first?.officeId || null;
       return this.getSession();
     },
     async signOut() { session = null; activeOfficeId = null; },
-    async getSession() { return session ? { ...session, user: { ...session.user } } : null; },
+    async expireSession() { if (session) session.expiresAt = Date.now() - 1; expireIfNeeded(); },
+    async getSession() { expireIfNeeded(); return session ? { ...session, user: { ...session.user } } : null; },
     async listOffices() {
       requireSession();
       return membership.filter((item) => item.userId === session.user.id)
