@@ -175,4 +175,4 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 현재 SQL의 매물 CRUD는 public.listings PostgREST 테이블 작업 + RLS이며 listings_create/update/delete SQL RPC는 존재하지 않는다. adapter는 이 차이를 혼동하지 않도록 명시한다.
 - 실제 Supabase 프로젝트/JWT/PostgREST/외부 API는 연결하지 않았다. mock principal은 테스트 전용이며 실제 보안 경계가 아니다.
 - 기존 RLS migration, RLS 13개, 초대 RPC 13개, mutation probe 파일은 수정하지 않았다. 추가한 SQL contract test는 기존 테스트 이후 읽기 전용 catalog/grant/policy/signature 검증으로 실행된다.
-- PR #11 merge 및 최종 main Actions 검증은 문서 반영 후 진행한다.
+- PR #11 squash merge 완료. 최종 code main commit `0d516a30444671d24ca7641a1843bb7c17aabafc`의 [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871) build/database-rls 모두 success. Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.

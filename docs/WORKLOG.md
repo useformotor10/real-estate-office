@@ -244,4 +244,6 @@
 - Node 55/55, Chromium 14/14, Vite build PASS. PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter contract PASS, mutation probe/rollback PASS.
 - 실제 서버 adapter는 아직 미구현. SQL에는 durable idempotency table/key constraint와 listing_code unique가 없고, updated_at trigger만 있어 integer version token과 다르다. display name→assigned_user_id UUID 매핑, Auth provider createOffice/result shape gap, verified JWT/auth.uid() 연동도 남아 있음.
 - 실제 Supabase/JWT/PostgREST/외부 API/실고객 데이터 미사용. 공개 ubuntu-latest 표준 runner만 사용. $0, 로컬 접근 금지, 외부 연락 금지 유지.
-- 다음: docs/status/dashboard 반영 후 PR merge, 최종 main push Actions에서 같은 검증 재실행.
+- PR #11 squash merge 완료. 최종 main commit `0d516a30444671d24ca7641a1843bb7c17aabafc`의 [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871)에서 build/database-rls 모두 success.
+- 최종 main push 로그: Node 55/55, Chromium E2E 14/14, Vite production build PASS, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter SQL contract PASS, mutation probe/rollback PASS.
+- PR #11 squash merge 결과 및 issue #1 업데이트 완료. 이슈 #1은 실제 서버 adapter blockers가 남아 open 유지.
