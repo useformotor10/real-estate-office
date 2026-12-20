@@ -107,3 +107,13 @@
 - PR #11 squash merge 완료. Code main `0d516a30444671d24ca7641a1843bb7c17aabafc`.
 - [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871): build/database-rls success. Node 55/55, Chromium 14/14, RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
 - 실제 server adapter는 여전히 blocked. schema/auth identity gaps 해소와 사용자 승인 전 실제 Supabase/JWT/PostgREST 연결하지 않음.
+
+
+## 2026-12-20 — 서버 adapter 사전 migration 설계
+- **상태:** migration 및 CI 테스트 초안 작성, PR 검증 전. 실제 server adapter 활성화는 보류.
+- **listing_code:** 사람에게 보이는 코드는 사무소별로 unique하도록 UNIQUE(office_id, listing_code)를 채택. 기존 null/blank/duplicate 데이터는 LEGACY-<uuid>로 deterministic backfill 후 NOT NULL을 강제한다. 사무소 간 같은 코드 재사용은 허용한다.
+- **동시성:** version bigint를 authoritative compare-and-swap token으로 사용. 모든 UPDATE trigger가 version을 증가시키며 adapter는 expected version 조건으로 mutation하고 0 rows를 conflict로 처리한다. updated_at은 timestamp/정렬 목적.
+- **idempotency:** private schema에 office+actor+request UUID unique ledger를 둔다. request operation/hash/result/state를 저장하며 client grants는 없다. 실제 매물 mutation과 ledger insert/result를 하나의 transaction으로 감싸는 RPC wrapper가 추가되기 전에는 end-to-end idempotency가 완료된 것으로 보지 않는다.
+- **staff identity:** display_name은 UI label, assigned_user_id는 office_members.user_id UUID. 사무소 내 정규화 display name unique 및 membership FK로 모호한 이름 매핑을 방지한다.
+- **Auth contract:** provider에 createOffice를 필수 메서드로 추가. SQL raw UUID/boolean은 {officeId}, {invitationId}, {revoked}로 normalize한다. mock provider도 같은 의미의 결과를 반환한다.
+- **검증:** 기존 RLS/초대/mutation probe를 보존하고 ephemeral PostgreSQL에서 migration 및 두 동시 psql session CAS를 추가 검증한다. 실제 Supabase/Auth JWT/PostgREST는 연결하지 않는다.

@@ -17,7 +17,9 @@ test('mock 로그인, 로그아웃, 사무소 선택 및 사무소 범위 검증
 test('owner는 manager/agent 초대, manager는 agent만 초대하고 agent는 초대 불가', async () => {
   const auth = createMockAuthAdapter();
   await auth.signIn('owner@example.test', 'demo1234');
-  assert.equal((await auth.inviteMember('new-manager@example.test', 'manager')).role, 'manager');
+  const managerInvite = await auth.inviteMember('new-manager@example.test', 'manager');
+  assert.equal(managerInvite.role, 'manager');
+  assert.equal(managerInvite.invitationId, managerInvite.id);
   await auth.signOut();
   await auth.signIn('manager@example.test', 'demo1234');
   assert.equal((await auth.inviteMember('new-agent@example.test', 'agent')).role, 'agent');
@@ -41,7 +43,7 @@ test('초대는 verified email 일치 시 1회 수락, 취소 후 수락 불가'
   await assert.rejects(auth.acceptInvitation(invite.id), /유효하지/);
   await auth.signOut();
   await auth.signIn('owner@example.test', 'demo1234');
-  await auth.revokeInvitation(cancelled.id);
+  assert.deepEqual(await auth.revokeInvitation(cancelled.id), { revoked: true });
   await auth.signOut();
   await auth.signIn('cancelled@example.test', 'demo1234');
   await assert.rejects(auth.acceptInvitation(cancelled.id), /유효하지/);
@@ -85,4 +87,16 @@ test('세션이 없는 사용자는 사무소와 직원 데이터를 조회할 �
   const auth = createMockAuthAdapter();
   await assert.rejects(auth.listOffices(), /로그인이 필요/);
   await assert.rejects(auth.listMembers(), /로그인이 필요/);
+});
+
+
+test('Auth provider는 SQL create_office RPC와 호환되는 사무소 생성 메서드를 제공한다', async () => {
+  const auth = createMockAuthAdapter();
+  await assert.rejects(auth.createOffice('신규 사무소'), /로그인이 필요/);
+  await auth.signIn('owner@example.test', 'demo1234');
+  const context = await auth.createOffice('신규 합성 사무소');
+  assert.equal(context.office.name, '신규 합성 사무소');
+  assert.equal(context.role, 'owner');
+  assert.equal((await auth.listOffices()).some((office) => office.id === context.office.id && office.role === 'owner'), true);
+  await assert.rejects(auth.createOffice('x'), /2~100자/);
 });

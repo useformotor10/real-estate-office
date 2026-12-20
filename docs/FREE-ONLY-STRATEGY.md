@@ -133,3 +133,14 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - PR #11 squash merge 후 code main commit `0d516a30444671d24ca7641a1843bb7c17aabafc` [Actions #50606294871](https://github.com/useformotor10/real-estate-office/actions/runs/50606294871) build/database-rls 모두 success.
 - Node 55/55, Chromium E2E 14/14, Vite build PASS; PostgreSQL RLS 13/13, invitation RPC 13/13, adapter SQL contract, mutation probe/rollback PASS.
 - public `ubuntu-latest` standard runners only. PostgreSQL was an ephemeral CI service; no external DB, Supabase project, JWT, PostgREST, paid API or larger runner.
+
+
+## 서버 adapter migration 설계 (2026-12-20)
+- 실제 Supabase/외부 DB를 사용하지 않고 기존 CI PostgreSQL 16 service에 migration 검증을 추가한다. runner는 public ubuntu-latest standard only.
+- listing code는 사무소 범위에서 고유해야 하므로 UNIQUE(office_id, listing_code)를 사용한다. 기존 NULL/공백/중복 값은 UUID 기반 LEGACY code로 보정한 뒤 NOT NULL을 강제한다.
+- 동시성은 version bigint를 권위 토큰으로 채택한다. 매 update trigger에서 version을 증가시키고 adapter는 expected version 조건부 mutation을 사용한다. updated_at은 표시/정렬용으로 유지한다.
+- durable idempotency ledger는 private schema에 두고 office+actor+request UUID를 unique로 제한한다. client는 테이블을 직접 읽거나 쓸 수 없다.
+- 중요한 한계: ledger와 listing mutation이 동일 DB transaction에서 완료되어야 진정한 exactly-once effect/retry semantics를 보장한다. 이번 migration은 저장 구조/제약을 설계하며, 실제 atomic mutation RPC wrapper 전까지 adapter 활성화는 차단한다.
+- 직원 display name은 사용자 식별자가 아니다. 사무소 내 고유 display label을 office_members.user_id UUID에 매핑하며 UI의 select value는 UUID여야 한다.
+- Auth provider는 createOffice를 포함하고 SQL UUID/boolean scalar 결과는 {officeId}, {invitationId}, {revoked} 표준 객체로 정규화한다. mock 결과와 SQL adapter 결과의 의미를 같은 provider contract로 유지한다.
+- migration 및 concurrent CAS 테스트는 합성 데이터와 ephemeral PostgreSQL만 사용하며 실제 Supabase project/JWT/PostgREST/API는 연결하지 않는다.

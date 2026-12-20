@@ -25,6 +25,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
   let activeOfficeId = null;
   let invitations = [];
   let sequence = 0;
+  const offices = OFFICES.map((item) => ({ ...item }));
   const membership = MEMBERSHIPS.map((item) => ({ ...item }));
   const currentMembership = () => membership.find((item) => item.userId === session?.user.id && item.officeId === activeOfficeId);
   const expireIfNeeded = () => { if (session && session.expiresAt <= Date.now()) { session = null; activeOfficeId = null; } };
@@ -37,6 +38,16 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
   };
   return {
     mode: 'mock',
+    async createOffice(name) {
+      requireSession();
+      const normalized = String(name || '').trim();
+      if (normalized.length < 2 || normalized.length > 100) throw new Error('사무소 이름은 2~100자로 입력해 주세요.');
+      const office = { id: 'mock-office-' + (++sequence), name: normalized };
+      offices.push(office);
+      membership.push({ userId: session.user.id, officeId: office.id, role: 'owner' });
+      activeOfficeId = office.id;
+      return this.getContext();
+    },
     async signIn(email, password) {
       const normalized = String(email || '').trim().toLowerCase();
       if (password !== 'demo1234') throw new Error('데모 비밀번호가 올바르지 않습니다.');
@@ -54,7 +65,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
     async listOffices() {
       requireSession();
       return membership.filter((item) => item.userId === session.user.id)
-        .map((item) => ({ ...OFFICES.find((office) => office.id === item.officeId), role: item.role }));
+        .map((item) => ({ ...offices.find((office) => office.id === item.officeId), role: item.role }));
     },
     async selectOffice(officeId) {
       requireSession();
@@ -66,7 +77,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
     },
     async getContext() {
       requireSession();
-      const office = OFFICES.find((item) => item.id === activeOfficeId);
+      const office = offices.find((item) => item.id === activeOfficeId);
       const member = currentMembership();
       if (!office || !member) throw new Error('사무소를 선택해 주세요.');
       return { user: { ...session.user }, office: { ...office }, role: member.role };
@@ -91,7 +102,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
       }
       const invitation = { id: 'mock-invite-' + (++sequence), officeId: activeOfficeId, email: normalized, role, expiresAt: Date.now() + 7 * 86400000, accepted: false, revoked: false };
       invitations.push(invitation);
-      return { ...invitation };
+      return { ...invitation, invitationId: invitation.id };
     },
     async acceptInvitation(invitationId) {
       requireSession();
@@ -111,6 +122,7 @@ export function createMockAuthAdapter({ sessionDurationMs = 15 * 60 * 1000 } = {
       if (!invite || invite.accepted || invite.revoked) throw new Error('취소할 수 없는 초대입니다.');
       if (actorRole === 'manager' && invite.role !== 'agent') throw new Error('관리자는 manager 초대를 취소할 수 없습니다.');
       invite.revoked = true;
+      return { revoked: true };
     }
   };
 }

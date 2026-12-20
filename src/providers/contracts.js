@@ -1,4 +1,4 @@
-const AUTH_METHODS = ['signIn','signOut','getSession','listOffices','selectOffice','getContext','listMembers','listInvitations','inviteMember','acceptInvitation','revokeInvitation'];
+const AUTH_METHODS = ['createOffice','signIn','signOut','getSession','listOffices','selectOffice','getContext','listMembers','listInvitations','inviteMember','acceptInvitation','revokeInvitation'];
 const LISTING_REPOSITORY_METHODS = ['list','create','update','remove'];
 
 function assertMethods(provider, methods, label) {

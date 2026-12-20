@@ -14,10 +14,10 @@ export const DEAL_TYPE_FROM_SQL = Object.freeze(Object.fromEntries(
 ));
 
 export const AUTH_RPC_CONTRACT = Object.freeze({
-  createOffice: { procedure: 'create_office', args: ['office_name'], returns: 'uuid' },
-  inviteMember: { procedure: 'invite_office_member', args: ['p_office_id', 'p_email', 'p_role'], returns: 'uuid' },
-  acceptInvitation: { procedure: 'accept_office_invitation', args: ['p_invitation_id'], returns: 'uuid' },
-  revokeInvitation: { procedure: 'revoke_office_invitation', args: ['p_invitation_id'], returns: 'boolean' }
+  createOffice: { procedure: 'create_office', args: ['office_name'], returns: 'uuid', normalizedResult: 'officeId' },
+  inviteMember: { procedure: 'invite_office_member', args: ['p_office_id', 'p_email', 'p_role'], returns: 'uuid', normalizedResult: 'invitationId' },
+  acceptInvitation: { procedure: 'accept_office_invitation', args: ['p_invitation_id'], returns: 'uuid', normalizedResult: 'officeId' },
+  revokeInvitation: { procedure: 'revoke_office_invitation', args: ['p_invitation_id'], returns: 'boolean', normalizedResult: 'revoked' }
 });
 
 export const SQL_LISTING_CONTRACT = Object.freeze({
@@ -34,7 +34,7 @@ export const SQL_LISTING_CONTRACT = Object.freeze({
     status: 'status',
     assignee: 'assigned_user_id',
     creator: 'created_by',
-    concurrencyToken: 'updated_at'
+    concurrencyToken: 'version'
   }),
   statuses: Object.freeze(['draft', 'review', 'active', 'paused', 'closed']),
   roles: Object.freeze(['owner', 'manager', 'agent'])
@@ -112,10 +112,29 @@ export const SERVER_ADAPTER_READINESS = Object.freeze({
   authentication: 'JWT auth.uid() must be supplied by the trusted Supabase client session',
   listingCrud: 'PostgREST table CRUD on public.listings; no public listings_* SQL RPC exists',
   trustedIdentity: 'BLOCKED until real Auth provider obtains auth.uid() from the verified session; never trust browser-supplied role/userId',
-  idempotency: 'BLOCKED: no durable request-key table/unique constraint in current SQL schema',
-  optimisticConcurrency: 'PARTIAL: updated_at trigger exists and can be used as conditional PostgREST filter; no integer version column',
-  listingCodeUniqueness: 'BLOCKED: listing_code is nullable and not unique in current SQL schema',
-  assigneeIdentity: 'BLOCKED: UI currently selects a display name; server writes require assigned_user_id UUID',
+  idempotency: 'BLOCKED: migration adds a private durable unique-key ledger; atomic listing mutation + ledger commit RPC is still required',
+  optimisticConcurrency: 'SCHEMA-READY: bigint version trigger supports PostgREST compare-and-swap filters; adapter must send expected version and treat zero rows as CONFLICT',
+  listingCodeUniqueness: 'SCHEMA-READY: migration backfills legacy values and enforces NOT NULL plus UNIQUE(office_id, listing_code)',
+  assigneeIdentity: 'PARTIAL: office_member_profiles maps unique office display labels to membership UUIDs; UI must use UUID as option value',
   invitationRpc: 'create_office, invite_office_member, accept_office_invitation, revoke_office_invitation',
-  authProviderCompatibility: 'BLOCKED: provider contract lacks createOffice; mock invite/accept/revoke return shapes differ from SQL UUID/UUID/boolean results'
+  authProviderCompatibility: 'PARTIAL: provider contract/mock now includes createOffice and SQL scalar result normalizers; real Auth provider/session transport remains unimplemented'
 });
+
+
+const AUTH_RPC_METHODS = Object.freeze({
+  createOffice: { type: 'uuid', key: 'officeId' },
+  inviteMember: { type: 'uuid', key: 'invitationId' },
+  acceptInvitation: { type: 'uuid', key: 'officeId' },
+  revokeInvitation: { type: 'boolean', key: 'revoked' }
+});
+
+export function normalizeAuthRpcResult(method, rawResult) {
+  const contract = AUTH_RPC_METHODS[method];
+  if (!contract) fail('UNKNOWN_AUTH_RPC', '지원하지 않는 Auth RPC 결과입니다: ' + method);
+  if (contract.type === 'uuid') {
+    requireUuid(rawResult, method + ' result');
+    return { [contract.key]: rawResult };
+  }
+  if (typeof rawResult !== 'boolean') fail('INVALID_AUTH_RPC_RESULT', method + ' 결과는 boolean이어야 합니다.');
+  return { [contract.key]: rawResult };
+}
