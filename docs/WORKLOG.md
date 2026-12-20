@@ -38,3 +38,15 @@
 - 목적: 사용자의 로컬 환경 접근, 로컬 DB 설치, 외부 연락 없이 RLS 13개 시나리오를 CI에서 반복 검증할 수 있도록 선행 작업을 재구성.
 - Supabase Free는 실제 호환성 확인에 필요한 선택적 통합 단계로 후순위화. 유료 플랜/과금 초과는 금지.
 - 이슈: https://github.com/useformotor10/real-estate-office/issues/1
+
+
+## 2026-12-20 — 임시 PostgreSQL 기반 RLS 자동 테스트 구현
+- 최신 저장소 확인: main, Public, 작업 시작 커밋 4626543f3eddc0c0c9b99352b4cb92153ca65c3c. 열린 이슈 #1(사무소 권한/데이터 격리), #2(상황판 배포) 확인.
+- 기존 `supabase/schema.sql`, `supabase/migrations/20261220000100_office_rls.sql`, `supabase/tests/RLS-TEST-PLAN.md`를 검토.
+- 추가: `supabase/tests/ci-bootstrap.sql` — 임시 PostgreSQL에서만 사용하는 anon/authenticated 역할, auth.users, request.jwt.claim.sub 기반 auth.uid() shim.
+- 추가: `supabase/tests/rls_ci_test.sql` — A-owner, A-manager, A-agent, peer agent, B-owner, outsider와 사무소 A/B 합성 fixture, RLS-01~13 실행형 assertion.
+- 변경: `.github/workflows/ci.yml`에 별도 database-rls job 추가. PostgreSQL 16 서비스에서 bootstrap → schema → migration → 테스트 실행. psql ON_ERROR_STOP=1로 실패 시 job 실패.
+- 변경: `supabase/tests/RLS-TEST-PLAN.md`를 실제 CI 실행 순서, 테스트 사용자, 13개 시나리오, Supabase shim의 범위/한계에 맞게 갱신.
+- 검증: GitHub Actions 실행이 시작됨. 최초 database-rls job 결과는 아직 확인 전이며, 성공으로 간주하지 않음.
+- 미실시: 이 실행은 Supabase Auth/PostgREST 전체 스택 및 실제 Supabase 프로젝트 적용 검증이 아님. 실프로젝트 연결, 실제 고객 데이터 사용, 유료 서비스는 하지 않음.
+- 비용/접근: GitHub 공개 저장소 표준 runner와 일회성 CI PostgreSQL 서비스만 사용. 사용자 PC/로컬 환경 접근 및 외부인 연락 없음.
