@@ -76,6 +76,12 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000300_server_adapter_prerequisites.sql
       - name: Test server adapter prerequisite migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/server_adapter_migration_ci_test.sql
+      - name: Apply atomic listing idempotency RPC migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000400_atomic_listing_idempotency_rpc.sql
+      - name: Test atomic listing RPC authorization, idempotency and rollback
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/atomic_listing_rpc_ci_test.sql
+      - name: Test concurrent idempotency RPC serialization
+        run: bash supabase/tests/server_adapter_idempotency_concurrency_ci.sh
       - name: Test concurrent compare-and-swap updates
         run: bash supabase/tests/server_adapter_concurrency_ci.sh
       - name: Verify RLS tests detect weakened cross-office policy

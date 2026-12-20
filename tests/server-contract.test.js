@@ -94,9 +94,9 @@ test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/uniqu
   assert.doesNotMatch(schema, /unique\s*\(\s*listing_code\s*\)/i);
   assert.match(schema, /assigned_user_id uuid references auth\.users\(id\)/i);
   assert.doesNotMatch(schema, /idempotency/i);
-  assert.match(SERVER_ADAPTER_READINESS.idempotency, /BLOCKED/);
+  assert.match(SERVER_ADAPTER_READINESS.idempotency, /RPC-READY/);
   assert.match(SERVER_ADAPTER_READINESS.listingCodeUniqueness, /SCHEMA-READY/);
-  assert.match(SERVER_ADAPTER_READINESS.optimisticConcurrency, /SCHEMA-READY/);
+  assert.match(SERVER_ADAPTER_READINESS.optimisticConcurrency, /RPC-READY/);
   assert.match(SERVER_ADAPTER_READINESS.assigneeIdentity, /PARTIAL/);
   assert.match(SERVER_ADAPTER_READINESS.trustedIdentity, /BLOCKED/);
   assert.match(SERVER_ADAPTER_READINESS.authProviderCompatibility, /PARTIAL/);
@@ -128,4 +128,40 @@ test('Auth RPC scalar UUID/boolean results normalize to stable provider result o
   assert.throws(() => normalizeAuthRpcResult('createOffice', 'office-haeundae'), { code: 'INVALID_SERVER_IDENTITY' });
   assert.throws(() => normalizeAuthRpcResult('revokeInvitation', 'true'), { code: 'INVALID_AUTH_RPC_RESULT' });
   assert.throws(() => normalizeAuthRpcResult('unknown', true), { code: 'UNKNOWN_AUTH_RPC' });
+});
+
+
+test('atomic listing SQL RPCs bind auth.uid, ledger and mutation in one transaction', async () => {
+  const migration = await readFile(new URL('../supabase/migrations/20261220000400_atomic_listing_idempotency_rpc.sql', import.meta.url), 'utf8');
+  for (const [name, signature] of [
+    ['create_listing_idempotent', 'uuid,uuid,jsonb'],
+    ['update_listing_idempotent', 'uuid,uuid,uuid,bigint,jsonb'],
+    ['delete_listing_idempotent', 'uuid,uuid,uuid,bigint']
+  ]) {
+    assert.ok(migration.includes(`function public.${name}(`), 'missing public mutation RPC: ' + name);
+    assert.ok(migration.includes(`revoke all on function public.${name}(${signature}) from public, anon, authenticated`), 'missing public revoke: ' + name);
+    assert.ok(migration.includes(`grant execute on function public.${name}(${signature}) to authenticated`), 'missing authenticated grant: ' + name);
+  }
+  for (const marker of [
+    'caller_id uuid := (select auth.uid());',
+    'on conflict on constraint listing_request_idempotency_scope_uidx do nothing',
+    'for update',
+    "state = 'completed'",
+    'listing_request_sha256',
+    'set row_security = off',
+    'listing_row.version <> expected_version',
+    'AGENT_MUST_CREATE_OWN_ASSIGNED_LISTING',
+    'LISTING_DELETE_FORBIDDEN',
+    'revoke insert, update, delete on table public.listings from public, anon, authenticated'
+  ]) {
+    assert.ok(migration.includes(marker), 'missing atomic SQL security/integrity marker: ' + marker);
+  }
+  assert.ok(!migration.includes('grant execute on function private.mutate_listing_atomically'));
+  const sqlTests = await readFile(new URL('../supabase/tests/atomic_listing_rpc_ci_test.sql', import.meta.url), 'utf8');
+  for (const marker of ['ATOMIC-01 PASS','ATOMIC-02 PASS','ATOMIC-03 PASS','ATOMIC-04 PASS','ATOMIC-09 PASS','ATOMIC-10 PASS']) {
+    assert.ok(sqlTests.includes(marker), 'missing SQL integration assertion: ' + marker);
+  }
+  const concurrent = await readFile(new URL('../supabase/tests/server_adapter_idempotency_concurrency_ci.sh', import.meta.url), 'utf8');
+  assert.match(concurrent, /IDEMPOTENCY_CONCURRENCY_PASS/);
+  assert.match(concurrent, /wait_event = 'PgSleep'/);
 });

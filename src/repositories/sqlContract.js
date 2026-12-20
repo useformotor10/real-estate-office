@@ -37,7 +37,14 @@ export const SQL_LISTING_CONTRACT = Object.freeze({
     concurrencyToken: 'version'
   }),
   statuses: Object.freeze(['draft', 'review', 'active', 'paused', 'closed']),
-  roles: Object.freeze(['owner', 'manager', 'agent'])
+  roles: Object.freeze(['owner', 'manager', 'agent']),
+  mutations: Object.freeze({
+    create: 'create_listing_idempotent',
+    update: 'update_listing_idempotent',
+    delete: 'delete_listing_idempotent'
+  }),
+  idempotencyScope: Object.freeze(['office_id', 'auth.uid()', 'p_request_key']),
+  atomicity: 'listing mutation and completed private ledger result commit in one PostgreSQL function transaction'
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -110,10 +117,10 @@ export function canPerformListingOperation({ operation, role, actorUserId, assig
 export const SERVER_ADAPTER_READINESS = Object.freeze({
   transport: 'not-implemented',
   authentication: 'JWT auth.uid() must be supplied by the trusted Supabase client session',
-  listingCrud: 'PostgREST table CRUD on public.listings; no public listings_* SQL RPC exists',
+  listingCrud: 'public.create_listing_idempotent/update_listing_idempotent/delete_listing_idempotent SECURITY DEFINER RPCs; authenticated JWT transport is not implemented',
   trustedIdentity: 'BLOCKED until real Auth provider obtains auth.uid() from the verified session; never trust browser-supplied role/userId',
-  idempotency: 'BLOCKED: migration adds a private durable unique-key ledger; atomic listing mutation + ledger commit RPC is still required',
-  optimisticConcurrency: 'SCHEMA-READY: bigint version trigger supports PostgREST compare-and-swap filters; adapter must send expected version and treat zero rows as CONFLICT',
+  idempotency: 'RPC-READY: private durable ledger and create/update/delete SECURITY DEFINER wrappers atomically commit mutation + result; real Auth/JWT provider transport remains blocked',
+  optimisticConcurrency: 'RPC-READY: update/delete lock the office-scoped listing row and enforce expected version before mutation; stale writes return LISTING_VERSION_CONFLICT',
   listingCodeUniqueness: 'SCHEMA-READY: migration backfills legacy values and enforces NOT NULL plus UNIQUE(office_id, listing_code)',
   assigneeIdentity: 'PARTIAL: office_member_profiles maps unique office display labels to membership UUIDs; UI must use UUID as option value',
   invitationRpc: 'create_office, invite_office_member, accept_office_invitation, revoke_office_invitation',
