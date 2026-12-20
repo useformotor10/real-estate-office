@@ -78,7 +78,7 @@ test('복수 사무소 사용자의 전환에 따라 역할·매물 목록·저�
   const office = page.getByLabel('업무 사무소 선택');
   await expect(office.locator('option')).toHaveCount(2);
   await office.selectOption('office-suyeong');
-  await expect(page.getByText('수영공인중개사').first()).toBeVisible();
+  await expect(office).toHaveValue('office-suyeong');
   await expect(page.locator('tbody tr').filter({ hasText: 'SY-26001' })).toBeVisible();
   await expect(page.locator('tbody tr').filter({ hasText: 'RO-26001' })).toHaveCount(0);
   await expect(page.getByText('manager · multi-office@example.test')).toBeVisible();
@@ -105,9 +105,10 @@ test('초대 대상 합성 계정은 이메일이 일치할 때 초대를 수락
   expect(invitationId).toBeTruthy();
   await page.locator('header').getByRole('button', { name: '로그아웃', exact: true }).click();
   await login(page, 'new-agent@example.test');
-  await openStaff(page);
+  await expect(page.getByText('아직 가입된 사무소가 없습니다.')).toBeVisible();
   await page.getByLabel('초대 ID').fill(invitationId);
   await page.getByRole('button', { name: '초대 수락' }).click();
-  await expect(page.getByRole('status')).toContainText('모의 초대를 수락했습니다.');
+  await expect(page.getByRole('button', { name: '업무 홈', exact: true })).toBeVisible();
+  await openStaff(page);
   await expect(page.getByText('현재 역할:').locator('..')).toContainText('agent');
 });
