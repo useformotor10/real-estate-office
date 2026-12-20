@@ -193,3 +193,5 @@
 - 기존 RLS migration, RLS test 13개, invitation RPC test 13개, mutation probe 파일/로직은 수정하지 않음. CI workflow의 runner는 계속 공개 `ubuntu-latest` 표준 runner.
 - 제한: mock RPC는 localStorage 기반 simulator이며 실제 RPC endpoint나 서버 보안이 아니다. 실제 Supabase project/Auth/JWT/PostgREST/외부 API는 미연결. 실제 고객 데이터 없음.
 - PR/Actions 및 main 검증 결과는 확인 후 추가 기록.
+
+- PR #6 브랜치 콘텐츠 API push를 통해 CI 실행을 트리거하고, 결과를 확인한 뒤 최종 기록한다.
