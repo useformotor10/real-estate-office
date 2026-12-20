@@ -62,14 +62,14 @@ export default function App(){
   }
  }
  return <div className="app">
-  <aside className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
+  <aside id="workspace-navigation" className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button type="button" className="close-nav" aria-label="메뉴 닫기" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
    <div className="office-switch"><div className="office-avatar">해</div><div><b>해운대공인중개사</b><small>사무소 워크스페이스</small></div><ChevronDown size={16}/></div>
    <p className="nav-caption">WORKSPACE</p>{nav.map(n=><button key={n.label} className={'nav-item '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setMobileNav(false)}}><n.icon size={18}/><span>{n.label}</span>{n.label==='상담 및 문자'&&<i>3</i>}</button>)}
    <p className="nav-caption management">MANAGEMENT</p><button className={'nav-item '+(page==='직원 및 권한'?'active':'')} onClick={()=>setPage('직원 및 권한')}><Settings size={18}/><span>직원 및 권한</span></button>
    <div className="sidebar-bottom"><div className="profile"><div className="profile-avatar">김</div><div><b>김민수</b><small>대표 · 관리자</small></div><MoreHorizontal size={18}/></div><small className="version">POC 0.1.0 · 테스트 데이터</small></div>
   </aside>
   {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
-  <main className="main"><header className="topbar"><button className="mobile-menu" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">해운대공인중개사 <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">2026년 12월 20일 일요일</span><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">김</div></div></header>
+  <main className="main"><header className="topbar"><button type="button" className="mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">해운대공인중개사 <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">2026년 12월 20일 일요일</span><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">김</div></div></header>
    <div className="content"><div className="welcome"><div><div className="eyebrow">OFFICE OVERVIEW</div><h1>{page==='업무 홈'?'안녕하세요, 김민수님':page}</h1><p>{page==='업무 홈'?'오늘의 사무소 운영 현황을 확인하고 업무를 이어가세요.':page+' 현황을 확인하고 관리할 수 있습니다.'}</p></div><button className="primary" onClick={openCreate}><Plus size={17}/> 매물 등록</button></div>
    {storageWarning&&<div className="storage-alert" role="alert">브라우저 저장 공간에 기록하지 못했습니다. 변경 사항은 새로고침 후 사라질 수 있습니다.</div>}
    {page==='업무 홈'?<>
