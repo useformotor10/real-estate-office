@@ -93,6 +93,8 @@
 - 외부 요청 차단: E2E는 로컬 preview 주소 이외의 모든 네트워크 요청을 abort하여 폰트/외부 API/분석 요청에 의존하지 않음.
 - CI 통합: 기존 build job에 Chromium 설치 및 E2E step 추가. 기존 `database-rls` job은 분리 유지.
 - 첫 실행 [Actions #50590827693](https://github.com/useformotor10/real-estate-office/actions/runs/50590827693)은 2/3 통과, 주 업무 흐름은 새로고침 후 앱이 기본 홈으로 돌아가는 UI 동작을 테스트가 고려하지 않아 검색 입력을 찾지 못해 실패. 실제 오류를 확인하고 새로고침 후 매물 관리 페이지로 다시 이동하도록 테스트를 보정.
-- 수정 커밋 `1e1cd4cb5580935abbae2345cdb17da0f863a96f) 후 [Actions #50590982616](https://github.com/useformotor10/real-estate-office/actions/runs/50590982616)에서 `build`와 `database-rls` 모두 success. 브라우저 E2E 3/3 PASS, 기존 도메인 테스트 21개, production build, RLS 13개 및 mutation probe도 success.
+- 수정 커밋 `1e1cd4cb5580935abbae2345cdb17da0f863a96f` 후 [Actions #50590982616](https://github.com/useformotor10/real-estate-office/actions/runs/50590982616)에서 `build`와 `database-rls` 모두 success. 브라우저 E2E 3/3 PASS, 기존 도메인 테스트 21개, production build, RLS 13개 및 mutation probe도 success.
 - 미실시: 모바일 viewport의 UI 조작/접근성 테스트, 실제 Supabase Auth/PostgREST 통합, 실프로젝트 적용, 실제 서버 저장/다중 기기 동기화. 앱 데이터는 localStorage 한정.
 - 비용/접근: `ubuntu-latest` 표준 GitHub-hosted runner만 사용. Public repo 표준 runner는 무료라는 GitHub 공식 정책 확인. Larger runner/유료 API/외부 서비스/사용자 PC/로컬 환경/외부인 연락/실고객 데이터 사용 없음.
+
+- 최종 운영 문서/상황판 갱신 커밋 `64be110a0c96a0c83c9012e9c9cb0afd40933547`도 [GitHub Actions #50591121347](https://github.com/useformotor10/real-estate-office/actions/runs/50591121347)에서 `build` 및 `database-rls` 모두 success. 로그에서 브라우저 E2E 3/3 PASS 재확인.
