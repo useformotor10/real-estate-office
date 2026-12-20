@@ -1,4 +1,4 @@
-import { encodeListingForSql, LISTING_STATUS_TO_SQL, DEAL_TYPE_TO_SQL } from './sqlContract.js';
+import { LISTING_STATUS_TO_SQL, DEAL_TYPE_TO_SQL } from './sqlContract.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail = (code, message) => {
@@ -31,10 +31,24 @@ export function buildAtomicListingRpcCall(operation, input) {
   requireUuid(requestKey, 'requestKey');
 
   if (operation === 'create') {
-    const { listing, assignedUserId, createdBy } = input;
-    const row = encodeListingForSql(listing, { officeId, assignedUserId, createdBy });
-    delete row.office_id;
-    delete row.created_by;
+    const { listing, assignedUserId } = input;
+    if (!listing || typeof listing !== 'object' || Array.isArray(listing)) fail('INVALID_RPC_ARGUMENT', '매물 정보가 필요합니다.');
+    const status = LISTING_STATUS_TO_SQL[listing.status || '검토중'];
+    const dealType = DEAL_TYPE_TO_SQL[listing.deal];
+    if (!status) fail('UNSUPPORTED_LISTING_STATUS', '지원하지 않는 매물 상태입니다.');
+    if (!dealType) fail('UNSUPPORTED_DEAL_TYPE', '지원하지 않는 거래 유형입니다.');
+    if (typeof listing.id !== 'string' || !listing.id.trim()) fail('INVALID_RPC_ARGUMENT', '매물 표시 코드가 필요합니다.');
+    if (assignedUserId != null) requireUuid(assignedUserId, 'assignedUserId');
+    const row = {
+      listing_code: listing.id.trim(),
+      title: String(listing.title || '').trim(),
+      property_type: String(listing.type || '').trim(),
+      deal_type: dealType,
+      price_text: listing.price || null,
+      address_text: listing.address || null,
+      status
+    };
+    if (assignedUserId != null) row.assigned_user_id = assignedUserId;
     return {
       procedure: 'create_listing_idempotent',
       args: { p_office_id: officeId, p_request_key: requestKey, p_listing: row }
