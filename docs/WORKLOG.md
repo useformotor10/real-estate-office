@@ -46,3 +46,7 @@
 
 
 - 후속 확인: 응답 UI 순서 규칙을 상황판 → 사이트 접속 → 새 대화 복사 → 다음 작업 적용으로 명확히 수정. GitHub Actions CI는 최신 main 커밋 기준 queued 상태이며 결과 미확인.
+
+- 보안 재검토 반영: Supabase 공식 가이드 대조 후 SECURITY DEFINER helper/RPC를 비노출 `private` 스키마로 이동, `search_path = ''`, 명시적 테이블 GRANT/REVOKE, 작업별 RLS 정책으로 보강. 공개 스키마 SECURITY DEFINER 초안은 실제 적용 전 수정함.
+- 근거: https://supabase.com/docs/guides/database/postgres/row-level-security 및 https://supabase.com/docs/guides/database/functions
+- 주의: Supabase 프로젝트의 Exposed schemas에 `private`를 추가하지 않아야 한다. 실제 프로젝트 설정과 DB에서 검증 전까지 부분 완료.
