@@ -48,17 +48,17 @@ export default function App(){
  function saveListing(e){
   e.preventDefault();
   try {
-   setListings(current=>editingId
-    ? updateListing(current,editingId,form)
-    : createListing(current,form,'RO-'+Date.now().toString(36).toUpperCase()));
-   closeForm();setPage('매물 관리');
+   const nextListings=editingId
+    ? updateListing(listings,editingId,form)
+    : createListing(listings,form,'RO-'+Date.now().toString(36).toUpperCase());
+   setListings(nextListings);closeForm();setPage('매물 관리');
   } catch(error){setFormError(error.message||'매물 정보를 확인해 주세요.');}
  }
- function setStatus(id,status){try{setListings(current=>changeListingStatus(current,id,status));}catch(error){setFormError(error.message);}}
+ function setStatus(id,status){try{setListings(changeListingStatus(listings,id,status));}catch(error){setFormError(error.message);}}
  function removeListing(id){
   const target=listings.find(item=>item.id===id);
   if(target&&window.confirm('"'+target.title+'" 매물을 삭제할까요?')){
-   try{setListings(current=>deleteListing(current,id));}catch(error){setFormError(error.message);}
+   try{setListings(deleteListing(listings,id));}catch(error){setFormError(error.message);}
   }
  }
  return <div className="app">
@@ -80,7 +80,7 @@ export default function App(){
     <div className="task"><div className="task-icon green"><CheckCircle2 size={17}/></div><div><b>광고 상태 점검</b><small>광고중지 매물 1건 · 광고 관리</small></div><ChevronDown size={16}/></div>
     <div className="notice"><AlertCircle size={16}/><span>현재 표시되는 매물은 검증용 샘플 데이터입니다. 매물 변경 사항은 이 브라우저에 저장되며, 아직 직원 간 공유나 서버 백업은 지원하지 않습니다.{storageWarning ? ' 브라우저 저장에 실패했습니다.' : ''}</span></div></section></div>
     <section className="panel quick-panel"><div className="panel-head"><div><h2>빠른 업무</h2><p>자주 사용하는 메뉴로 바로 이동합니다.</p></div></div><div className="quick-grid">
-    {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:()=>setShowAdd(true)},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
+    {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:openCreate},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
     </div></section>
    </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={openCreate}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus} onEdit={openEdit} onDelete={removeListing}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
    :<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
