@@ -148,3 +148,6 @@
 - PR #4 squash merge 완료. main merge commit: `533b9ee7e00622f44b651f83e568f97b27abe23`.
 - 사용자 비용 $0, 공개 저장소 표준 runner, 합성 데이터, 외부 호스트 차단 유지. 실제 Supabase 프로젝트/Auth/PostgREST/이메일 발송/서버 매물 CRUD는 미연결.
 - main push 후속 Actions 실행 및 최종 main SHA는 확인 후 별도 기록한다.
+
+
+- main merge commit `533b9ee7e00622f44b651f83e568f97b27abe23`의 Actions #50596735742 이후 문서/상황판 갱신을 포함한 main commit `afba4fd257c7963fbbe7edc686f816cfd8988aed`도 [Actions #50596799428](https://github.com/useformotor10/real-estate-office/actions/runs/50596799428)에서 build/database-rls 모두 success. main push 최종 검증 완료.
