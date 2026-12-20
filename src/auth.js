@@ -75,7 +75,7 @@ export function createMockAuthAdapter() {
     async inviteMember(email, role) {
       const actorRole = requireManager();
       const normalized = String(email || '').trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized)) throw new Error('올바른 이메일 주소를 입력해 주세요.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new Error('올바른 이메일 주소를 입력해 주세요.');
       if (!['manager', 'agent'].includes(role)) throw new Error('초대할 수 없는 역할입니다.');
       if (actorRole === 'manager' && role !== 'agent') throw new Error('관리자는 직원을 agent 역할로만 초대할 수 있습니다.');
       if (invitations.some((item) => item.officeId === activeOfficeId && item.email === normalized && !item.revoked && !item.accepted)) {
