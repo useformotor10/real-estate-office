@@ -60,10 +60,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ci-bootstrap.sql
       - name: Apply base schema
         run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
-      - name: Apply RLS migration
+      - name: Apply office RLS migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000100_office_rls.sql
-      - name: Run 13 RLS allow/deny scenarios
+      - name: Run 13 existing RLS allow/deny scenarios
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_ci_test.sql
+      - name: Apply secure office invitation RPC migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000200_office_invitations.sql
+      - name: Run office invitation and authorization scenarios
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/office_invitation_ci_test.sql
       - name: Verify RLS tests detect weakened cross-office policy
         shell: bash
         run: |
@@ -75,7 +79,7 @@ jobs:
           else
             probe_status=$?
             cat "$probe_log"
-            echo "::error::Mutation probe SQL failed (exit \${probe_status}); SQL errors are not accepted as successful mutation detection."
+            echo "::error::Mutation probe SQL failed (exit ${probe_status}); SQL errors are not accepted as successful mutation detection."
             exit "$probe_status"
           fi
           grep -Fq 'MUTATION_PROBE_EXPECTED_FAILURE:' "$probe_log" || { echo "::error::Expected mutation marker missing."; exit 1; }
