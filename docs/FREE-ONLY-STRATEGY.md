@@ -144,3 +144,5 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - 직원 display name은 사용자 식별자가 아니다. 사무소 내 고유 display label을 office_members.user_id UUID에 매핑하며 UI의 select value는 UUID여야 한다.
 - Auth provider는 createOffice를 포함하고 SQL UUID/boolean scalar 결과는 {officeId}, {invitationId}, {revoked} 표준 객체로 정규화한다. mock 결과와 SQL adapter 결과의 의미를 같은 provider contract로 유지한다.
 - migration 및 concurrent CAS 테스트는 합성 데이터와 ephemeral PostgreSQL만 사용하며 실제 Supabase project/JWT/PostgREST/API는 연결하지 않는다.
+
+- PR #13 Actions #50615060475에서 Node 57/57, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback 모두 PASS. Public ubuntu-latest standard runner만 사용.
