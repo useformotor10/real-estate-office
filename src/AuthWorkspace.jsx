@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
-import { createMockAuthAdapter } from './auth.js';
+import React, { useEffect, useState } from 'react';
 
-export default function AuthWorkspace() {
-  const [auth] = useState(() => createMockAuthAdapter());
-  const [session, setSession] = useState(null);
+export default function AuthWorkspace({ auth, initialSession = null, onAuthenticated, onSignedOut, onContextChange, loginNotice = '' }) {
+  const [session, setSession] = useState(initialSession);
   const [context, setContext] = useState(null);
   const [offices, setOffices] = useState([]);
   const [members, setMembers] = useState([]);
@@ -22,17 +20,20 @@ export default function AuthWorkspace() {
     setOffices(await auth.listOffices());
     setMembers(await auth.listMembers());
     setInvitations(['owner', 'manager'].includes(nextContext.role) ? await auth.listInvitations() : []);
+    onContextChange?.(nextContext);
   }
+
+  useEffect(() => { if (initialSession) refresh().catch(() => onSignedOut?.()); }, [initialSession]);
   async function run(action) {
     setError(''); setNotice('');
     try { await action(); } catch (reason) { setError(reason.message || '요청을 처리하지 못했습니다.'); }
   }
   async function login(event) {
     event.preventDefault();
-    await run(async () => { const next = await auth.signIn(email, password); setSession(next); await refresh(); setNotice('모의 로그인되었습니다. 실제 계정 인증은 수행하지 않았습니다.'); });
+    await run(async () => { const next = await auth.signIn(email, password); setSession(next); await refresh(); onAuthenticated?.(next); setNotice('모의 로그인되었습니다. 실제 계정 인증은 수행하지 않았습니다.'); });
   }
   async function logout() {
-    await run(async () => { await auth.signOut(); setSession(null); setContext(null); setOffices([]); setMembers([]); setInvitations([]); setNotice('모의 세션을 종료했습니다.'); });
+    await run(async () => { await auth.signOut(); setSession(null); setContext(null); setOffices([]); setMembers([]); setInvitations([]); onSignedOut?.(); setNotice('모의 세션을 종료했습니다.'); });
   }
   async function chooseOffice(id) { await run(async () => { await auth.selectOffice(id); await refresh(); }); }
   async function sendInvite(event) {
@@ -77,6 +78,7 @@ export default function AuthWorkspace() {
         <ul className="auth-list">{invitations.map(item=><li key={item.id}><span><b>{item.email}</b><small>{item.id} · {item.accepted?'수락됨':item.revoked?'취소됨':'대기 중'}</small></span><em>{item.role}</em>{!item.accepted&&!item.revoked&&<button className="secondary" type="button" onClick={()=>revoke(item.id)}>취소</button>}</li>)}</ul>
       </section>}
     </>}
+    {loginNotice&&!session&&<p className="auth-notice" role="status">{loginNotice}</p>}
     {error&&<p className="form-error" role="alert">{error}</p>}
     {notice&&<p className="auth-notice" role="status">{notice}</p>}
     <p className="auth-footnote">이 mock 어댑터는 메모리 내 합성 데이터만 사용합니다. 실제 Supabase Auth, RPC, 이메일 발송, 서버 저장과 동기화 기능이 아닙니다.</p>
