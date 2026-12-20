@@ -20,3 +20,41 @@ jobs:
         run: npm install
       - name: Production build
         run: npm run build
+
+  database-rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: real_office_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d real_office_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: real_office_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Prepare Supabase Auth test shim
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ci-bootstrap.sql
+      - name: Apply base schema
+        run: psql -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Apply RLS migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261220000100_office_rls.sql
+      - name: Run 13 RLS allow/deny scenarios
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_ci_test.sql
