@@ -151,3 +151,16 @@
 
 
 - main merge commit `533b9ee7e00622f44b651f83e568f97b27abe23`의 Actions #50596735742 이후 문서/상황판 갱신을 포함한 main commit `afba4fd257c7963fbbe7edc686f816cfd8988aed`도 [Actions #50596799428](https://github.com/useformotor10/real-estate-office/actions/runs/50596799428)에서 build/database-rls 모두 success. main push 최종 검증 완료.
+
+
+## 2026-12-20 — 앱 전체 mock 인증 보호 및 복수 사무소 데이터 격리
+- 작업 시작 main `65d1aad21e942fa27d7ff5124087f6de2c50854e` 재확인. AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS.md, WORKLOG.md, FREE-ONLY-STRATEGY.md, DECISIONS.md, AGENT-WORKFLOW.md, 기존 Auth/RLS/초대 설계, React 화면/Playwright/CI 및 열린 이슈 #1~#3 재확인.
+- PR #5 브랜치 `feature/app-auth-office-isolation`에서 작업. 미인증 상태에선 업무 React 셸 전체 대신 로그인 UI만 렌더링. 업무 홈·매물·고객·상담/문자·지도·광고·직원/권한 전체에 공통 세션 gate 적용.
+- 로그아웃/15분 세션 만료 시 메모리 session/context/office 목록 제거 및 로그인으로 복귀. 잘못된 합성 계정/비밀번호 거부. 세션 만료는 UI 수동 테스트 버튼과 provider API로 테스트 가능.
+- `multi-office@example.test` 합성 계정에 해운대 agent, 수영 manager membership 추가. office 선택에 따라 역할 및 매물 fixture가 바뀌는지 검증.
+- `src/repositories/listingRepository.js`: 사무소별 namespace `real-office:listings:v1:<officeId>`, 사무소별 seed fixture, 비동기 list/save 계약. office ID 미등록 시 거부.
+- `src/providers/contracts.js`: Auth provider 및 listing repository method contract 검증. UI는 concrete mock 또는 vendor SDK를 직접 호출하지 않고 주입된 provider/repository에 의존.
+- Node tests 추가: invalid credentials, session expiry, no-session denial, multi-office membership/role switching, repository isolation, provider contract.
+- Chromium E2E 추가: unauthenticated route gate, invalid account/password, logout lockout, manager/agent authorization, multi-office listing switch, session expiry, invitation acceptance. 기존 매물 E2E는 로그인 이후 수행하고 사무소별 storage key로 업데이트.
+- 모든 테스트 외부 호스트 차단 유지. 실제 Supabase 프로젝트/Auth/JWT/PostgREST/RPC/메일/API 연결 및 실고객 데이터 없음. GitHub Actions 공개 ubuntu-latest 표준 runner만 사용.
+- PR: https://github.com/useformotor10/real-estate-office/pull/5. Actions #50600972016 결과는 진행 중으로, 최종 검증 후 추가 기록.
