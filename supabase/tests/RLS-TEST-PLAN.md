@@ -59,3 +59,9 @@
 - CI 통과 조건: 정상 RLS 13개 PASS + mutation probe가 정책 완화에 따른 cross-office 노출 탐지 + rollback 확인.
 
 - 실행 증거: [GitHub Actions run #50587269636](https://github.com/useformotor10/real-estate-office/actions/runs/50587269636)에서 RLS 13개 step, mutation probe step, production build job 모두 success.
+
+## 인증·초대 RPC 시나리오
+- `supabase/migrations/20261220000200_office_invitations.sql`은 public RPC와 이메일 기반 초대 테이블을 추가한다.
+- `supabase/tests/office_invitation_ci_test.sql`은 사무소 생성 RPC, owner/manager/agent 역할 제한, verified email, 1회 수락, 만료/취소, 사무소 격리, 직접 쓰기 차단, anon 차단을 합성 fixture로 검증한다.
+- 기존 RLS-01~13과 mutation probe는 유지하고 신규 테스트를 별도 CI step으로 실행한다.
+- CI Auth shim은 실제 Supabase Auth가 아니며 실제 JWT/PostgREST 통합 검증은 미실시.
