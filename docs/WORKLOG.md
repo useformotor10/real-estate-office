@@ -31,3 +31,10 @@
 - 테스트 전략: 공개 저장소 표준 GitHub Actions runner와 합성 데이터 자동 테스트를 기본으로 한다. Supabase Free는 통합 테스트에 제한적으로 사용하고 실제 발송/유료 API를 호출하지 않는다.
 - 근거: GitHub Codespaces quota, GitHub Actions public runner billing, Cloudflare Pages limits, Supabase Free pricing/project pausing 공식 문서.
 - 미완료: 기능/브라우저 자동 테스트 확장, RLS 실행 검증, 웹 배포 URL 확보.
+
+
+## 2026-12-20 — 무료 자동 검증으로 이슈 선행조건 재설계
+- GitHub 이슈 #1 제목/범위를 사용자 개입형 Supabase 연결 선행 방식에서 임시 PostgreSQL + 합성 fixture 기반 GitHub Actions 자동 검증 우선으로 변경.
+- 목적: 사용자의 로컬 환경 접근, 로컬 DB 설치, 외부 연락 없이 RLS 13개 시나리오를 CI에서 반복 검증할 수 있도록 선행 작업을 재구성.
+- Supabase Free는 실제 호환성 확인에 필요한 선택적 통합 단계로 후순위화. 유료 플랜/과금 초과는 금지.
+- 이슈: https://github.com/useformotor10/real-estate-office/issues/1
