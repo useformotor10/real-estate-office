@@ -56,5 +56,5 @@
 - 웹 상황판 소스: `public/status.html`
 - 다음 작업: [이슈 #1 Supabase 인증·RLS](https://github.com/useformotor10/real-estate-office/issues/1), [이슈 #2 상황판 배포](https://github.com/useformotor10/real-estate-office/issues/2)
 - 실제 배포 URL: 아직 없음. Cloudflare Pages 연결 후 검증 예정.
-- RLS migration: GitHub 반영 완료, Supabase 적용·테스트 미실시.
+- RLS migration: GitHub 반영 및 공식 가이드 기반 보안 보강 완료. 비노출 private 스키마, 빈 search_path, 명시적 권한 적용 초안. Supabase 적용·테스트 미실시.
 - CI: 최신 main 커밋에서 실행 대기(queued), 성공 여부 미확인.
