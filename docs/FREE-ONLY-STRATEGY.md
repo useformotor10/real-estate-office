@@ -111,3 +111,10 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - Node 및 Chromium E2E는 CRUD, 중복 요청, conflict, fail/retry, 지연 응답, office switch 중 stale response 폐기와 데이터 혼합 방지를 합성 데이터로 검증한다.
 - CI는 기존과 동일하게 GitHub Actions Public `ubuntu-latest` 표준 runner + Node 22 + Chromium + 임시 PostgreSQL 16만 사용. Larger runner, 유료 서비스, 외부 API/네트워크, 사용자 PC/로컬 접근, 외부 연락 없음.
 - 실제 Supabase/Auth/JWT/PostgREST는 이 단계에서 연결하지 않는다. 추후 실제 adapter를 고려할 때도 동일 contract, server-side RLS, authorization, idempotency 및 conflict semantics를 별도로 검증해야 한다.
+
+
+## Mock RPC main CI 결과 (2026-12-20)
+- 최종 코드 main Actions [#50603164821](https://github.com/useformotor10/real-estate-office/actions/runs/50603164821) 성공: Node 42/42, Chromium 13/13, Vite build, RLS 13/13, invitation RPC 13/13, mutation probe/rollback.
+- 신규 RPC adapter는 localStorage-backed mock simulator로만 실행한다. 네트워크 endpoint, JWT, PostgREST, 실제 Supabase 프로젝트는 존재하지 않는다.
+- GitHub Actions 공개 `ubuntu-latest` 표준 runner 외 별도 runner/service를 추가하지 않았다. PostgreSQL은 job 임시 서비스이며 run 종료 후 제거된다.
+- 브라우저 E2E는 외부 호스트 요청 차단을 유지한다. 테스트는 합성 `@example.test` 사용자와 합성 매물만 사용한다.

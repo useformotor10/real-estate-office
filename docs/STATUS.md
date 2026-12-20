@@ -21,7 +21,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
-| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
+| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 42개 Node 테스트 + 13개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
 | 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
@@ -43,8 +43,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- 앱 레벨 매물 도메인 테스트 21개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
-- Playwright 1.66.0 + Chromium 브라우저 E2E 4개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
+- 앱 레벨 매물 도메인 테스트 42개: GitHub Actions `npm test` 성공. 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
+- Playwright 1.66.0 + Chromium 브라우저 E2E 13개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
 - 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
 - 모바일 접근성 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [GitHub Actions run #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642)에서 `build`와 `database-rls` 모두 success. 로그에서 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 테스트 포함), PostgreSQL RLS 13개 및 mutation probe 통과를 확인.
@@ -57,7 +57,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. PR #5 앱 전체 세션 보호·만료·복수 사무소 격리 Node/Chromium 검증 완료 후 main 반영.
+1. mock RPC CRUD·충돌 제어·실패 재시도·office scope 검증 완료. 다음은 실제 서버 연결 전 보안/무료 한도 재평가.
 2. 실제 Supabase Auth/JWT/PostgREST 연결은 무료 한도·계정 권한·보안 검토 및 사용자 승인 전 보류.
 3. 서버 매물 CRUD와 다중 기기 동기화는 provider contract를 유지하며 실제 연결 전 합성 데이터로만 검증.
 4. 고객/상담·광고 이력, 실기기 접근성, 무료 배포 검토(이슈 #2).
@@ -153,3 +153,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - CI는 기존 공개 `ubuntu-latest` 표준 runner, Node 22, Chromium 및 임시 PostgreSQL 16만 사용. 유료/Larger runner, 실제 Supabase, JWT, PostgREST, 외부 API, 외부 네트워크 호출 없음.
 - 한계: mock RPC는 브라우저 localStorage를 backing store로 쓰는 테스트용 시뮬레이터이며 실제 서버 RPC/보안 경계가 아니다. 실사용 동기화·서버 권한·다중 기기 저장은 미구현.
 - 테스트 결과는 PR 및 최종 main Actions 완료 후 아래에 기록한다.
+
+
+## 최신 mock RPC main 검증 결과 (2026-12-20)
+- mock RPC 매물 CRUD가 App의 실제 화면 경로에 연결됨. create/update/status/delete는 async repository 경유.
+- main code commit `a16e4f2808db2ba6eca062dd9cb4865f5aab36ee`의 [Actions #50603164821](https://github.com/useformotor10/real-estate-office/actions/runs/50603164821): build/database-rls 모두 success.
+- Node `npm test`: 42/42 PASS. 기존 도메인/Auth/repository/provider 테스트와 신규 mock RPC CRUD·중복 요청·동시 수정 conflict·실패/재시도·지연·사무소 scope 테스트 포함.
+- Playwright Chromium: 13/13 PASS. 기존 Auth/초대/매물 CRUD/저장 실패/모바일 접근성 11개 시나리오와 신규 RPC CRUD 및 office switch 2개 포함.
+- PostgreSQL 16: RLS 13/13, invitation/authorization RPC 13/13, mutation probe 및 rollback PASS. 기존 migration/test 파일은 변경하지 않음.
+- 실제 Supabase 프로젝트, JWT, PostgREST, 서버 RPC, 외부 API는 연결하지 않음. mock RPC는 localStorage-backed 합성 테스트 시뮬레이터이며 서버 보안 경계/다중 기기 동기화가 아님.
