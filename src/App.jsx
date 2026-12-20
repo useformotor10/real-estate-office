@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutDashboard, Building2, Users, MessageSquare, Map, Megaphone, Settings, Search, Plus, Bell, Menu, X, ChevronDown, MapPin, MoreHorizontal, ArrowUpRight, Clock3, CheckCircle2, AlertCircle, Home, SlidersHorizontal } from 'lucide-react';
+
+const STORAGE_KEY = 'real-office:listings:v1';
 
 const initialListings = [
  {id:'RO-26001',title:'해운대구 우동 센텀파크 84㎡',type:'아파트',price:'6억 8,000만',deal:'매매',status:'광고중',owner:'김민수',address:'부산 해운대구 우동'},
@@ -17,12 +19,28 @@ function ListingTable({items,setStatus}) {
 }
 
 export default function App(){
- const [page,setPage]=useState('업무 홈'),[listings,setListings]=useState(initialListings),[query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[mobileNav,setMobileNav]=useState(false);
+ const [page,setPage]=useState('업무 홈');
+ const [listings,setListings]=useState(()=>{
+  try {
+   const saved=window.localStorage.getItem(STORAGE_KEY);
+   if(!saved) return initialListings;
+   const parsed=JSON.parse(saved);
+   return Array.isArray(parsed) ? parsed : initialListings;
+  } catch { return initialListings; }
+ });
+ const [storageWarning,setStorageWarning]=useState(false);
+ const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[mobileNav,setMobileNav]=useState(false);
+ useEffect(()=>{
+  try {
+   window.localStorage.setItem(STORAGE_KEY,JSON.stringify(listings));
+   setStorageWarning(false);
+  } catch { setStorageWarning(true); }
+ },[listings]);
  const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});
  const visible=useMemo(()=>listings.filter(x=>(filter==='전체'||x.status===filter)&&[x.title,x.id,x.address,x.owner].join(' ').toLowerCase().includes(query.toLowerCase())),[listings,filter,query]);
  const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
- function addListing(e){e.preventDefault();if(!form.title.trim())return;setListings([{...form,id:'RO-'+Date.now().toString().slice(-5),status:'검토중',address:form.address||'주소 미입력'},...listings]);setForm({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});setShowAdd(false);setPage('매물 관리');}
- function setStatus(id,status){setListings(listings.map(x=>x.id===id?{...x,status}:x));}
+ function addListing(e){e.preventDefault();if(!form.title.trim())return;setListings(current=>[{...form,id:'RO-'+Date.now().toString().slice(-5),status:'검토중',address:form.address||'주소 미입력'},...current]);setForm({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});setShowAdd(false);setPage('매물 관리');}
+ function setStatus(id,status){setListings(current=>current.map(x=>x.id===id?{...x,status}:x));}
  return <div className="app">
   <aside className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
    <div className="office-switch"><div className="office-avatar">해</div><div><b>해운대공인중개사</b><small>사무소 워크스페이스</small></div><ChevronDown size={16}/></div>
@@ -40,11 +58,11 @@ export default function App(){
     <div className="task"><div className="task-icon amber"><Clock3 size={17}/></div><div><b>신규 매물 정보 검토</b><small>검토중 매물 1건 · 매물 관리</small></div><ChevronDown size={16}/></div>
     <div className="task"><div className="task-icon blue"><MessageSquare size={17}/></div><div><b>고객 상담 후속 연락</b><small>연락 예정 고객 2명 · 고객 관리</small></div><ChevronDown size={16}/></div>
     <div className="task"><div className="task-icon green"><CheckCircle2 size={17}/></div><div><b>광고 상태 점검</b><small>광고중지 매물 1건 · 광고 관리</small></div><ChevronDown size={16}/></div>
-    <div className="notice"><AlertCircle size={16}/><span>현재 표시되는 매물과 고객 관련 수치는 검증용 샘플 데이터입니다.</span></div></section></div>
+    <div className="notice"><AlertCircle size={16}/><span>현재 표시되는 매물은 검증용 샘플 데이터입니다. 매물 변경 사항은 이 브라우저에 저장되며, 아직 직원 간 공유나 서버 백업은 지원하지 않습니다.{storageWarning ? ' 브라우저 저장에 실패했습니다.' : ''}</span></div></section></div>
     <section className="panel quick-panel"><div className="panel-head"><div><h2>빠른 업무</h2><p>자주 사용하는 메뉴로 바로 이동합니다.</p></div></div><div className="quick-grid">
     {[{label:'매물 등록',desc:'새로운 매물 정보 입력',icon:Plus,action:()=>setShowAdd(true)},{label:'고객 관리',desc:'고객 및 상담 이력 확인',icon:Users,action:()=>setPage('고객 관리')},{label:'지도 · 로드뷰',desc:'위치 및 주변 환경 확인',icon:MapPin,action:()=>setPage('지도 · 로드뷰')},{label:'광고 관리',desc:'매물별 광고 상태 확인',icon:Megaphone,action:()=>setPage('광고 관리')}].map(q=><button key={q.label} onClick={q.action}><q.icon size={19}/><span><b>{q.label}</b><small>{q.desc}</small></span><ArrowUpRight size={15}/></button>)}
     </div></section>
-   </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={()=>setShowAdd(true)}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 브라우저 임시 상태로 저장됩니다.</div></section>
+   </>:page==='매물 관리'||page==='광고 관리'?<section className="panel full-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="매물명, 주소, 담당자 검색" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="filter"><SlidersHorizontal size={16}/><select value={filter} onChange={e=>setFilter(e.target.value)}><option>전체</option><option>광고중</option><option>검토중</option><option>광고중지</option></select></div><button className="primary" onClick={()=>setShowAdd(true)}><Plus size={16}/> 매물 등록</button></div><ListingTable items={visible} setStatus={setStatus}/>{visible.length===0&&<div className="empty">검색 결과가 없습니다.</div>}<div className="table-foot">총 {visible.length}건 · 현재 브라우저에 저장됩니다. 다른 기기·직원과 공유되지 않습니다.{storageWarning ? ' 저장 공간에 기록하지 못했습니다. 브라우저 저장 공간을 확인하세요.' : ''}</div></section>
    :<section className="panel placeholder"><div className="placeholder-icon"><Settings size={25}/></div><h2>{page} 기능 준비 중</h2><p>현재는 매물 관리 POC를 먼저 검증하고 있습니다.<br/>다음 단계에서 고객·상담·문자·지도·권한 기능을 순서대로 연결합니다.</p><button className="secondary" onClick={()=>setPage('업무 홈')}>업무 홈으로 돌아가기</button></section>}
    <footer>REAL OFFICE <span>·</span> 고객 맞춤형 선행 개발 및 검증본 <span>·</span> 실제 고객 정보 입력 금지</footer></div>
   </main>
