@@ -105,7 +105,7 @@ test('server readiness는 현재 SQL에서 보장하지 않는 idempotency/uniqu
   const auth = await readFile(new URL('../src/auth.js', import.meta.url), 'utf8');
   assert.match(auth, /async createOffice/);
   assert.match(auth, /async inviteMember/);
-  assert.match(auth, /return \{ \.\.\.invitation \}/);
+  assert.match(auth, /invitationId: invitation\.id/);
   assert.match(auth, /async acceptInvitation/);
   assert.match(auth, /return this\.getContext\(\)/);
   assert.match(auth, /async revokeInvitation/);
