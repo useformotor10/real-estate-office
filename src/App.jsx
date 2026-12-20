@@ -4,6 +4,7 @@ import { LayoutDashboard, Building2, Users, MessageSquare, Map, Megaphone, Setti
 import AuthWorkspace from './AuthWorkspace.jsx';
 import { createMockAuthAdapter } from './auth.js';
 import { createMockListingRepository } from './repositories/listingRepository.js';
+import { assertAuthProvider, assertListingRepository } from './providers/contracts.js';
 import { createListing, updateListing, changeListingStatus, deleteListing, filterListings } from './listings.js';
 
 const nav = [{label:'업무 홈',icon:LayoutDashboard},{label:'매물 관리',icon:Building2},{label:'고객 관리',icon:Users},{label:'상담 및 문자',icon:MessageSquare},{label:'지도 · 로드뷰',icon:Map},{label:'광고 관리',icon:Megaphone}];
@@ -16,19 +17,23 @@ function ListingTable({items,setStatus,onEdit,onDelete}) {
 
 function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,onOfficeChange,onContextChange,repository}){
  const [page,setPage]=useState('업무 홈');
- const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:repository.list(context.office.id)}));
- const listings=listingState.officeId===context.office.id?listingState.items:repository.list(context.office.id);
- const setListings=(next)=>setListingState({officeId:context.office.id,items:typeof next==='function'?next(listings):next});
- useEffect(()=>{if(listingState.officeId!==context.office.id)setListingState({officeId:context.office.id,items:repository.list(context.office.id)});},[context.office.id,listingState.officeId,repository]);
+ const [listingState,setListingState]=useState(()=>({officeId:context.office.id,items:[],loaded:false}));
+ const listings=listingState.officeId===context.office.id?listingState.items:[];
+ const setListings=(next)=>setListingState({officeId:context.office.id,items:typeof next==='function'?next(listings):next,loaded:true});
+ useEffect(()=>{
+  let active=true;
+  setListingState({officeId:context.office.id,items:[],loaded:false});
+  repository.list(context.office.id).then(items=>{if(active)setListingState({officeId:context.office.id,items,loaded:true});}).catch(()=>{if(active)setStorageWarning(true);});
+  return ()=>{active=false;};
+ },[context.office.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[editingId,setEditingId]=useState(null),[formError,setFormError]=useState(''),[mobileNav,setMobileNav]=useState(false);
  useEffect(()=>{
   try {
-   if(listingState.officeId!==context.office.id)return;
-   repository.save(context.office.id,listings);
-   setStorageWarning(false);
+   if(listingState.officeId!==context.office.id||!listingState.loaded)return;
+   repository.save(context.office.id,listings).then(()=>setStorageWarning(false)).catch(()=>setStorageWarning(true));
   } catch { setStorageWarning(true); }
- },[listings,context.office.id,listingState.officeId,repository]);
+ },[listings,context.office.id,listingState.officeId,listingState.loaded,repository]);
  const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:'김민수'});
  const visible=useMemo(()=>filterListings(listings,{query,status:filter}),[listings,filter,query]);
  const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
@@ -89,8 +94,8 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
  </div>;
 }
 export default function App(){
- const [auth]=useState(()=>createMockAuthAdapter());
- const [repository]=useState(()=>createMockListingRepository());
+ const [auth]=useState(()=>assertAuthProvider(createMockAuthAdapter()));
+ const [repository]=useState(()=>assertListingRepository(createMockListingRepository()));
  const [session,setSession]=useState(null);
  const [context,setContext]=useState(null);
  const [offices,setOffices]=useState([]);
