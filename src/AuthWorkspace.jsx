@@ -53,7 +53,7 @@ export default function AuthWorkspace({ auth, initialSession = null, onAuthentic
       <h3>데모 로그인</h3>
       <label>합성 이메일<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="off"/></label>
       <label>데모 비밀번호<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="off"/></label>
-      <p className="auth-hint">owner@example.test · manager@example.test · agent@example.test · second-owner@example.test</p>
+      <p className="auth-hint">owner@example.test · manager@example.test · agent@example.test · second-owner@example.test · multi-office@example.test</p>
       <button className="primary" type="submit">모의 로그인</button>
     </form> : <>
       <div className="auth-session">
