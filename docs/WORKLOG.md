@@ -195,3 +195,10 @@
 - PR/Actions 및 main 검증 결과는 확인 후 추가 기록.
 
 - PR #6 브랜치 콘텐츠 API push를 통해 CI 실행을 트리거하고, 결과를 확인한 뒤 최종 기록한다.
+
+
+## 2026-12-20 — PR #6 초기 main CI 회귀 수정
+- PR #6 main Actions #50602716017에서 Node 42개 중 3개 실패 확인. 신규 mock RPC CRUD 테스트 11개는 통과했고, 기존 repository contract 테스트 2개가 폐기된 list/save API를 호출했으며 provider contract 테스트 1개가 이전 mode 문자열을 기대했다.
+- 기존 테스트를 새 list/create/update/remove contract로 이관하고 mode assertion을 mock-rpc로 정합화.
+- 브라우저 저장 검증은 배열 저장 포맷에서 mock RPC envelope(items/revision)으로 변경된 점을 반영. office seed는 읽기만으로 localStorage에 강제 저장하지 않으므로 E2E는 사무소 전환 후 UI 결과를 직접 검증하도록 조정.
+- 후속 main Actions 재실행으로 Node/Chromium/기존 RLS·초대 RPC·mutation probe를 다시 검증한다.
