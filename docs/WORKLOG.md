@@ -32,3 +32,14 @@
 - 검증: GitHub 파일 생성 API 성공 응답 확인. HTML 렌더링/브라우저 확인 및 Cloudflare 배포는 아직 미실시.
 - 제한: 웹 상황판은 Vite public 경로에 추가한 정적 페이지이며, Cloudflare Pages 배포 후에야 외부 공개 URL에서 확인 가능. 그 전에는 GitHub 파일 링크가 기준.
 - 다음 작업: Codespaces에서 의존성 설치·빌드, 상황판 HTML 브라우저 검증, Cloudflare Pages 배포 연결.
+
+
+## 2026-12-20 — Supabase 사무소 격리 및 RLS 기반 1차 구현
+- 사전 확인: Public 저장소 main, AGENTS.md, 대화 프로토콜, 상태 문서, 기존 SQL 스키마 및 열린 이슈 #1/#2 확인.
+- 사용자 요청 UI 순서: 상황판 → 사이트 접속 → 새 대화 복사 → 다음 작업 적용. 이 순서를 대화 응답 기본값으로 반영.
+- 추가 파일: `supabase/migrations/20261220000100_office_rls.sql`, `supabase/tests/RLS-TEST-PLAN.md`.
+- 구현: 사무소 멤버십 확인 함수, 역할 기반 매물 조회/생성/수정/삭제 RLS, 소유자 사무소 생성 RPC, 매물 updated_at 트리거. office_members 직접 쓰기는 직원 초대 플로우가 마련될 때까지 차단.
+- 테스트 계획: 비로그인, 사무소 A/B 격리, owner/agent 권한, 임의 사용자, 멤버십 변경 제한 등 13개 시나리오 작성.
+- GitHub 반영: migration commit `fa9bba3`, 테스트 계획 commit `5f8518f`; 상태/작업기록/프로토콜/웹 상황판도 후속 갱신.
+- 검증 한계: GitHub 파일 커밋만 확인. Supabase SQL 실행, RLS 시뮬레이션, 브라우저 테스트, Vite build는 미실시. 따라서 보안 구현 완료가 아니라 SQL 초안 반영 단계.
+- 다음 작업: Supabase 프로젝트 연결 전 테스트용 DB에서 migration 실행 및 13개 RLS 시나리오 검증. 이후 Auth/초대 흐름과 클라이언트 연결.
