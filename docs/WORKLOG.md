@@ -22,3 +22,13 @@
 - 검증: 코드 변경 및 GitHub 커밋 반영 확인. 실제 브라우저 동작과 빌드는 GitHub Actions 실행 결과 확인 전까지 미검증.
 - 제한: 서버 동기화, 다중 직원 공유, 서버 백업, 인증, RLS는 미구현.
 - 다음 결과물: GitHub Actions 빌드 확인 후 매물 등록/상태 변경의 브라우저 시나리오 테스트를 추가하고, Supabase 연결을 위한 스키마/RLS를 구현한다.
+
+## 2026-12-20 — 대화창 상황판 및 인계 체계
+- 사용자 요구: 모든 개발 대화에 다음 작업 적용, 새 대화용 복사, 웹 상황판 확인, 현재 진행상황이 표시되어야 함. 대화창 자체를 사업 진행 상황판으로 사용.
+- GitHub 사전 확인: 저장소 Public, 기본 브랜치 main, 최근 작업 기록 및 열린 이슈 #1 확인.
+- 추가 파일: `docs/CONVERSATION-PROTOCOL.md`, `docs/STATUS.md`, `public/status.html`.
+- 운영 규칙: `AGENTS.md`에 대화창 상황판/산출물 필수 규칙 추가.
+- 커밋: 프로토콜 `3aaca9b`, 상태 문서 `9645074`, 웹 상황판 `a640a19` (각각 main 반영).
+- 검증: GitHub 파일 생성 API 성공 응답 확인. HTML 렌더링/브라우저 확인 및 Cloudflare 배포는 아직 미실시.
+- 제한: 웹 상황판은 Vite public 경로에 추가한 정적 페이지이며, Cloudflare Pages 배포 후에야 외부 공개 URL에서 확인 가능. 그 전에는 GitHub 파일 링크가 기준.
+- 다음 작업: Codespaces에서 의존성 설치·빌드, 상황판 HTML 브라우저 검증, Cloudflare Pages 배포 연결.
