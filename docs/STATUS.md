@@ -23,7 +23,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
 | 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 21개 도메인 테스트 + 4개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
-| 로그인/직원 계정 | DB 초대 RPC 구현, Auth/UI 미구현 | verified-email 초대/수락 CI 검증. 실제 로그인 세션 연결 필요 |
+| 로그인/직원 계정 | 브라우저 mock UI PR 검증 중 | 메모리 mock 로그인/로그아웃·사무소 선택·직원 초대 UI 및 role-gating 추가. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + mutation probe. 실제 Supabase 미연결 |
 | 서버 저장/다중 기기 동기화 | DB 기반 설계·권한 RPC 검증 | 매물 CRUD의 브라우저 연결 및 실제 서버 동기화는 미구현 |
 | 고객/상담 관리 | 미구현 | 다음 제품 기능 |
@@ -57,7 +57,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위
-1. 로그인·직원 초대·공유 저장소 통합 설계 및 보안 검증.
+1. PR #4 mock Auth UI의 CI 통과 및 main 반영. 이후 provider interface를 실제 Supabase Auth와 분리 검증.
+2. 실제 Auth/JWT/PostgREST 연결은 $0 조건·계정 권한·공식 한도 확인 후 별도 승인 단계.
 2. 모바일 실기기/스크린리더 검증은 실제 기기 검증이 가능해질 때 별도 수행(이번 자동화는 Chromium viewport 기준).
 3. 실제 Supabase Auth/PostgREST 호환성 검증은 무료·$0 조건 확인 후 선택적으로 진행.
 4. Cloudflare Pages Free로 상황판/POC 배포 여부 검토.
@@ -99,3 +100,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로그인 UI/실제 Supabase Auth/PostgREST/브라우저 RPC/매물 서버 CRUD는 미구현. 이메일 자동 전송은 하지 않으며 초대 UUID 수동 전달 방식. 실고객 데이터 사용 금지.
 
 - 인증/초대 RPC 포함 최신 main `44b8cef2b0de4cdab2ba0d481818b9cd0f50191f` 최종 검증: [Actions #50593450668](https://github.com/useformotor10/real-estate-office/actions/runs/50593450668) — build/database-rls 모두 success. build 로그: 도메인 테스트 21개, production build, Chromium E2E 4/4. database-rls 로그: 기존 RLS 13/13, 신규 INV-01~INV-13 13/13, mutation probe/rollback success.
+
+## 브라우저 인증 mock UI (2026-12-20)
+- src/auth.js에 메모리 전용 mock Auth 어댑터를 추가: 합성 verified 계정, 세션 시작/종료, 사무소 멤버십 목록 및 선택, 직원 목록, 초대 생성/수락/취소.
+- src/AuthWorkspace.jsx를 직원 및 권한 메뉴에 연결: mock 로그인/로그아웃, 사무소 선택, 직원 목록, 초대 ID 수락, 역할 기반 초대/취소 UI.
+- 데모 계정은 @example.test 합성 주소만 사용한다. 공통 데모 비밀번호는 개발 테스트 전용이며 실제 이메일/계정으로 사용하지 않는다.
+- owner는 manager/agent 초대, manager는 agent 초대만, agent는 초대 관리 UI/기능 접근 불가. 사무소 선택은 현재 사용자의 멤버십으로 제한.
+- tests/auth.test.js와 tests/e2e/auth.spec.js 추가. 기존 npm test와 Playwright 발견 규칙에 포함되며 외부 호스트 요청은 E2E에서 차단.
+- 실제 Supabase Auth/JWT/PostgREST/RPC, 이메일 전송, 새로고침 이후 세션 유지, 서버 매물 저장/다중 기기 동기화는 여전히 미구현.
+- PR #4에서 자동 테스트 실행 중이며 최종 CI 결과 확인 후 main 반영 여부를 결정한다.
