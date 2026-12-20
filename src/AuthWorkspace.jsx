@@ -71,7 +71,7 @@ export default function AuthWorkspace() {
         <h3>직원 초대 관리</h3>
         <form className="auth-invite-form" onSubmit={sendInvite}>
           <label>직원 이메일<input type="email" required placeholder="staff@example.test" value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)}/></label>
-          <label>역할<select value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="agent">agent</option>{context.role==='owner'&&<option value="manager">manager</option>}</select></label>
+          <label>초대 역할<select aria-label="초대 역할" value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="agent">agent</option>{context.role==='owner'&&<option value="manager">manager</option>}</select></label>
           <button className="primary" type="submit">초대 생성</button>
         </form>
         <ul className="auth-list">{invitations.map(item=><li key={item.id}><span><b>{item.email}</b><small>{item.id} · {item.accepted?'수락됨':item.revoked?'취소됨':'대기 중'}</small></span><em>{item.role}</em>{!item.accepted&&!item.revoked&&<button className="secondary" type="button" onClick={()=>revoke(item.id)}>취소</button>}</li>)}</ul>
