@@ -148,3 +148,12 @@ REAL OFFICE는 부동산 중개사무소의 매물, 광고 상태, 고객, 상�
 - PR #13 Actions #50615060475에서 Node 57/57, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS, mutation probe/rollback 모두 PASS. Public ubuntu-latest standard runner만 사용.
 
 - Final latest-main Actions #50615581549 for commit a6418100a4ff50946e8f117a3211347240b11e08: build/database-rls success, Node 57/57, Chromium 14/14, RLS 13/13, invitation RPC 13/13, migration assertions 6/6, concurrent CAS and mutation probe/rollback PASS. Public ubuntu-latest standard runners only.
+
+
+## 원자적 매물 RPC CI 검증 (2026-12-20)
+- PostgreSQL 16 ephemeral CI service에 migration 004와 atomic create/update/delete RPC 테스트를 추가. public GitHub Actions `ubuntu-latest` standard runner만 사용.
+- 테스트는 synthetic auth.users, offices, memberships, listings 및 test-only trigger만 사용한다. 실제 Supabase 프로젝트/Auth JWT/PostgREST/external API/실고객 데이터는 연결하지 않는다.
+- 동일 요청 키 동시성은 두 psql session으로 실제 overlap을 만들고 unique ledger key wait/replay를 검증한다. 유료 DB, 외부 concurrency service, Larger runner는 사용하지 않는다.
+- PR Actions #50620436378 success: Node 58/58, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, atomic RPC 12 assertions, concurrent idempotency, version CAS, mutation probe/rollback PASS.
+- Ledger는 성공 결과를 보존하기 위해 현재 cleanup/retention job을 두지 않는다. 운영 연결 전 보존 기간과 중복 방지 보장 기간을 함께 고려한 안전한 정리 정책을 설계해야 한다.
+- 실제 Supabase 연결은 $0 비용, 무료 한도, 보안 및 사용자 승인 전 금지. Browser provider/JWT transport는 미구현으로 유지.
