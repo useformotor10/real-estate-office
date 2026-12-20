@@ -176,21 +176,21 @@ test('모바일 Chromium에서 매물 조회·가로 스크롤·상태 변경·�
     await expect(dialog.getByLabel('매물 유형')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(dialog.getByLabel('거래 유형')).toBeFocused();
-    await titleInput.fill('E2E 모바일 수정 매물');
+    await titleInput.fill('E2E 모바일 합성 수정 매물');
     await dialog.getByLabel('가격 정보').fill('모바일 수정 합성 가격');
     const save = dialog.getByRole('button', { name: '변경 저장' });
     await save.focus();
     await page.keyboard.press('Enter');
-    const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 수정 매물' });
+    const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 합성 수정 매물' });
     await expect(editedRow).toBeVisible();
     await expect(editedRow).toContainText('모바일 수정 합성 가격');
-    await expect(editedRow.getByLabel('E2E 모바일 수정 매물 상태 변경')).toHaveValue('광고중지');
+    await expect(editedRow.getByLabel('E2E 모바일 합성 수정 매물 상태 변경')).toHaveValue('광고중지');
   });
 
   await test.step('키보드 Enter로 삭제를 실행한다', async () => {
-    const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 수정 매물' });
+    const editedRow = page.locator('tbody tr').filter({ hasText: 'E2E 모바일 합성 수정 매물' });
     page.once('dialog', (browserDialog) => browserDialog.accept());
-    const deleteButton = editedRow.getByRole('button', { name: 'E2E 모바일 수정 매물 삭제' });
+    const deleteButton = editedRow.getByRole('button', { name: 'E2E 모바일 합성 수정 매물 삭제' });
     await deleteButton.focus();
     await page.keyboard.press('Enter');
     await expect(editedRow).toHaveCount(0);
