@@ -291,6 +291,10 @@ test('atomic repository adapter maps SQL rows, public listing codes, assignee UU
   assert.equal(calls[1].args.p_expected_version, 1);
   assert.equal(calls[1].args.p_patch.assigned_user_id, actorId);
   assert.equal('owner' in calls[1].args.p_patch, false);
+  await assert.rejects(repository.update(officeId, 'RO-SYN-10', { owner: '알 수 없는 직원' }, {
+    expectedVersion: 2, idempotencyKey: 'ui-unknown-assignee'
+  }), { code: 'ASSIGNEE_NOT_FOUND' });
+  assert.equal(calls.length, 2, 'unknown assignee must be rejected before any mutation RPC');
 
   const removed = await repository.remove(officeId, 'RO-SYN-10', {
     expectedVersion: 2, idempotencyKey: 'ui-delete-operation-10'
