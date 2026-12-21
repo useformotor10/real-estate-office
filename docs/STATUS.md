@@ -221,3 +221,16 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 검증은 PR head의 CI 결과이며 merge 후 main push run은 별도 확인 대상. PR merge 자체가 실제 Supabase 통합 완료를 의미하지 않는다.
 - 다음 구현 단위: 실제 provider 연결 없이 mock repository와 atomic RPC serializer 사이의 adapter orchestration/재시도 계약을 합성 fixture로 검증하고, server result를 기존 listing domain 모델로 변환하는 경계 테스트를 보강한다.
 - 실제 Supabase Auth/JWT/PostgREST/provider 연결은 $0·보안·계정 권한 검토 및 명시적 사용자 승인 전 계속 보류. ledger retention/cleanup도 운영 연결 전 결정 필요.
+
+
+## 2026-12-21 — Atomic SQL RPC Repository adapter contract (PR #21)
+- PR #21 squash merge 완료: https://github.com/useformotor10/real-estate-office/pull/21
+- main merge commit: `c33affbc50bd557c6d151ff7556c92b48dab5e5f`.
+- PR head Actions [#50709857865](https://github.com/useformotor10/real-estate-office/actions/runs/50709857865): build/database-rls 모두 success. Node 64/64, Chromium E2E 14/14, Vite production build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrent idempotency/CAS/mutation probe 모두 통과.
+- `src/repositories/atomicListingRpcRepository.js`에 vendor-neutral repository orchestration 추가. 주입된 `client.rpc()`와 office-scoped `listRows()`로 list/create/update/remove 제공. UI listing_code→DB UUID, expectedVersion, 담당자 표시명→membership UUID, SQL row→domain model 변환을 연결.
+- UI opaque idempotency key는 office-scoped SHA-256 기반 deterministic UUIDv8로 변환해 동일 키 재시도 시 서버 request key를 유지. 모호한 commit/response loss 재시도와 교차 사무소 응답 차단을 합성 fixture로 테스트.
+- 알 수 없는 담당자 표시명은 mutation RPC 호출 전에 거부. client principal/role은 RPC args로 보내지 않으며 DB는 JWT auth.uid() 기준으로 권한을 결정.
+- PR #20은 검증 보완 후 PR #21로 통합 제출되어 중복 PR로 닫음(미병합). PR #21이 최종 구현 및 검증 이력.
+- merge 후 main push Actions #50709962617은 현재 queued 상태. PR head CI 성공과 main push CI는 구분하며, main push 결과 확인 후 이 문서를 추가 갱신한다.
+- 제한: 실제 Supabase SDK/JWT/PostgREST/provider 연결은 하지 않았다. 현재 구현은 주입형 adapter contract이며 UI provider 교체/실제 인증 세션 연동 전 단계. 비용 $0, 합성 데이터, 공개 ubuntu-latest runner 유지.
+- 다음: main push CI 확인 → 실제 연결 없이 mock repository와 adapter 공통 contract parity 테스트 보강 → ledger retention/cleanup policy 설계. 실제 provider 연결은 $0/보안/계정 권한 검토와 사용자 승인 전 보류.
