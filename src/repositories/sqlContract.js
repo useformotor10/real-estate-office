@@ -98,7 +98,8 @@ export function decodeListingFromSql(row, { assignedUserName = '담당자 미지
     owner: assignedUserName,
     assignedUserId: row.assigned_user_id || null,
     createdBy: row.created_by || null,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    version: row.version
   };
 }
 
