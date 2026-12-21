@@ -311,5 +311,5 @@
 - cross-office query/RPC response 차단 테스트 추가. SQL RPC 결과를 읽은 뒤 UI repository contract가 기대하는 listing 배열을 반환.
 - PR #20 초기 CI #50709738555 success(Node 64/64, Chromium 14/14, DB/RLS/atomic RPC 모두 pass). assignee resolver safety check 보완 후 PR #21 head CI [#50709857865](https://github.com/useformotor10/real-estate-office/actions/runs/50709857865) 재검증 success: Node 64/64, Chromium 14/14, Vite build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrency/CAS/mutation probe pass.
 - PR #21 squash merge 완료. main merge commit `c33affbc50bd557c6d151ff7556c92b48dab5e5f`. PR #20은 중복 검증 PR로 닫았고 merge하지 않음.
-- main push Actions #50709962617은 문서 작성 시 queued. PR head success를 main push success로 간주하지 않고 완료 후 별도 기록한다.
+- main push Actions [#50709962617](https://github.com/useformotor10/real-estate-office/actions/runs/50709962617) 최종 success: Node 64/64, Chromium E2E 14/14, Vite production build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrency/CAS/mutation probe 모두 통과.
 - 실제 Supabase/JWT/PostgREST/provider/실고객 데이터 미사용. $0, 합성 fixture, 공개 standard runner만 사용.
