@@ -211,3 +211,13 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - authenticated direct INSERT/UPDATE/DELETE on public.listings 권한을 revoke하여 idempotency wrapper 우회 쓰기를 차단. SELECT는 RLS 보호 아래 유지.
 - PR #16 merge commit: `4dbcf1d44a375555b311df374123583f1e8b3f6f`. PR Actions [#50620436378](https://github.com/useformotor10/real-estate-office/actions/runs/50620436378) 성공: Node 58/58, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, atomic RPC 12 시나리오, 동시 idempotency, version CAS, mutation probe/rollback PASS.
 - 실제 Supabase 프로젝트/JWT/PostgREST/provider/external API 연결은 없음. CI 전용 Auth shim + 합성 데이터 + ephemeral PostgreSQL 16 + 공개 ubuntu-latest만 사용. 실서비스 adapter 완료로 간주하지 않는다.
+
+
+## 2026-12-21 — RPC adapter 계약 main 반영 (PR #19)
+- PR #19 squash merge 완료: https://github.com/useformotor10/real-estate-office/pull/19
+- main merge commit: `df81975476b15c0c623a936f5c3ce97bdd7ae700`.
+- CI run [#50627697169](https://github.com/useformotor10/real-estate-office/actions/runs/50627697169): PR head에서 build/database-rls 두 job 모두 success. Node/Chromium/build 단계와 PostgreSQL migration/RLS/invitation/atomic RPC/concurrency/CAS/mutation-probe 단계가 모두 성공.
+- `src/repositories/atomicListingRpcContract.js`에 create/update/delete RPC request serializer 및 operation별 result decoder 추가. UI 필드→SQL JSONB 매핑, UUID/version 검증, client actor identity 미전달을 계약 테스트로 고정.
+- 검증은 PR head의 CI 결과이며 merge 후 main push run은 별도 확인 대상. PR merge 자체가 실제 Supabase 통합 완료를 의미하지 않는다.
+- 다음 구현 단위: 실제 provider 연결 없이 mock repository와 atomic RPC serializer 사이의 adapter orchestration/재시도 계약을 합성 fixture로 검증하고, server result를 기존 listing domain 모델로 변환하는 경계 테스트를 보강한다.
+- 실제 Supabase Auth/JWT/PostgREST/provider 연결은 $0·보안·계정 권한 검토 및 명시적 사용자 승인 전 계속 보류. ledger retention/cleanup도 운영 연결 전 결정 필요.
