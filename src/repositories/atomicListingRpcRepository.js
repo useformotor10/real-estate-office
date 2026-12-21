@@ -99,6 +99,9 @@ export function createAtomicListingRpcRepository({
       if (Object.hasOwn(patch, 'owner')) {
         if (typeof resolveAssigneeId !== 'function') fail('ASSIGNEE_RESOLVER_REQUIRED', '담당자 표시명을 사무소 구성원 UUID로 변환해야 합니다.');
         patch.assignedUserId = await resolveAssigneeId(patch.owner, officeId);
+        if (patch.owner && patch.owner !== '담당자 미지정' && !patch.assignedUserId) {
+          fail('ASSIGNEE_NOT_FOUND', '선택한 담당자를 현재 사무소 구성원 UUID로 확인할 수 없습니다.');
+        }
         delete patch.owner;
       }
       delete patch.version;
