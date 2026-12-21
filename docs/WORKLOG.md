@@ -289,3 +289,14 @@
 - PR #16 squash merge 완료. Merge commit `4dbcf1d44a375555b311df374123583f1e8b3f6f`. 최신 main push Actions #50620581519는 docs PR 반영 후 최종 재확인한다.
 - 남은 위험/차단: 실제 Supabase Auth/JWT/auth.uid() transport, provider/PostgREST adapter, end-to-end app repository integration은 미구현. Ledger retention/cleanup policy도 미정이며 무기한 보존 시 테이블 증가 위험이 있다.
 - 실제 Supabase project/JWT/PostgREST/external API 연결 없음. 합성 data, $0, public ubuntu-latest standard runner only. no Larger runner, local/user PC access, or external contact.
+
+
+## 2026-12-21 — Atomic listing RPC adapter contract (PR #19)
+- 작업 시작 전 main/PR #19/SQL migration/CI workflow/STATUS/WORKLOG 및 이슈 #1을 재확인.
+- `src/repositories/atomicListingRpcContract.js` 추가: create/update/delete procedure 이름과 named args 직렬화, UI status/deal→SQL 값 매핑, office/request/listing UUID 및 expectedVersion 검증, client actor/created_by 미전달, operation별 JSONB result decoder.
+- `tests/server-contract.test.js`에 RPC signature/argument, actor identity 경계, invalid key/version/field/status, result operation/deletion shape 테스트 추가.
+- PR #19 Actions [#50627697169](https://github.com/useformotor10/real-estate-office/actions/runs/50627697169): build와 database-rls 모두 success. database-rls에서 RLS, invitation RPC, adapter SQL contract, legacy migration, atomic RPC authorization/idempotency/rollback, concurrent same-key serialization, CAS, mutation probe 단계 모두 success. build에서 npm test, production build, Chromium E2E 단계 모두 success.
+- PR #19 squash merge 완료. main merge commit `df81975476b15c0c623a936f5c3ce97bdd7ae700`.
+- 검증 한계: 위 Actions는 PR head SHA `791b2c83ebbdef5e44b88281a7eab332cd7e5c00`의 성공 결과. merge 후 main push run은 현재 조회되지 않아 main push CI 성공으로 별도 주장하지 않는다.
+- 실제 Supabase project/Auth/JWT/PostgREST/provider transport 및 실고객 데이터는 사용하지 않음. $0, 합성 fixture, 공개 ubuntu-latest 표준 runner 정책 유지.
+- 후속: serializer를 listing repository adapter orchestration과 연결하는 순수 계약 계층(요청 키 안정성, payload hash 충돌 경계, network failure retry semantics, server row→domain decode)을 합성 fixture로 추가. 이후 ledger retention policy 설계. 실제 provider 연결은 사용자 승인 전 금지.
