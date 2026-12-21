@@ -300,3 +300,16 @@
 - 검증 한계: 위 Actions는 PR head SHA `791b2c83ebbdef5e44b88281a7eab332cd7e5c00`의 성공 결과. merge 후 main push run은 현재 조회되지 않아 main push CI 성공으로 별도 주장하지 않는다.
 - 실제 Supabase project/Auth/JWT/PostgREST/provider transport 및 실고객 데이터는 사용하지 않음. $0, 합성 fixture, 공개 ubuntu-latest 표준 runner 정책 유지.
 - 후속: serializer를 listing repository adapter orchestration과 연결하는 순수 계약 계층(요청 키 안정성, payload hash 충돌 경계, network failure retry semantics, server row→domain decode)을 합성 fixture로 추가. 이후 ledger retention policy 설계. 실제 provider 연결은 사용자 승인 전 금지.
+
+
+## 2026-12-21 — Atomic SQL RPC Repository adapter orchestration (PR #20/#21)
+- PR #19 serializer 이후 기존 listing repository method contract와 SQL RPC 간 vendor-neutral orchestration 구현.
+- `src/repositories/atomicListingRpcRepository.js`: injected RPC client + office-scoped row reader 기반 list/create/update/remove. Supabase SDK import/네트워크 세션 구현은 없음.
+- UI public listing_code를 raw SQL row의 DB UUID로 resolve하고 expectedVersion을 RPC에 전달. SQL decoder가 listing_code, serverId, status/deal, assignee, version을 UI domain model로 복원.
+- 담당자 표시명→membership UUID resolver를 주입하도록 하고, 알 수 없는 담당자 이름은 mutation 전에 거부. principal/role은 client args로 전달하지 않음.
+- 기존 UI의 opaque idempotency key를 office-scoped SHA-256 deterministic UUIDv8로 정규화. response loss 후 동일 key 재시도에서 같은 server request key가 유지되는 합성 시나리오 검증.
+- cross-office query/RPC response 차단 테스트 추가. SQL RPC 결과를 읽은 뒤 UI repository contract가 기대하는 listing 배열을 반환.
+- PR #20 초기 CI #50709738555 success(Node 64/64, Chromium 14/14, DB/RLS/atomic RPC 모두 pass). assignee resolver safety check 보완 후 PR #21 head CI [#50709857865](https://github.com/useformotor10/real-estate-office/actions/runs/50709857865) 재검증 success: Node 64/64, Chromium 14/14, Vite build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrency/CAS/mutation probe pass.
+- PR #21 squash merge 완료. main merge commit `c33affbc50bd557c6d151ff7556c92b48dab5e5f`. PR #20은 중복 검증 PR로 닫았고 merge하지 않음.
+- main push Actions #50709962617은 문서 작성 시 queued. PR head success를 main push success로 간주하지 않고 완료 후 별도 기록한다.
+- 실제 Supabase/JWT/PostgREST/provider/실고객 데이터 미사용. $0, 합성 fixture, 공개 standard runner만 사용.
