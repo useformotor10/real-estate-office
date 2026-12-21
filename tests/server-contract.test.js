@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildAtomicListingRpcCall, decodeAtomicListingRpcResult } from '../src/repositories/atomicListingRpcContract.js';
+import { createAtomicListingRpcRepository, toAtomicRequestUuid } from '../src/repositories/atomicListingRpcRepository.js';
 import {
   AUTH_RPC_CONTRACT, LISTING_STATUS_TO_SQL, LISTING_STATUS_FROM_SQL,
   DEAL_TYPE_TO_SQL, encodeListingForSql, decodeListingFromSql,
@@ -225,4 +226,129 @@ test('atomic RPC result decoder enforces operation and deletion shape', () => {
   assert.deepEqual(decodeAtomicListingRpcResult({ operation: 'delete', deleted: true, listing: row }, 'delete'), { deleted: true, listing: row });
   assert.throws(() => decodeAtomicListingRpcResult({ operation: 'update', listing: row }, 'create'), { code: 'RPC_OPERATION_MISMATCH' });
   assert.throws(() => decodeAtomicListingRpcResult({ operation: 'delete', deleted: false, listing: row }, 'delete'), { code: 'INVALID_RPC_RESULT' });
+});
+
+
+test('atomic repository adapter maps SQL rows, public listing codes, assignee UUIDs and versions', async () => {
+  const officeId = '10000000-0000-4000-8000-000000000010';
+  const dbId = '10000000-0000-4000-8000-000000000020';
+  const actorId = '10000000-0000-4000-8000-000000000030';
+  const rows = [];
+  const calls = [];
+  const client = {
+    async rpc(procedure, args) {
+      calls.push({ procedure, args });
+      if (procedure === 'create_listing_idempotent') {
+        const listing = {
+          id: dbId, office_id: officeId, listing_code: args.p_listing.listing_code,
+          title: args.p_listing.title, property_type: args.p_listing.property_type,
+          deal_type: args.p_listing.deal_type, price_text: args.p_listing.price_text,
+          address_text: args.p_listing.address_text, status: args.p_listing.status,
+          assigned_user_id: args.p_listing.assigned_user_id, created_by: actorId,
+          updated_at: '2026-12-21T00:00:00Z', version: 1
+        };
+        rows.unshift(listing);
+        return { data: { operation: 'create', listing }, error: null };
+      }
+      if (procedure === 'update_listing_idempotent') {
+        const current = rows.find((row) => row.id === args.p_listing_id);
+        Object.assign(current, args.p_patch, { version: current.version + 1 });
+        return { data: { operation: 'update', listing: current }, error: null };
+      }
+      if (procedure === 'delete_listing_idempotent') {
+        const current = rows.find((row) => row.id === args.p_listing_id);
+        rows.splice(rows.indexOf(current), 1);
+        return { data: { operation: 'delete', deleted: true, listing: current }, error: null };
+      }
+      throw new Error('unexpected procedure');
+    }
+  };
+  const repository = createAtomicListingRpcRepository({
+    client,
+    listRows: async (scope) => rows.filter((row) => row.office_id === scope).map((row) => structuredClone(row)),
+    resolveAssigneeName: () => '합성 담당자',
+    resolveAssigneeId: (name) => name === '새 담당자' ? actorId : null
+  });
+
+  const created = await repository.create(officeId, {
+    id: 'RO-SYN-10', title: '합성 아파트', type: '아파트', deal: '매매',
+    price: '5억', address: '합성시', status: '검토중', assignedUserId: actorId
+  }, { idempotencyKey: 'ui-create-operation-10' });
+  assert.equal(created[0].id, 'RO-SYN-10');
+  assert.equal(created[0].serverId, dbId);
+  assert.equal(created[0].version, 1);
+  assert.equal(calls[0].procedure, 'create_listing_idempotent');
+  assert.match(calls[0].args.p_request_key, UUID_PATTERN);
+  assert.equal('actor_user_id' in calls[0].args, false);
+  assert.equal('created_by' in calls[0].args.p_listing, false);
+
+  const updated = await repository.update(officeId, 'RO-SYN-10', { price: '5억 2천', owner: '새 담당자' }, {
+    expectedVersion: 1, idempotencyKey: 'ui-update-operation-10'
+  });
+  assert.equal(updated[0].price, '5억 2천');
+  assert.equal(updated[0].version, 2);
+  assert.equal(calls[1].args.p_listing_id, dbId);
+  assert.equal(calls[1].args.p_expected_version, 1);
+  assert.equal(calls[1].args.p_patch.assigned_user_id, actorId);
+  assert.equal('owner' in calls[1].args.p_patch, false);
+
+  const removed = await repository.remove(officeId, 'RO-SYN-10', {
+    expectedVersion: 2, idempotencyKey: 'ui-delete-operation-10'
+  });
+  assert.deepEqual(removed, []);
+  assert.equal(calls[2].args.p_listing_id, dbId);
+  assert.equal(calls[2].args.p_expected_version, 2);
+});
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+test('atomic request key conversion is stable, office-scoped and valid UUIDv8', async () => {
+  const officeA = '10000000-0000-4000-8000-000000000010';
+  const officeB = '10000000-0000-4000-8000-000000000011';
+  const first = await toAtomicRequestUuid(officeA, 'ui-retry-key');
+  const retry = await toAtomicRequestUuid(officeA, 'ui-retry-key');
+  const otherOffice = await toAtomicRequestUuid(officeB, 'ui-retry-key');
+  assert.equal(first, retry);
+  assert.notEqual(first, otherOffice);
+  assert.match(first, UUID_PATTERN);
+  const existing = '10000000-0000-4000-8000-000000000099';
+  assert.equal(await toAtomicRequestUuid(officeA, existing), existing);
+});
+
+test('atomic repository preserves retry key after ambiguous commit and rejects cross-office read results', async () => {
+  const officeId = '10000000-0000-4000-8000-000000000010';
+  const dbId = '10000000-0000-4000-8000-000000000020';
+  const actorId = '10000000-0000-4000-8000-000000000030';
+  const rows = [];
+  const requestKeys = [];
+  let firstAttempt = true;
+  const committed = {
+    id: dbId, office_id: officeId, listing_code: 'RO-RETRY-01', title: '재시도 매물',
+    property_type: '아파트', deal_type: 'sale', price_text: '3억', address_text: '합성시',
+    status: 'review', assigned_user_id: actorId, created_by: actorId, version: 1
+  };
+  const repository = createAtomicListingRpcRepository({
+    client: {
+      async rpc(_procedure, args) {
+        requestKeys.push(args.p_request_key);
+        if (firstAttempt) {
+          firstAttempt = false;
+          rows.push(structuredClone(committed)); // database commit happened, response was lost
+          return { data: null, error: Object.assign(new Error('synthetic response loss'), { code: 'NETWORK_ERROR' }) };
+        }
+        return { data: { operation: 'create', listing: committed }, error: null }; // server idempotency replay
+      }
+    },
+    listRows: async (scope) => rows.filter((row) => row.office_id === scope),
+  });
+  const input = { id: 'RO-RETRY-01', title: '재시도 매물', type: '아파트', deal: '매매', status: '검토중', assignedUserId: actorId };
+  await assert.rejects(repository.create(officeId, input, { idempotencyKey: 'same-after-timeout' }), { code: 'NETWORK_ERROR' });
+  const retried = await repository.create(officeId, input, { idempotencyKey: 'same-after-timeout' });
+  assert.equal(retried.length, 1);
+  assert.equal(requestKeys[0], requestKeys[1]);
+  const unsafe = createAtomicListingRpcRepository({
+    client: { rpc: async () => ({ data: null, error: null }) },
+    listRows: async () => [{ ...committed, office_id: '10000000-0000-4000-8000-000000000099' }]
+  });
+  await assert.rejects(unsafe.list(officeId), { code: 'CROSS_OFFICE_RESULT' });
 });
