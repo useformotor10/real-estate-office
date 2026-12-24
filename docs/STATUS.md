@@ -21,7 +21,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 |---|---|---|
 | React + Vite 기본 앱 | 부분 완료 | 초기 UI, CI 빌드 성공 |
 | 매물 목록/검색/필터 | 브라우저 E2E 검증 완료 | 매물명·ID·주소·담당자 검색, 상태 필터 및 조합 검색을 Chromium에서 검증 |
-| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 64개 Node 테스트 + 14개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
+| 매물 등록/수정/삭제/상태 변경 | 브라우저 E2E 검증 완료 | 66개 Node 테스트 + 14개 Chromium E2E 통과. localStorage 복원/쓰기 실패 및 모바일 매물 조작/키보드 접근성 확인 |
 | 모바일/PC 레이아웃 | 모바일 Chromium E2E 검증 완료 | 390×844 viewport에서 목록 가로 스크롤, 조회, 상태 변경, 키보드 수정/삭제 및 접근성 이름 검증. 실기기 검증은 별도 |
 | 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
@@ -43,7 +43,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- Node 테스트 64개: GitHub Actions `npm test` 성공(최신 PR #21 CI). 등록·수정·삭제·상태 변경·검색·필터·입력 검증 및 불변성 포함.
+- Node 테스트 66개: GitHub Actions PR #22에서 `npm test` 성공. 기존 매물/Auth/SQL 계약 테스트와 Mock/Atomic Repository 공통 CRUD·idempotency·version parity 테스트 포함.
 - Playwright 1.66.0 + Chromium 브라우저 E2E 14개: 전체 매물 업무 흐름, 공백 입력 검증, localStorage 쓰기 실패 경고 및 미저장 변경 복원 방지 확인. 성공한 저장 데이터의 새로고침 복원도 검증.
 - 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
@@ -234,3 +234,14 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - merge 후 main push Actions [#50709962617](https://github.com/useformotor10/real-estate-office/actions/runs/50709962617)도 build/database-rls 모두 success. Node 64/64, Chromium E2E 14/14, Vite production build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrency/CAS/mutation probe 모두 통과.
 - 제한: 실제 Supabase SDK/JWT/PostgREST/provider 연결은 하지 않았다. 현재 구현은 주입형 adapter contract이며 UI provider 교체/실제 인증 세션 연동 전 단계. 비용 $0, 합성 데이터, 공개 ubuntu-latest runner 유지.
 - 다음: main push CI 확인 → 실제 연결 없이 mock repository와 adapter 공통 contract parity 테스트 보강 → ledger retention/cleanup policy 설계. 실제 provider 연결은 $0/보안/계정 권한 검토와 사용자 승인 전 보류.
+
+
+## 2026-12-24 — Mock/Atomic Repository 공통 계약 검증 (PR #22)
+- [x] `tests/repository-parity.test.js`에 공통 listing contract 시나리오를 한 번 정의하고 Mock RPC Repository와 Atomic SQL RPC Repository 양쪽에 동일 실행.
+- [x] 공통 수용 기준: list/create/update/remove collection 결과, 동일 create key 재전송 중복 방지, key/payload mismatch 충돌, 동일 update replay 시 version 1회 증가, stale expectedVersion 충돌, delete 후 조회에서 제거.
+- [x] Atomic fixture는 RPC wire/ledger 계약만 모사하는 합성 contract simulator. PostgreSQL 실제 함수 동작은 기존 database-rls job의 migration/atomic RPC/concurrency/CAS 테스트가 별도로 검증.
+- [x] PR #22 squash merge: https://github.com/useformotor10/real-estate-office/pull/22. merge commit: `1c3aed1c0a7a0f475933b0d03db4e7f9eff637e1`.
+- [x] PR Actions [#51547794645](https://github.com/useformotor10/real-estate-office/actions/runs/51547794645): build/database-rls 모두 success. Node 66/66, production build, Chromium E2E 14/14, PostgreSQL RLS/invitation/migration/atomic RPC/rollback/concurrent idempotency/CAS/mutation probe 성공.
+- 검증 범위 한계: 공통 parity fixture는 provider transport, 실제 JWT/Auth/PostgREST, Supabase 운영 인스턴스를 검증하지 않는다. DB CI도 임시 PostgreSQL + synthetic Auth shim 환경이다.
+- 실제 Supabase 연결/실고객 데이터 미사용. $0, 공개 GitHub Actions 표준 runner 및 합성 데이터 정책 유지.
+- 다음 우선순위: private idempotency ledger의 보존기간·정리 정책을 중복 방지 보장기간과 함께 설계하고 SQL/운영 runbook 테스트를 추가한다. 실제 provider 연결은 비용·보안·계정 권한 검토 및 사용자 승인 전 보류.
