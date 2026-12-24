@@ -48,7 +48,7 @@ function createAtomicContractFixture() {
           return { data: null, error: error('DUPLICATE_ID', '중복 매물 코드') };
         }
         const row = {
-          id: SERVER_LISTING + '-' + String(++nextId).padStart(4, '0'),
+          id: SERVER_LISTING,
           office_id: officeId,
           listing_code: input.listing_code,
           title: input.title,
