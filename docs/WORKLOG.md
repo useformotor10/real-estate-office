@@ -313,3 +313,15 @@
 - PR #21 squash merge 완료. main merge commit `c33affbc50bd557c6d151ff7556c92b48dab5e5f`. PR #20은 중복 검증 PR로 닫았고 merge하지 않음.
 - main push Actions [#50709962617](https://github.com/useformotor10/real-estate-office/actions/runs/50709962617) 최종 success: Node 64/64, Chromium E2E 14/14, Vite production build, PostgreSQL RLS/invitation/atomic RPC/rollback/concurrency/CAS/mutation probe 모두 통과.
 - 실제 Supabase/JWT/PostgREST/provider/실고객 데이터 미사용. $0, 합성 fixture, 공개 standard runner만 사용.
+
+
+## 2026-12-24 — Mock/Atomic Repository shared contract parity (PR #22)
+- 시작 전 최신 main `22c3086ceaaffec4c6d266c5a55df3515df6df00`, AGENTS.md, CONVERSATION-PROTOCOL.md, STATUS/WORKLOG, repository implementations, existing tests, open P1 issue #1을 확인.
+- `tests/repository-parity.test.js` 추가. 동일 시나리오 함수가 mock-rpc 및 atomic-sql-rpc 구현에 동일 적용되도록 작성.
+- 검증: list/create/update/remove collection 계약, 동일 create key replay의 단일 row 보장, payload mismatch idempotency 충돌, 동일 update replay의 version 중복 증가 방지, stale version conflict, delete 후 list에서 제거.
+- Atomic RPC fixture는 serializer/response/ledger orchestration의 synthetic contract simulator로 한정. 실제 PostgreSQL/RLS/atomic mutation 동작은 별도 database-rls job에서 계속 검증.
+- PR #22: https://github.com/useformotor10/real-estate-office/pull/22. squash merge commit `1c3aed1c0a7a0f475933b0d03db4e7f9eff637e1`.
+- PR Actions [#51547794645](https://github.com/useformotor10/real-estate-office/actions/runs/51547794645): build/database-rls success. Node 66/66, Vite production build, Chromium E2E 14/14, PostgreSQL RLS 13, invitation/authorization RPC 13, migration assertions, atomic RPC authorization/idempotency/rollback, concurrent same-key serialization, CAS, mutation probe all success.
+- 제한: PR CI는 실제 Supabase Auth/JWT/PostgREST/provider transport나 실제 project를 검증하지 않음. 임시 PostgreSQL 16 + synthetic Auth shim, 합성 데이터만 사용.
+- docs/STATUS.md, docs/WORKLOG.md, public/status.html, Issue #1에 결과 반영.
+- 후속: idempotency ledger retention/cleanup policy 및 중복 방지 보장기간을 설계·테스트. 실제 provider 연결은 명시적 승인 전 금지.
