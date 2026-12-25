@@ -1,8 +1,20 @@
+
+
 # REAL OFFICE 진행 상황
 
-> 기준일: 2026-12-25  
+> 기준일: 2026-12-26  
 > 저장소: useformotor10/real-estate-office · Public  
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
+
+## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
+- 기준 main: `5cd4c26e056ebd9852123475c9405685d70fd085` (PR #23 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
+- 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
+- 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
+- 구현 완료(PR #25 검증): 고객 등록/검색, 사무소별 localStorage 분리, 고객별 상담 기록 및 후속 연락 예정일, Node/Playwright 테스트, GitHub Pages 자동 배포 workflow.
+- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL은 Actions 배포와 외부 접근 확인 전 미확정.
+- PR #25 head `4caefadcbef92b3ace485cf81376b365bf1c565b` Actions #51864707177: Node 70/70, Vite build, Chromium E2E 15/15, PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe 모두 success. PR은 merge 전, Pages 배포는 main 반영 후 실행 예정.
+- 다음 우선순위: PR CI 실행/수정 → main merge → Pages 배포 성공 확인 → 앱 URL 접속 검증 → 고객·상담 업무 흐름 추가 개선.
 
 ## 현재 단계
 **POC / 제품 기반 구축 — 무료 테스트 가능한 업무 흐름과 데이터 격리 기반을 만드는 단계**
@@ -56,11 +68,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 배포: 실제 공개 URL 미확인.
 - 실고객 데이터 운영: 금지 상태 유지.
 
-## 다음 우선순위
-1. SQL atomic listing RPC는 CI 검증 완료. 실제 Supabase Auth/JWT transport와 provider adapter 구현·검증은 계정/비용/보안 검토 및 사용자 승인 전 보류.
-2. idempotency ledger 보존 기간과 안전한 정리 정책 설계. 운영 시 보존기간이 중복 방지 보장 기간을 약화시키지 않도록 결정 필요.
-3. 실제 서버 저장/다중 기기 동기화 연결 전, SQL RPC payload와 UI repository contract를 연결하는 adapter contract를 합성 fixture로 추가 검증.
-4. 고객/상담·광고 이력, 실기기 접근성, 무료 배포 검토(이슈 #2).
+## 다음 우선순위 (POC 우선)
+1. [진행] 실제 앱 GitHub Pages 무료 배포 및 URL 접근 확인 (Issue #24; Pages workflow 성공 전까지 미배포).
+2. [진행] 고객 등록/검색, 고객별 상담 이력과 후속 연락 예정일의 실제 업무 흐름 검증.
+3. [후속] 광고 상태/이력과 매물-고객 연결, 모바일 실기기 사용성 개선.
+4. [서비스 전환 단계] 실제 Auth/JWT/provider, 서버 저장/다중 기기 동기화, ledger retention/cleanup 정책. POC 완료 전 신규 운영 보안 확장은 동결하되 기존 RLS/SQL CI는 유지.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
