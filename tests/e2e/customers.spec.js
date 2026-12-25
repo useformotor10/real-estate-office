@@ -25,7 +25,7 @@ test('고객 등록 → 검색 → 상담 기록 → 후속 연락 일정 저장
   await expect(page.getByRole('button', { name: /E2E 합성 고객/ })).toBeVisible();
   await page.getByLabel('고객 검색').fill('0099');
   await expect(page.getByRole('button', { name: /E2E 합성 고객/ })).toBeVisible();
-  await page.getByRole('button', { name: '상담 기록' }).click();
+  await page.getByRole('button', { name: '상담 기록', exact: true }).click();
   const consultationDialog = page.getByRole('dialog');
   await consultationDialog.getByLabel('고객').selectOption({ label: 'E2E 합성 고객' });
   await consultationDialog.getByLabel('상담 방법').selectOption('전화');
