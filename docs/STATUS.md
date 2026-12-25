@@ -7,13 +7,13 @@
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
 ## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
-- 기준 main: `5cd4c26e056ebd9852123475c9405685d70fd085` (PR #23 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 기준 main: `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
 - 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
 - 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
 - 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
 - 구현 완료(PR #25 검증): 고객 등록/검색, 사무소별 localStorage 분리, 고객별 상담 기록 및 후속 연락 예정일, Node/Playwright 테스트, GitHub Pages 자동 배포 workflow.
-- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL 미확정. Pages site 미활성화로 첫 배포 실패, enablement 자동 활성화도 GitHub 통합 권한 부족(Resource not accessible by integration)으로 실패. 사용자 1회 설정 필요: Settings → Pages → Build and deployment → Source = GitHub Actions.
-- PR #25 head `4caefadcbef92b3ace485cf81376b365bf1c565b` Actions #51864707177: Node 70/70, Vite build, Chromium E2E 15/15, PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe 모두 success. PR은 merge 전, Pages 배포는 main 반영 후 실행 예정.
+- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL 미확정. PR #25 고객/상담 POC 기능 및 PR #26/27 배포 workflow·차단 문서 main 반영 완료. main CI #51865482358 success. Pages deploy #51865482354는 GitHub 통합의 Pages site 생성 권한 부족(Resource not accessible by integration)으로 configure-pages 단계 실패. 사용자 1회 설정: Settings → Pages → Build and deployment → Source = GitHub Actions. 사용자 1회 설정 필요: Settings → Pages → Build and deployment → Source = GitHub Actions.
+- PR #25 merge 후 main CI #51865009851 및 최종 main CI #51865482358 success. PR #25: Node 70/70, Chromium E2E 15/15, Vite build, PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe success. Pages 배포는 GitHub 저장소 설정 권한으로 차단.
 - 다음 우선순위: PR CI 실행/수정 → main merge → Pages 배포 성공 확인 → 앱 URL 접속 검증 → 고객·상담 업무 흐름 추가 개선.
 
 ## 현재 단계
