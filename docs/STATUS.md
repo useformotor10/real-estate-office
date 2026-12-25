@@ -12,7 +12,7 @@
 - 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
 - 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
 - 구현 완료(PR #25 검증): 고객 등록/검색, 사무소별 localStorage 분리, 고객별 상담 기록 및 후속 연락 예정일, Node/Playwright 테스트, GitHub Pages 자동 배포 workflow.
-- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL은 GitHub Pages 활성화 설정 문제로 첫 배포가 실패해 미확정. enablement 자동 활성화를 보완 중.
+- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL 미확정. Pages site 미활성화로 첫 배포 실패, enablement 자동 활성화도 GitHub 통합 권한 부족(Resource not accessible by integration)으로 실패. 사용자 1회 설정 필요: Settings → Pages → Build and deployment → Source = GitHub Actions.
 - PR #25 head `4caefadcbef92b3ace485cf81376b365bf1c565b` Actions #51864707177: Node 70/70, Vite build, Chromium E2E 15/15, PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe 모두 success. PR은 merge 전, Pages 배포는 main 반영 후 실행 예정.
 - 다음 우선순위: PR CI 실행/수정 → main merge → Pages 배포 성공 확인 → 앱 URL 접속 검증 → 고객·상담 업무 흐름 추가 개선.
 
