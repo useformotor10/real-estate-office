@@ -13,7 +13,7 @@ export default function CustomerListingLinks({ officeId, listings }) {
   useEffect(() => {
     try {
       const customerData = JSON.parse(localStorage.getItem(customerStorageKey(officeId)) || 'null');
-      setCustomers(Array.isArray(customerData?.customers) ? customerData.customers : []);
+      setCustomers(Array.isArray(customerData?.customers) ? customerData.customers : [\n        { id: 'demo-customer-1', name: '테스트 고객 A' },\n        { id: 'demo-customer-2', name: '테스트 고객 B' }\n      ]);
       const saved = JSON.parse(localStorage.getItem(customerListingLinksKey(officeId)) || '[]');
       setLinks(Array.isArray(saved) ? saved : []);
     } catch { setError('저장된 연결 정보를 읽지 못했습니다.'); }
