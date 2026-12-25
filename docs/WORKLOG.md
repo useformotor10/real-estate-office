@@ -341,3 +341,17 @@
 - 이번 변경: AGENTS.md 및 CONVERSATION-PROTOCOL.md에 실제 버튼별 동작/순서/미배포 fallback/매 대화 세션 기록 규칙을 명시하고, STATUS.md 및 public/status.html에 감사 결과를 반영한다.
 - 검증 범위: GitHub main 문서·최근 커밋·열린 이슈를 확인. 앱 배포, ChatGPT 버튼의 플랫폼 실행, 신규 CI 실행은 검증하지 않았다.
 - 다음: PR 검토/병합 후 main 최신 상태와 CI를 확인하고, 이후 매 프로젝트 응답마다 네 버튼과 WORKLOG 기록을 적용한다.
+
+
+## 2026-12-26 — POC 우선 전환, 고객·상담 흐름 및 앱 배포 작업
+- 사용자 요청: 재귀개선 모방을 상시 적용하고, POC 완성보다 보안 작업이 선행되어 지연되는 문제를 바로잡는다. 기존 RLS/SQL CI는 유지하고 신규 운영 보안 확장은 동결하며 실제 앱 무료 배포와 고객·상담 흐름을 우선한다.
+- 시작 시점 확인: latest main `5cd4c26e056ebd9852123475c9405685d70fd085` (2026-12-25, PR #23 merge); 열린 이슈 #1(사무소 공유 데이터/접근통제), #2(상황판 배포), #24(이번 작업에서 신규 생성); 열린 PR 없음.
+- 운영 문서 검토: AGENTS.md, docs/CONVERSATION-PROTOCOL.md, docs/STATUS.md, docs/DECISIONS.md, docs/WORKLOG.md, docs/RESEARCH-BASELINE.md, README.md, package.json, CI workflow 및 앱 라우팅/기존 E2E를 확인했다.
+- 우선순위 결정: 운영급 신규 보안 확장은 POC 단계에서 동결한다. 기존 PostgreSQL 16/RLS/초대/atomic SQL RPC/동시성 CI와 기존 회귀 테스트는 유지한다. 실제 Auth/JWT/PostgREST/서버 저장/ledger retention은 실서비스 전환 단계로 이동한다.
+- 새 Issue #24 생성: 실제 앱 POC 무료 배포 및 고객·상담 업무 흐름. 기존 Issue #2(상황판 배포)와 목적/완료 기준을 분리했다.
+- 코드 변경: 사무소별 localStorage namespace를 사용하는 합성 고객 등록/검색/목록 및 고객별 상담 기록/후속 연락일 UI 추가. 고객명/유형/상담내용 검증과 검색·상담 도메인 테스트 추가. 사무소 전환 시 workspace state remount를 적용해 이전 사무소 UI state가 남지 않도록 했다.
+- E2E 추가: 고객 등록 → 연락처 검색 → 상담 기록 → 후속 연락 예정일 → 새로고침/재로그인 후 복원 흐름을 Playwright에 추가.
+- 무료 배포 구성: GitHub Pages Actions workflow 추가, 저장소 경로 base를 빌드 인자로 분리해 기존 CI의 root preview 경로를 깨뜨리지 않도록 구성. Pages configure-pages, artifact upload, deploy-pages 사용. 배포 URL은 실제 workflow 성공/접근 확인 전까지 미배포로 표시한다.
+- 제약: $0, 합성 데이터, 사용자 PC/로컬 접근 없음, 외부인 연락 없음, 실제 고객정보/실제 발송/외부 API/실제 Supabase 연결 없음.
+- 현재 검증 상태: 작업 브랜치에서 파일/설정 반영 중. 이 WORKLOG 작성 시점에는 PR CI 및 GitHub Pages 배포 실행 전이므로 테스트 통과/배포 성공을 주장하지 않는다.
+- 다음: PR 생성 후 build/Node/Chromium/PostgreSQL RLS/atomic RPC CI 결과 확인, 실패 수정, main merge 후 Pages workflow 성공 및 실제 공개 URL HTTP 확인. #2 상황판 배포와 앱 #24 배포는 계속 분리한다.
