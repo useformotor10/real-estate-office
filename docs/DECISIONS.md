@@ -131,3 +131,13 @@
 - **검증:** PR Actions #50620436378 — Node 58/58, Chromium 14/14, Vite build, RLS 13/13, invitation RPC 13/13, atomic RPC 12 assertions, concurrent same-key two-session test, version CAS, mutation probe/rollback PASS. Merge commit 4dbcf1d44a375555b311df374123583f1e8b3f6f.
 - **영향/미해결:** actual Supabase Auth/JWT/PostgREST/browser provider 연결은 하지 않았다. Ledger retention/cleanup 정책이 없어 무기한 보존 시 저장소 증가 위험이 있다. 실제 provider 활성화 전 payload contract, retention, Auth transport를 별도 검증한다.
 - **비용/보안:** 합성 데이터, ephemeral PostgreSQL, 공개 ubuntu-latest standard runner, $0. 실제 Supabase/JWT/PostgREST/external API, Larger runner, 사용자 PC/로컬 접근, 외부 연락은 없음.
+
+
+## 2026-12-26 — POC 우선 전환 및 운영 보안 확장 동결
+- **상태:** 채택
+- **맥락:** 고객에게 실제로 보여줄 수 있는 앱 POC와 고객·상담 업무 흐름이 미완성인 상태에서 운영급 Auth/JWT/provider 및 ledger 운영 정책이 선행되며 제품 검증이 지연될 위험이 커졌다.
+- **결정:** POC 단계에서는 신규 운영 보안 확장을 동결한다. 이미 구현된 PostgreSQL/RLS/SQL CI와 기존 회귀 테스트는 제거하거나 약화하지 않고 유지한다. 개발 우선순위를 실제 앱의 $0 배포, 고객 등록/검색, 고객별 상담 기록/후속 일정, 모바일 업무 흐름으로 전환한다.
+- **경계:** 합성 데이터만 사용하며 실고객 정보, 실제 전화·문자 발송, 외부 API, service_role/비밀키, 실제 Supabase/Auth/JWT/PostgREST 연결은 사용하지 않는다. 로그인 및 고객 저장은 POC mock/localStorage이며 다중 기기 공유·백업·운영 보안을 제공하지 않는다는 사실을 UI에 표시한다.
+- **배포 선택:** 공개 저장소의 GitHub Pages + GitHub Actions를 우선 시도한다. 공개 저장소 표준 runner와 GitHub Pages 무료 제공 범위만 사용하며 과금 가능성이 있으면 중단한다. 실제 URL은 Actions 배포 성공과 HTTP 접근 확인 전까지 미확인으로 취급한다.
+- **분리:** 기존 Issue #2는 public/status.html 상황판 배포 전용으로 유지한다. 앱 자체 배포 및 고객·상담 POC는 Issue #24로 분리한다.
+- **재평가 조건:** 실제 고객정보/실제 업무 운영 또는 서버 공유 저장을 시작하기 전 운영급 인증·권한·백업·개인정보 보호 검토를 재개한다.
