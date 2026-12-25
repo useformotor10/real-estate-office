@@ -345,7 +345,7 @@
 
 ## 2026-12-26 — POC 우선 전환, 고객·상담 흐름 및 앱 배포 작업
 - 사용자 요청: 재귀개선 모방을 상시 적용하고, POC 완성보다 보안 작업이 선행되어 지연되는 문제를 바로잡는다. 기존 RLS/SQL CI는 유지하고 신규 운영 보안 확장은 동결하며 실제 앱 무료 배포와 고객·상담 흐름을 우선한다.
-- 시작 시점 확인: latest main `5cd4c26e056ebd9852123475c9405685d70fd085` (2026-12-25, PR #23 merge); 열린 이슈 #1(사무소 공유 데이터/접근통제), #2(상황판 배포), #24(이번 작업에서 신규 생성); 열린 PR 없음.
+- 시작 시점 확인: latest main `5cd4c26e056ebd9852123475c9405685d70fd085` (2026-12-25, PR #23 merge); 시작 시점 열린 이슈 #1(사무소 공유 데이터/접근통제), #2(상황판 배포); 열린 PR 없음. 작업 중 신규 이슈 #24를 생성했다.
 - 운영 문서 검토: AGENTS.md, docs/CONVERSATION-PROTOCOL.md, docs/STATUS.md, docs/DECISIONS.md, docs/WORKLOG.md, docs/RESEARCH-BASELINE.md, README.md, package.json, CI workflow 및 앱 라우팅/기존 E2E를 확인했다.
 - 우선순위 결정: 운영급 신규 보안 확장은 POC 단계에서 동결한다. 기존 PostgreSQL 16/RLS/초대/atomic SQL RPC/동시성 CI와 기존 회귀 테스트는 유지한다. 실제 Auth/JWT/PostgREST/서버 저장/ledger retention은 실서비스 전환 단계로 이동한다.
 - 새 Issue #24 생성: 실제 앱 POC 무료 배포 및 고객·상담 업무 흐름. 기존 Issue #2(상황판 배포)와 목적/완료 기준을 분리했다.
