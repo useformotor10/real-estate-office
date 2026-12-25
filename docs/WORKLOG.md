@@ -381,3 +381,12 @@
 - 사용자 PC/로컬 접근이나 외부인 연락 없이 가능한 범위는 여기까지다. 실제 공개 URL은 deployment success 및 HTTP 접근 확인 전까지 미배포로 유지한다.
 
 - 대화 운영 프로토콜도 정정: 실제 앱 미배포 시 사이트 접속 버튼은 앱 배포 이슈 #24를 열고, 상황판 배포 이슈 #2와 혼동하지 않도록 명시했다.
+
+
+## 2026-12-26 — 이번 세션 최종 main/배포 상태
+- PR #27 문서 정리 squash merge 완료: `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e`. PR #27 최신 head CI #51865365523 build/database-rls success.
+- 최종 main push CI #51865482358 success: Node/Chromium E2E/production build 및 PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe 전부 success.
+- 최종 Pages deploy run #51865482354는 configure-pages 단계에서 실패. 로그 원인: GitHub App 통합이 Pages site 생성 API에서 `Resource not accessible by integration` 반환. 코드/빌드 실패가 아니라 저장소 설정 권한 차단이며 deploy artifact 단계까지 도달하지 못함.
+- 현재 main SHA `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e`. PR #25(앱 고객/상담 기능), #26(Pages enablement), #27(배포 권한 차단 문서) 모두 merge. 열린 PR 없음.
+- 실제 앱 URL은 미확인/미배포. 사용자가 GitHub 저장소 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 1회 지정해야 한다. 이후 workflow_dispatch 또는 main push로 재시도 가능.
+- 기존 #2는 상황판 배포, #24는 앱 POC 배포/고객상담, #1은 RLS/공유 데이터 후속. POC 단계에서 신규 운영 보안 확장은 동결하고 기존 RLS/SQL CI는 유지한다.
