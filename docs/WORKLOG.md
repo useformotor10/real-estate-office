@@ -379,3 +379,5 @@
 - 원인: 연결된 GitHub App/통합에는 Pages site 생성 권한이 없어 자동 활성화 불가. workflow 코드 결함이 아니라 저장소 Pages 초기 활성화 권한 문제다.
 - 사용자 1회 설정 필요: 저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 지정. 이 설정 이후 main push 또는 workflow_dispatch로 재배포를 시도한다.
 - 사용자 PC/로컬 접근이나 외부인 연락 없이 가능한 범위는 여기까지다. 실제 공개 URL은 deployment success 및 HTTP 접근 확인 전까지 미배포로 유지한다.
+
+- 대화 운영 프로토콜도 정정: 실제 앱 미배포 시 사이트 접속 버튼은 앱 배포 이슈 #24를 열고, 상황판 배포 이슈 #2와 혼동하지 않도록 명시했다.
