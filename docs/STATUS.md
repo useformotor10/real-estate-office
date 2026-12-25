@@ -67,11 +67,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 배포: 실제 공개 URL 미확인.
 - 실고객 데이터 운영: 금지 상태 유지.
 
-## 다음 우선순위
-1. SQL atomic listing RPC는 CI 검증 완료. 실제 Supabase Auth/JWT transport와 provider adapter 구현·검증은 계정/비용/보안 검토 및 사용자 승인 전 보류.
-2. idempotency ledger 보존 기간과 안전한 정리 정책 설계. 운영 시 보존기간이 중복 방지 보장 기간을 약화시키지 않도록 결정 필요.
-3. 실제 서버 저장/다중 기기 동기화 연결 전, SQL RPC payload와 UI repository contract를 연결하는 adapter contract를 합성 fixture로 추가 검증.
-4. 고객/상담·광고 이력, 실기기 접근성, 무료 배포 검토(이슈 #2).
+## 다음 우선순위 (POC 우선)
+1. [진행] 실제 앱 GitHub Pages 무료 배포 및 URL 접근 확인 (Issue #24; Pages workflow 성공 전까지 미배포).
+2. [진행] 고객 등록/검색, 고객별 상담 이력과 후속 연락 예정일의 실제 업무 흐름 검증.
+3. [후속] 광고 상태/이력과 매물-고객 연결, 모바일 실기기 사용성 개선.
+4. [서비스 전환 단계] 실제 Auth/JWT/provider, 서버 저장/다중 기기 동기화, ledger retention/cleanup 정책. POC 완료 전 신규 운영 보안 확장은 동결하되 기존 RLS/SQL CI는 유지.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
