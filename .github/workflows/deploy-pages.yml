@@ -24,6 +24,8 @@ jobs:
         run: npm install
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Build app for repository Pages path
         run: npm run build -- --base=/real-estate-office/
       - name: Upload Pages artifact
