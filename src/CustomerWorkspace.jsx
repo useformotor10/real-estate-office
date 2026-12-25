@@ -24,21 +24,21 @@ export default function CustomerWorkspace({ officeId, userName }) {
   const [customerForm, setCustomerForm] = useState({ name: '', phone: '', type: '매수', interest: '', memo: '' });
   const [consultationForm, setConsultationForm] = useState({ customerId: 'demo-customer-1', method: '전화', note: '', followUp: '' });
   const visible = useMemo(() => searchCustomers(data.customers, query), [data.customers, query]);
-  const selected = data.customers.find((item) => item.id === selectedId) ?? visible[0] ?? null;
+  const selected = visible.find((item) => item.id === selectedId) ?? visible[0] ?? null;
   const logs = data.consultations.filter((item) => item.customerId === selected?.id);
 
   function persist(next) {
     try {
       localStorage.setItem(customerStorageKey(officeId), JSON.stringify(next));
-      setData(next); setError('');
-    } catch { setError('브라우저 저장에 실패했습니다. 변경 사항을 저장하지 못했습니다.'); }
+      setData(next); setError(''); return true;
+    } catch { setError('브라우저 저장에 실패했습니다. 변경 사항을 저장하지 못했습니다.'); return false; }
   }
 
   function saveCustomer(event) {
     event.preventDefault();
     try {
       const nextCustomers = createCustomer(data.customers, customerForm, 'customer-' + globalThis.crypto.randomUUID());
-      persist({ ...data, customers: nextCustomers });
+      if (!persist({ ...data, customers: nextCustomers })) return;
       setSelectedId(nextCustomers[0].id); setCustomerForm({ name: '', phone: '', type: '매수', interest: '', memo: '' }); setShowCustomerForm(false);
     } catch (reason) { setError(reason.message); }
   }
@@ -47,7 +47,7 @@ export default function CustomerWorkspace({ officeId, userName }) {
     event.preventDefault();
     try {
       const nextLogs = createConsultation(data.consultations, consultationForm, 'consult-' + globalThis.crypto.randomUUID(), data.customers.map((item) => item.id));
-      persist({ ...data, consultations: nextLogs });
+      if (!persist({ ...data, consultations: nextLogs })) return;
       setSelectedId(consultationForm.customerId); setConsultationForm({ ...consultationForm, note: '', followUp: '' }); setShowConsultationForm(false);
     } catch (reason) { setError(reason.message); }
   }
