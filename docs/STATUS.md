@@ -1,6 +1,17 @@
+
+
+## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
+- 기준 main: `5cd4c26e056ebd9852123475c9405685d70fd085` (PR #23 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
+- 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
+- 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
+- 구현 중: 고객 등록/검색, 사무소별 localStorage 분리, 고객별 상담 기록 및 후속 연락 예정일, Node/Playwright 테스트, GitHub Pages 자동 배포 workflow.
+- POC 한계: mock 로그인/localStorage 저장이며 서버 동기화·백업·실고객 데이터 운영 불가. 실제 배포 URL은 Actions 배포와 외부 접근 확인 전 미확정.
+- 검증: 아직 PR CI 및 Pages 배포 전. 기존 테스트의 성공 이력은 이번 변경 검증 결과로 간주하지 않는다.
+- 다음 우선순위: PR CI 실행/수정 → main merge → Pages 배포 성공 확인 → 앱 URL 접속 검증 → 고객·상담 업무 흐름 추가 개선.
 # REAL OFFICE 진행 상황
 
-> 기준일: 2026-12-25  
+> 기준일: 2026-12-26  
 > 저장소: useformotor10/real-estate-office · Public  
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
