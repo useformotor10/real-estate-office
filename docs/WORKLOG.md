@@ -355,3 +355,12 @@
 - 제약: $0, 합성 데이터, 사용자 PC/로컬 접근 없음, 외부인 연락 없음, 실제 고객정보/실제 발송/외부 API/실제 Supabase 연결 없음.
 - 현재 검증 상태: 작업 브랜치에서 파일/설정 반영 중. 이 WORKLOG 작성 시점에는 PR CI 및 GitHub Pages 배포 실행 전이므로 테스트 통과/배포 성공을 주장하지 않는다.
 - 다음: PR 생성 후 build/Node/Chromium/PostgreSQL RLS/atomic RPC CI 결과 확인, 실패 수정, main merge 후 Pages workflow 성공 및 실제 공개 URL HTTP 확인. #2 상황판 배포와 앱 #24 배포는 계속 분리한다.
+
+
+## PR #25 검증 결과 보강 (2026-12-26)
+- 첫 Playwright 실행에서 고객 업무 테스트가 동일한 '상담 기록' 부분 문자열을 가진 상단/고객별 버튼을 동시에 찾아 strict-mode 오류로 실패했다. UI는 정상 동작했으며 테스트 locator를 exact match로 좁혀 수정했다.
+- 수정된 head `4caefadcbef92b3ace485cf81376b365bf1c565b`의 GitHub Actions run #51864707177에서 build/database-rls 두 job 모두 success.
+- build: Node 테스트 70/70 PASS, Vite production build PASS, Chromium Playwright E2E 15/15 PASS (신규 고객 등록→검색→상담→후속 일정→새로고침 복원 포함).
+- database-rls: 기존 RLS 13개, 초대/권한 RPC 13개, migration assertions 6개, atomic listing RPC 12개, 동시 idempotency, version CAS, mutation probe/rollback 모두 success.
+- 검증 링크: https://github.com/useformotor10/real-estate-office/actions/runs/51864707177
+- PR #25는 검증된 head 기준 merge 전이며, Pages 배포 workflow는 main 반영 후 실행된다. 실제 앱 URL은 배포 성공/HTTP 확인 전까지 미확정.
