@@ -371,3 +371,11 @@
 - main push CI #51865009851 실행 중 확인 단계. GitHub Pages workflow #51865009830은 npm install 성공 후 `actions/configure-pages@v5`에서 Pages site가 아직 활성화되지 않아 실패(404); 앱 artifact/deploy 단계는 실행되지 않았다.
 - 원인에 맞춰 별도 fix branch `fix/enable-github-pages-site`에서 configure-pages `enablement: true`를 추가해 Pages site 자동 활성화를 시도한다. 이 설정은 유료 서비스를 추가하지 않으며 Pages workflow에 필요한 GitHub Pages 권한을 사용한다.
 - 배포 URL은 실제 Pages deployment success와 HTTP 접근 확인 전까지 공개/완료로 표시하지 않는다.
+
+
+## 2026-12-26 — GitHub Pages 활성화 권한 차단 확인
+- PR #26 squash merge 완료: `af59401213dbcfcf641eae2b51c508fe893c40be`. PR CI #51865125288 build/database-rls 모두 success.
+- main push CI #51865235281 실행 확인 중. Pages deploy run #51865235252에서 npm install success, configure-pages `enablement: true`도 시도했으나 GitHub API가 `Resource not accessible by integration`으로 Pages site 생성 거부. build/artifact/deploy 단계는 실행되지 않음.
+- 원인: 연결된 GitHub App/통합에는 Pages site 생성 권한이 없어 자동 활성화 불가. workflow 코드 결함이 아니라 저장소 Pages 초기 활성화 권한 문제다.
+- 사용자 1회 설정 필요: 저장소 Settings → Pages → Build and deployment → Source를 GitHub Actions로 지정. 이 설정 이후 main push 또는 workflow_dispatch로 재배포를 시도한다.
+- 사용자 PC/로컬 접근이나 외부인 연락 없이 가능한 범위는 여기까지다. 실제 공개 URL은 deployment success 및 HTTP 접근 확인 전까지 미배포로 유지한다.
