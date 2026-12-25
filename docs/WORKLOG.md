@@ -364,3 +364,10 @@
 - database-rls: 기존 RLS 13개, 초대/권한 RPC 13개, migration assertions 6개, atomic listing RPC 12개, 동시 idempotency, version CAS, mutation probe/rollback 모두 success.
 - 검증 링크: https://github.com/useformotor10/real-estate-office/actions/runs/51864707177
 - PR #25는 검증된 head 기준 merge 전이며, Pages 배포 workflow는 main 반영 후 실행된다. 실제 앱 URL은 배포 성공/HTTP 확인 전까지 미확정.
+
+
+## PR #25 main 반영 및 첫 Pages 배포 시도
+- PR #25 squash merge 완료: `8dea02120370de3692193030ae1e18d589938de5`. PR CI #51864896093 success: Node 70/70, Vite production build, Chromium E2E 15/15, PostgreSQL RLS/초대/atomic RPC/동시성/CAS/mutation probe 모두 success.
+- main push CI #51865009851 실행 중 확인 단계. GitHub Pages workflow #51865009830은 npm install 성공 후 `actions/configure-pages@v5`에서 Pages site가 아직 활성화되지 않아 실패(404); 앱 artifact/deploy 단계는 실행되지 않았다.
+- 원인에 맞춰 별도 fix branch `fix/enable-github-pages-site`에서 configure-pages `enablement: true`를 추가해 Pages site 자동 활성화를 시도한다. 이 설정은 유료 서비스를 추가하지 않으며 Pages workflow에 필요한 GitHub Pages 권한을 사용한다.
+- 배포 URL은 실제 Pages deployment success와 HTTP 접근 확인 전까지 공개/완료로 표시하지 않는다.
