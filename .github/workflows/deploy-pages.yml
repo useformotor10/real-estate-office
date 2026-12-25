@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Build app for repository Pages path
+      - name: Configure GitHub Pages\n        uses: actions/configure-pages@v5\n      - name: Build app for repository Pages path
         run: npm run build -- --base=/real-estate-office/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
