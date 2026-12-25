@@ -325,3 +325,19 @@
 - 제한: PR CI는 실제 Supabase Auth/JWT/PostgREST/provider transport나 실제 project를 검증하지 않음. 임시 PostgreSQL 16 + synthetic Auth shim, 합성 데이터만 사용.
 - docs/STATUS.md, docs/WORKLOG.md, public/status.html, Issue #1에 결과 반영.
 - 후속: idempotency ledger retention/cleanup policy 및 중복 방지 보장기간을 설계·테스트. 실제 provider 연결은 명시적 승인 전 금지.
+
+
+## 2026-12-25 — 대화창 버튼·GitHub 기록 누락 감사
+- 사용자 지적에 따라 이전 프로젝트 대화 맥락과 최신 main을 대조했다.
+- 과거 사용자 요구 확인: 매 프로젝트 대화에 상황판, 사이트 접속, 새 대화용 복사, 다음 작업 적용 버튼을 표시하고, 화면 위→아래 순서는 상황판 → 사이트 접속 → 복사 → 다음 작업 적용. 짧은 요구도 GitHub에 기록하고 다음 대화에서 누락하지 않도록 요청했다.
+- 기존 기록 확인: AGENTS.md의 대화창 규칙, docs/CONVERSATION-PROTOCOL.md의 응답 순서, 2026-12-20 WORKLOG의 상황판/인계 체계 기록이 존재한다. 따라서 최초 요구사항을 GitHub에 전혀 기록하지 않았다는 주장은 사실이 아니다.
+- 실제 누락/미준수: 최근 대화 응답에서 네 버튼을 실제 동작하는 형태로 일관되게 제공하지 않았다. 문서화와 실행을 혼동했다.
+- 기록 누락: PR #22 이후 2026-12-25에 발생한 사용자 지적 및 이번 감사 결과가 WORKLOG에 없었다. 이번 항목으로 추가한다.
+- STATUS.md 기준일이 2026-12-20으로 오래되어 2026-12-24 main 변경 이후의 감사 결과를 반영하지 못했다. 기준일을 2026-12-25로 갱신하고 감사 섹션을 추가했다.
+- 현재 main 기준 최근 커밋은 32b554ed3e0346228bd49b37db7a7f6a161df76a (2026-12-24); PR #22 parity 작업은 WORKLOG/STATUS/public 상황판 및 Issue #1에 기록되어 있다.
+- 열린 이슈 검색에서는 별도 대화창 버튼 구현/준수 이슈를 찾지 못했다. Issue #2는 실제 웹 상황판 배포/자동 갱신 이슈이며 ChatGPT 응답 버튼과는 구분한다.
+- 사이트 배포 URL은 확인되지 않아 미배포로 유지한다.
+- CI는 ChatGPT 응답 UI 버튼의 존재/순서/동작을 자동 검증하지 않는다. 문서 보강은 준수 의무를 명확히 하지만 자동 보증은 아니다.
+- 이번 변경: AGENTS.md 및 CONVERSATION-PROTOCOL.md에 실제 버튼별 동작/순서/미배포 fallback/매 대화 세션 기록 규칙을 명시하고, STATUS.md 및 public/status.html에 감사 결과를 반영한다.
+- 검증 범위: GitHub main 문서·최근 커밋·열린 이슈를 확인. 앱 배포, ChatGPT 버튼의 플랫폼 실행, 신규 CI 실행은 검증하지 않았다.
+- 다음: PR 검토/병합 후 main 최신 상태와 CI를 확인하고, 이후 매 프로젝트 응답마다 네 버튼과 WORKLOG 기록을 적용한다.
