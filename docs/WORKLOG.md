@@ -390,3 +390,16 @@
 - 현재 main SHA `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e`. PR #25(앱 고객/상담 기능), #26(Pages enablement), #27(배포 권한 차단 문서) 모두 merge. 열린 PR 없음.
 - 실제 앱 URL은 미확인/미배포. 사용자가 GitHub 저장소 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 1회 지정해야 한다. 이후 workflow_dispatch 또는 main push로 재시도 가능.
 - 기존 #2는 상황판 배포, #24는 앱 POC 배포/고객상담, #1은 RLS/공유 데이터 후속. POC 단계에서 신규 운영 보안 확장은 동결하고 기존 RLS/SQL CI는 유지한다.
+
+
+## 2026-12-26 — 고객·매물 연결 / 광고 상태·이력 구현 세션
+- 시작 기준 main `6132bd27056ae27d5150ceaa873d7ecc5841aa5c`; 열린 이슈 #1/#2/#24, 열린 PR 없음. 기존 운영 문서와 고객/매물/광고 UI·도메인 코드 및 CI workflow를 확인.
+- Pages 상태: GitHub 저장소 API `has_pages=false`. 기존 Pages workflow run #51865748162는 Configure GitHub Pages 단계에서 실패했고 build/artifact/deploy는 skip. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전에는 재시도하지 않음.
+- main CI run #51865748132 success. 기존 RLS/SQL workflow 변경하지 않음.
+- 신규 브랜치 `feat/customer-listing-ad-history`.
+- `src/customerListingLinks.js` 및 UI: 사무소별 고객-매물 연결 key, 유효 고객/매물만 연결 허용, 중복 방지, 연결 삭제, 오래된 참조 필터링.
+- `src/advertising.js` 및 UI: 매물별 광고 준비/광고중/광고중지/종료 상태, 상태 변경 from/to·메모·시각 history, 동일 상태 no-op, 사무소별 저장.
+- `src/App.jsx` 고객 관리 화면에 연결 UI, 광고 관리 화면에 상태/이력 전용 UI 연결. 외부 플랫폼 게시/결제/문자 등 외부 호출 없음.
+- 테스트 추가: Node 도메인 6개, Playwright E2E 1개. E2E는 합성 매물 생성→테스트 고객 연결→광고 상태 변경/메모→새로고침 후 복원까지 검증하도록 구성.
+- `docs/STATUS.md` 고객/상담 기능의 잘못된 미구현 표기를 기존 PR #25 검증 사실에 맞게 수정하고 새 기능을 PR CI 대기 상태로 표시. 상황판 `public/status.html` 정합성 갱신은 이어서 반영 예정.
+- 현재는 브랜치 작업/PR CI 전 상태이며 테스트 통과, PR merge, 배포 성공을 주장하지 않음. 비용 $0, 합성 데이터, 사용자 PC/로컬 접근 없음, 외부 연락 없음.
