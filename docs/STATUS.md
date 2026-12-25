@@ -38,12 +38,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
 | 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
-| 고객/상담 관리 | 미구현 | 다음 제품 기능 |
-| 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
+| 고객/상담 관리 | POC 구현 및 기존 E2E 검증 | 고객 등록/검색, 상담 이력, 후속 연락일. 사무소별 localStorage이며 서버 동기화/백업 미지원 |
+| 고객-매물 연결 | POC 구현 중 | 고객/매물 ID 연결·해제, 중복/유효성 검사, 사무소별 localStorage. PR CI 검증 전 |\n| 광고 상태/이력 | POC 구현 중 | 광고 준비/광고중/광고중지/종료 상태 및 상태 변경 이력·메모. 외부 게시 연동 없음. PR CI 검증 전 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
 | 지도/로드뷰/건축물대장 | 조사 전 | 무료 공식 API/약관 확인 전 호출 금지 |
 | 네이버 부동산 등록/해제 | 미검증 | 공식 권한 확인 전 자동화 가정 금지 |
-| 웹 배포 | 미완료 | Cloudflare Pages Free 후보, URL 미연결 |
+| 웹 배포 | 미완료 | GitHub API 저장소 조회에서 `has_pages=false`; Pages 설정 사용자 조치 대기. URL 미확인 |
 
 ## 비용 및 접근 제약
 - 유료 플랜·유료 API·유료 애드온·사용량 초과 과금 금지.
@@ -268,3 +268,15 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 대화창 버튼은 ChatGPT 응답 UI의 동작이며 REAL OFFICE 웹앱 내부 업무 버튼이나 웹 배포 완료를 뜻하지 않는다.
 - 사이트 배포 URL은 여전히 확인되지 않았다. 이슈 #2는 배포 및 자동 갱신 미완료 상태로 유지한다.
 - 후속: 매 프로젝트 응답에 네 실제 버튼을 적용하고, 매 프로젝트 대화 세션의 WORKLOG 기록 및 STATUS/상황판 현행화를 종료 체크리스트로 수행한다. 응답 UI 동작은 각 응답에서 직접 확인하고, 미실행은 미완료로 보고한다.
+
+
+## 2026-12-26 — 고객·매물 연결 및 광고 상태/이력 POC 작업
+- 시작 시 main `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 재확인. 열린 이슈 #1/#2/#24, 열린 PR 없음. Pages workflow #51865748162는 Configure GitHub Pages 단계 실패, main CI #51865748132 success.
+- GitHub 저장소 조회에서 `has_pages=false` 확인. Pages Source 설정은 아직 GitHub Actions로 활성화되지 않은 상태로 판단. 사용자 설정 전 배포 workflow 재실행은 하지 않음.
+- 기존 STATUS.md가 고객/상담 기능을 미구현으로 표시한 불일치 확인. 고객 등록/검색·상담 이력·후속 연락일은 PR #25에서 main에 반영되어 있으며 기존 검증은 Node 70/70, Chromium E2E 15/15.
+- 새 브랜치 `feat/customer-listing-ad-history`에서 고객-매물 연결 POC 추가: 사무소별 localStorage, 고객/매물 참조 검증, 중복 연결 방지, 연결 해제, 삭제된 참조 필터링.
+- 광고 상태/이력 POC 추가: 매물별 광고 준비/광고중/광고중지/종료, 상태 전환 시 from/to·메모·시각 기록, 같은 상태 반복 저장 방지, 사무소별 localStorage.
+- App에 고객 관리 연결 패널 및 별도 광고 관리 workspace 통합. 외부 광고 플랫폼 게시/수정/결제는 호출하지 않음.
+- Node 도메인 테스트 6개와 Playwright E2E 1개(매물 등록→고객 연결→광고 상태 전환→새로고침 복원) 추가. PR CI 결과는 대기 중이므로 아직 검증 완료로 표시하지 않음.
+- 기존 RLS/SQL CI 및 workflow는 변경하지 않음. 신규 운영 보안 확장은 계속 동결. $0, 합성 데이터만 사용, 사용자 PC/로컬 접근·외부 연락 없음.
+- 남은 작업: PR CI 실행 및 실패 수정, docs/STATUS.md와 public/status.html 기능 현황 정합성 반영, PR merge 후 main CI 확인. Pages Source를 사용자가 GitHub Actions로 설정한 뒤에만 배포 재시도 및 HTTP 검증.
