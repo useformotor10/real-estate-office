@@ -7,7 +7,7 @@
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
 ## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
-- 기준 main: `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 기준 main: `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b` (PR #29 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
 - 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
 - 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
 - 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
@@ -39,8 +39,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
 | 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
 | 고객/상담 관리 | POC 구현 및 기존 E2E 검증 | 고객 등록/검색, 상담 이력, 후속 연락일. 사무소별 localStorage이며 서버 동기화/백업 미지원 |
-| 고객-매물 연결 | POC 구현 중 | 고객/매물 ID 연결·해제, 중복/유효성 검사, 사무소별 localStorage. PR CI 검증 전 |
-| 광고 상태/이력 | POC 구현 중 | 광고 준비/광고중/광고중지/종료 상태 및 상태 변경 이력·메모. 외부 게시 연동 없음. PR CI 검증 전 |
+| 고객-매물 연결 | POC 구현 및 CI 검증 완료 | 사무소별 localStorage, 고객/매물 ID 연결·해제, 중복/유효성 검사, stale reference filtering. PR #29 merged |
+| 광고 상태/이력 | POC 구현 및 CI 검증 완료 | 광고 준비/광고중/광고중지/종료, 상태 변경 from/to·메모·시각 기록, 사무소별 localStorage. 외부 게시/결제 없음. PR #29 merged |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
 | 지도/로드뷰/건축물대장 | 조사 전 | 무료 공식 API/약관 확인 전 호출 금지 |
 | 네이버 부동산 등록/해제 | 미검증 | 공식 권한 확인 전 자동화 가정 금지 |
@@ -300,3 +300,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - E2E 실패 원인: `getByText('테스트 고객 A')`가 고객 선택 `<option>`과 저장된 연결 행의 `<b>` 두 요소를 동시에 찾아 strict mode violation 발생. 고객-매물 연결 저장 로직 자체는 실행됐고, 단언 locator 범위가 넓은 테스트 문제.
 - 수정: 고객명/매물명 단언을 `.link-row`로 범위 제한하고 고객명은 exact match 사용. 새로고침 후 복원 단언도 `.customer-listing-links .link-row`로 제한.
 - 수정 head 이후 전체 PR CI 재실행 대기. PR merge는 최신 head build/Node/Chromium/RLS 전체 success 확인 후 수행.
+## 2026-12-26 — PR #29 main 반영 및 최종 검증
+- PR #29 `feat: connect customers to listings and track ad history` squash merge 완료. merge commit / main code SHA: `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`.
+- PR 최종 head `dbfabc068e8a342b580d38bd8653b1200b1e5998`, Actions #51913944347 success: Node 76/76, Vite production build, Chromium E2E 16/16, database-rls success.
+- 신규 E2E는 합성 매물 생성 → 테스트 고객 연결 → 광고 상태 광고중 전환 및 메모 기록 → 새로고침 후 고객 연결과 광고 이력 복원까지 검증.
+- PostgreSQL CI: 기존 RLS 13/13, invitation/authorization RPC 13/13, adapter contract, prerequisite migration assertions 6개, atomic listing RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe/rollback 모두 PASS.
+- main push Actions #51914069902 success: Node 76/76, Vite production build, Chromium E2E 16/16, PostgreSQL RLS/SQL 전체 success. PR #29와 main 모두 동일 기능 검증 완료.
+- 고객/상담 기존 POC 상태도 수정하지 않고 보존: PR #25의 고객 등록/검색·상담 이력·후속 연락일 기능은 사무소별 localStorage이며 서버 동기화/백업은 미지원.
+- Pages 상태: GitHub 저장소 `has_pages=false`. PR merge push가 자동으로 시작한 Pages workflow #51914069898은 Configure GitHub Pages 단계에서 `Resource not accessible by integration`으로 실패했고 build/artifact/deploy는 skip. 수동 dispatch/rerun은 하지 않음. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 후에만 다음 배포를 진행한다. 앱 URL 및 HTTP 접속은 미확인.
+- 운영 제한 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
