@@ -39,7 +39,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
 | 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
 | 고객/상담 관리 | POC 구현 및 기존 E2E 검증 | 고객 등록/검색, 상담 이력, 후속 연락일. 사무소별 localStorage이며 서버 동기화/백업 미지원 |
-| 고객-매물 연결 | POC 구현 중 | 고객/매물 ID 연결·해제, 중복/유효성 검사, 사무소별 localStorage. PR CI 검증 전 |\n| 광고 상태/이력 | POC 구현 중 | 광고 준비/광고중/광고중지/종료 상태 및 상태 변경 이력·메모. 외부 게시 연동 없음. PR CI 검증 전 |
+| 고객-매물 연결 | POC 구현 중 | 고객/매물 ID 연결·해제, 중복/유효성 검사, 사무소별 localStorage. PR CI 검증 전 |
+| 광고 상태/이력 | POC 구현 중 | 광고 준비/광고중/광고중지/종료 상태 및 상태 변경 이력·메모. 외부 게시 연동 없음. PR CI 검증 전 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
 | 지도/로드뷰/건축물대장 | 조사 전 | 무료 공식 API/약관 확인 전 호출 금지 |
 | 네이버 부동산 등록/해제 | 미검증 | 공식 권한 확인 전 자동화 가정 금지 |
@@ -280,3 +281,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - Node 도메인 테스트 6개와 Playwright E2E 1개(매물 등록→고객 연결→광고 상태 전환→새로고침 복원) 추가. PR CI 결과는 대기 중이므로 아직 검증 완료로 표시하지 않음.
 - 기존 RLS/SQL CI 및 workflow는 변경하지 않음. 신규 운영 보안 확장은 계속 동결. $0, 합성 데이터만 사용, 사용자 PC/로컬 접근·외부 연락 없음.
 - 남은 작업: PR CI 실행 및 실패 수정, docs/STATUS.md와 public/status.html 기능 현황 정합성 반영, PR merge 후 main CI 확인. Pages Source를 사용자가 GitHub Actions로 설정한 뒤에만 배포 재시도 및 HTTP 검증.
+
+
+## 2026-12-26 — PR #29 CI 실패 분석 및 수정
+- PR #29 head `6da2f925d854d42028b5a8a83dfc547fc1763e5f`의 Actions #51867019147: Node 76/76 PASS, production build FAIL. 빌드 로그에서 `src/CustomerListingLinks.jsx`의 seed array 내부에 literal `\\n`가 삽입된 Invalid Unicode escape sequence 확인.
+- 이전 Actions #51866984612: Node 76/76, Vite build PASS, Chromium E2E 15/16 PASS. 신규 고객-매물/광고 E2E에서 광고 화면 heading 대기 30초 timeout. App의 조건식이 `page==='매물 관리'||page==='광고 관리'`로 광고 관리 placeholder보다 먼저 매칭되어 AdWorkspace 분기가 도달 불가능한 UI routing 결함 확인.
+- 수정: seed array 줄바꿈 정상화, 광고 관리 페이지를 매물 목록 분기에서 분리해 AdWorkspace 분기가 실행되도록 라우팅 수정, E2E에서 매물 생성 완료/목록 반영을 기다린 뒤 고객 연결 단계로 진행하도록 안정화.
+- 기존 RLS/SQL workflow와 migrations 변경 없음. 수정 후 최신 head 전체 CI 재실행 결과를 확인하기 전까지 PR 검증/merge 상태는 대기.
+- Pages 저장소 `has_pages=false` 유지. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 배포 재시도 금지.
