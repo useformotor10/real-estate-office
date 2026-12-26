@@ -414,3 +414,10 @@
 - docs/STATUS.md 및 public/status.html에 실패 원인·수정·재검증 대기 상태 반영. WORKLOG에 이번 세션 진단/수정 기록.
 - 수정 브랜치에서 새 Actions 결과는 아직 확인 전. PR merge하지 않음. Pages `has_pages=false`이므로 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 deploy workflow 재실행 금지.
 - $0, 합성 데이터, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결, 사용자 PC/로컬 접근 금지, 외부 연락 없음.
+
+## 2026-12-26 — PR #29 E2E locator 수정
+- head `bbf07470a03cdcefdfe938e865602a4507d61f84`의 Actions #51913562899 확인: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS, database-rls success.
+- E2E는 고객-매물 연결 UI에서 동적 매물 option 선택 시 Playwright `selectOption({ label: /.../ })`를 사용해 실패. 로그: `options[0].label: expected string, got object`. UI/도메인 결함이 아닌 테스트 API 사용 오류.
+- 테스트를 option locator의 텍스트 검색 → 실제 option value 획득 → `selectOption(value)` 순서로 변경.
+- 수정 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 queued 확인. 이후 STATUS/public status/WORKLOG 수정까지 포함하는 최신 head의 CI를 확인한 뒤 merge 판단.
+- PR #29 미병합. main SHA `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지. Pages `has_pages=false`, 설정 전 deploy 재시도 금지.
