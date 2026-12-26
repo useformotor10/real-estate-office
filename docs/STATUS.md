@@ -295,3 +295,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 수정: 고객-매물 select의 option을 텍스트로 찾아 실제 option value를 읽은 뒤 `selectOption(value)` 호출하도록 테스트 변경. 최신 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 및 이후 문서 업데이트 head CI 대기.
 - 광고 관리 AdWorkspace 라우팅은 별도 수정 완료. 최신 CI 성공 전 PR merge 금지.
 - Pages `has_pages=false` 유지. 사용자 Pages Source 설정 전 배포 재시도 금지.
+## 2026-12-26 — PR #29 E2E strict locator 수정
+- 최신 코드/문서 head `5385dc3a6873b6543b583fd81283c637e8c6f3c8`, Actions #51913776019: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS, database-rls PASS.
+- E2E 실패 원인: `getByText('테스트 고객 A')`가 고객 선택 `<option>`과 저장된 연결 행의 `<b>` 두 요소를 동시에 찾아 strict mode violation 발생. 고객-매물 연결 저장 로직 자체는 실행됐고, 단언 locator 범위가 넓은 테스트 문제.
+- 수정: 고객명/매물명 단언을 `.link-row`로 범위 제한하고 고객명은 exact match 사용. 새로고침 후 복원 단언도 `.customer-listing-links .link-row`로 제한.
+- 수정 head 이후 전체 PR CI 재실행 대기. PR merge는 최신 head build/Node/Chromium/RLS 전체 success 확인 후 수행.
