@@ -33,8 +33,9 @@ test('고객-매물 연결 및 광고 상태 변경 이력이 저장·복원된�
   expect(linkedListingId).toBeTruthy();
   await listingSelect.selectOption(linkedListingId);
   await linkPanel.getByRole('button', { name: '연결 저장' }).click();
-  await expect(linkPanel.getByText('테스트 고객 A')).toBeVisible();
-  await expect(linkPanel.getByText(/E2E 연결 검증 합성 매물/)).toBeVisible();
+  const savedLink = linkPanel.locator('.link-row').filter({ hasText: '테스트 고객 A' });
+  await expect(savedLink.getByText('테스트 고객 A', { exact: true })).toBeVisible();
+  await expect(savedLink.getByText(/E2E 연결 검증 합성 매물/)).toBeVisible();
 
   await page.getByRole('button', { name: '광고 관리', exact: true }).click();
   await expect(page.getByRole('heading', { name: '매물 광고 상태' })).toBeVisible();
@@ -53,5 +54,5 @@ test('고객-매물 연결 및 광고 상태 변경 이력이 저장·복원된�
   await page.getByLabel('광고 상태 변경 매물').selectOption({ label: 'E2E 연결 검증 합성 매물' });
   await expect(page.getByText('미등록 → 광고중')).toBeVisible();
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
-  await expect(page.locator('.customer-listing-links').getByText('테스트 고객 A')).toBeVisible();
+  await expect(page.locator('.customer-listing-links .link-row').getByText('테스트 고객 A', { exact: true })).toBeVisible();
 });
