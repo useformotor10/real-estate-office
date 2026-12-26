@@ -403,3 +403,14 @@
 - 테스트 추가: Node 도메인 6개, Playwright E2E 1개. E2E는 합성 매물 생성→테스트 고객 연결→광고 상태 변경/메모→새로고침 후 복원까지 검증하도록 구성.
 - `docs/STATUS.md` 고객/상담 기능의 잘못된 미구현 표기를 기존 PR #25 검증 사실에 맞게 수정하고 새 기능을 PR CI 대기 상태로 표시. 상황판 `public/status.html` 정합성 갱신은 이어서 반영 예정.
 - 현재는 브랜치 작업/PR CI 전 상태이며 테스트 통과, PR merge, 배포 성공을 주장하지 않음. 비용 $0, 합성 데이터, 사용자 PC/로컬 접근 없음, 외부 연락 없음.
+
+
+## 2026-12-26 — PR #29 CI 실패 원인 수정
+- PR #29 최신 head `6da2f925d854d42028b5a8a83dfc547fc1763e5f`, Actions #51867019147 및 이전 #51866984612를 재확인.
+- 최신 run: Node 76/76 PASS, Vite build FAIL. 로그 원인 `src/CustomerListingLinks.jsx:16`의 배열 literal 내부에 실제 개행이 아닌 `\\n` 문자열이 들어간 잘못된 escape.
+- 이전 run: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS. 신규 E2E는 30초 timeout. 테스트가 기대한 광고 workspace heading을 못 찾은 원인은 App.jsx 조건부 렌더링 순서: 광고 관리가 매물 관리 목록 분기에 먼저 포함되어 AdWorkspace 분기에 도달하지 못함.
+- RLS/SQL: 두 run 모두 database-rls job success. 기존 13 RLS, invitation/authorization RPC, atomic listing RPC, same-key concurrency, CAS, mutation probe/rollback 유지 통과.
+- 수정 사항: CustomerListingLinks seed array의 literal escape 제거, App.jsx에서 매물 관리와 광고 관리 렌더 분기 분리, Playwright에서 매물 등록 dialog 종료 및 새 매물 목록 표시를 확인한 뒤 고객 연결 진행.
+- docs/STATUS.md 및 public/status.html에 실패 원인·수정·재검증 대기 상태 반영. WORKLOG에 이번 세션 진단/수정 기록.
+- 수정 브랜치에서 새 Actions 결과는 아직 확인 전. PR merge하지 않음. Pages `has_pages=false`이므로 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 deploy workflow 재실행 금지.
+- $0, 합성 데이터, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결, 사용자 PC/로컬 접근 금지, 외부 연락 없음.
