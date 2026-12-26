@@ -390,3 +390,39 @@
 - 현재 main SHA `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e`. PR #25(앱 고객/상담 기능), #26(Pages enablement), #27(배포 권한 차단 문서) 모두 merge. 열린 PR 없음.
 - 실제 앱 URL은 미확인/미배포. 사용자가 GitHub 저장소 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 1회 지정해야 한다. 이후 workflow_dispatch 또는 main push로 재시도 가능.
 - 기존 #2는 상황판 배포, #24는 앱 POC 배포/고객상담, #1은 RLS/공유 데이터 후속. POC 단계에서 신규 운영 보안 확장은 동결하고 기존 RLS/SQL CI는 유지한다.
+
+
+## 2026-12-26 — 고객·매물 연결 / 광고 상태·이력 구현 세션
+- 시작 기준 main `6132bd27056ae27d5150ceaa873d7ecc5841aa5c`; 열린 이슈 #1/#2/#24, 열린 PR 없음. 기존 운영 문서와 고객/매물/광고 UI·도메인 코드 및 CI workflow를 확인.
+- Pages 상태: GitHub 저장소 API `has_pages=false`. 기존 Pages workflow run #51865748162는 Configure GitHub Pages 단계에서 실패했고 build/artifact/deploy는 skip. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전에는 재시도하지 않음.
+- main CI run #51865748132 success. 기존 RLS/SQL workflow 변경하지 않음.
+- 신규 브랜치 `feat/customer-listing-ad-history`.
+- `src/customerListingLinks.js` 및 UI: 사무소별 고객-매물 연결 key, 유효 고객/매물만 연결 허용, 중복 방지, 연결 삭제, 오래된 참조 필터링.
+- `src/advertising.js` 및 UI: 매물별 광고 준비/광고중/광고중지/종료 상태, 상태 변경 from/to·메모·시각 history, 동일 상태 no-op, 사무소별 저장.
+- `src/App.jsx` 고객 관리 화면에 연결 UI, 광고 관리 화면에 상태/이력 전용 UI 연결. 외부 플랫폼 게시/결제/문자 등 외부 호출 없음.
+- 테스트 추가: Node 도메인 6개, Playwright E2E 1개. E2E는 합성 매물 생성→테스트 고객 연결→광고 상태 변경/메모→새로고침 후 복원까지 검증하도록 구성.
+- `docs/STATUS.md` 고객/상담 기능의 잘못된 미구현 표기를 기존 PR #25 검증 사실에 맞게 수정하고 새 기능을 PR CI 대기 상태로 표시. 상황판 `public/status.html` 정합성 갱신은 이어서 반영 예정.
+- 현재는 브랜치 작업/PR CI 전 상태이며 테스트 통과, PR merge, 배포 성공을 주장하지 않음. 비용 $0, 합성 데이터, 사용자 PC/로컬 접근 없음, 외부 연락 없음.
+
+
+## 2026-12-26 — PR #29 CI 실패 원인 수정
+- PR #29 최신 head `6da2f925d854d42028b5a8a83dfc547fc1763e5f`, Actions #51867019147 및 이전 #51866984612를 재확인.
+- 최신 run: Node 76/76 PASS, Vite build FAIL. 로그 원인 `src/CustomerListingLinks.jsx:16`의 배열 literal 내부에 실제 개행이 아닌 `\\n` 문자열이 들어간 잘못된 escape.
+- 이전 run: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS. 신규 E2E는 30초 timeout. 테스트가 기대한 광고 workspace heading을 못 찾은 원인은 App.jsx 조건부 렌더링 순서: 광고 관리가 매물 관리 목록 분기에 먼저 포함되어 AdWorkspace 분기에 도달하지 못함.
+- RLS/SQL: 두 run 모두 database-rls job success. 기존 13 RLS, invitation/authorization RPC, atomic listing RPC, same-key concurrency, CAS, mutation probe/rollback 유지 통과.
+- 수정 사항: CustomerListingLinks seed array의 literal escape 제거, App.jsx에서 매물 관리와 광고 관리 렌더 분기 분리, Playwright에서 매물 등록 dialog 종료 및 새 매물 목록 표시를 확인한 뒤 고객 연결 진행.
+- docs/STATUS.md 및 public/status.html에 실패 원인·수정·재검증 대기 상태 반영. WORKLOG에 이번 세션 진단/수정 기록.
+- 수정 브랜치에서 새 Actions 결과는 아직 확인 전. PR merge하지 않음. Pages `has_pages=false`이므로 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 deploy workflow 재실행 금지.
+- $0, 합성 데이터, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결, 사용자 PC/로컬 접근 금지, 외부 연락 없음.
+
+## 2026-12-26 — PR #29 E2E locator 수정
+- head `bbf07470a03cdcefdfe938e865602a4507d61f84`의 Actions #51913562899 확인: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS, database-rls success.
+- E2E는 고객-매물 연결 UI에서 동적 매물 option 선택 시 Playwright `selectOption({ label: /.../ })`를 사용해 실패. 로그: `options[0].label: expected string, got object`. UI/도메인 결함이 아닌 테스트 API 사용 오류.
+- 테스트를 option locator의 텍스트 검색 → 실제 option value 획득 → `selectOption(value)` 순서로 변경.
+- 수정 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 queued 확인. 이후 STATUS/public status/WORKLOG 수정까지 포함하는 최신 head의 CI를 확인한 뒤 merge 판단.
+- PR #29 미병합. main SHA `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지. Pages `has_pages=false`, 설정 전 deploy 재시도 금지.
+## 2026-12-26 — PR #29 고객 연결 E2E strict locator 수정
+- head `5385dc3a6873b6543b583fd81283c637e8c6f3c8` Actions #51913776019: Node 76/76 PASS, production build PASS, Chromium E2E 15/16 PASS, database-rls PASS.
+- 실패 로그: `getByText('테스트 고객 A')`가 option과 저장된 link-row 내 bold element 2개를 찾아 strict mode violation. 연결 저장은 완료됐으며 검증 locator가 모호했음.
+- 수정: 고객명과 매물명 검증을 `.link-row`로 scope하고 고객명 exact match. reload 복원 검증도 `.customer-listing-links .link-row`로 scope.
+- 다음 head 전체 CI를 재확인하고 Node/Chromium/build/RLS 모두 성공할 때만 PR #29를 squash merge한다. main은 `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지.

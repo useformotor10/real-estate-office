@@ -7,7 +7,7 @@
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
 ## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
-- 기준 main: `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 기준 main: `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
 - 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
 - 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
 - 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
@@ -38,12 +38,13 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 로그인/직원 계정 | 앱 전체 mock 세션 보호 main 반영 완료 | 미인증 시 모든 업무 화면 차단, 로그아웃/세션 만료 시 로그인 복귀. 실제 Supabase Auth 미연결 |
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
 | 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
-| 고객/상담 관리 | 미구현 | 다음 제품 기능 |
-| 광고 상태/이력 | 부분 POC | 이력/필터 보강 필요 |
+| 고객/상담 관리 | POC 구현 및 기존 E2E 검증 | 고객 등록/검색, 상담 이력, 후속 연락일. 사무소별 localStorage이며 서버 동기화/백업 미지원 |
+| 고객-매물 연결 | POC 구현 중 | 고객/매물 ID 연결·해제, 중복/유효성 검사, 사무소별 localStorage. PR CI 검증 전 |
+| 광고 상태/이력 | POC 구현 중 | 광고 준비/광고중/광고중지/종료 상태 및 상태 변경 이력·메모. 외부 게시 연동 없음. PR CI 검증 전 |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
 | 지도/로드뷰/건축물대장 | 조사 전 | 무료 공식 API/약관 확인 전 호출 금지 |
 | 네이버 부동산 등록/해제 | 미검증 | 공식 권한 확인 전 자동화 가정 금지 |
-| 웹 배포 | 미완료 | Cloudflare Pages Free 후보, URL 미연결 |
+| 웹 배포 | 미완료 | GitHub API 저장소 조회에서 `has_pages=false`; Pages 설정 사용자 조치 대기. URL 미확인 |
 
 ## 비용 및 접근 제약
 - 유료 플랜·유료 API·유료 애드온·사용량 초과 과금 금지.
@@ -268,3 +269,34 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 대화창 버튼은 ChatGPT 응답 UI의 동작이며 REAL OFFICE 웹앱 내부 업무 버튼이나 웹 배포 완료를 뜻하지 않는다.
 - 사이트 배포 URL은 여전히 확인되지 않았다. 이슈 #2는 배포 및 자동 갱신 미완료 상태로 유지한다.
 - 후속: 매 프로젝트 응답에 네 실제 버튼을 적용하고, 매 프로젝트 대화 세션의 WORKLOG 기록 및 STATUS/상황판 현행화를 종료 체크리스트로 수행한다. 응답 UI 동작은 각 응답에서 직접 확인하고, 미실행은 미완료로 보고한다.
+
+
+## 2026-12-26 — 고객·매물 연결 및 광고 상태/이력 POC 작업
+- 시작 시 main `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 재확인. 열린 이슈 #1/#2/#24, 열린 PR 없음. Pages workflow #51865748162는 Configure GitHub Pages 단계 실패, main CI #51865748132 success.
+- GitHub 저장소 조회에서 `has_pages=false` 확인. Pages Source 설정은 아직 GitHub Actions로 활성화되지 않은 상태로 판단. 사용자 설정 전 배포 workflow 재실행은 하지 않음.
+- 기존 STATUS.md가 고객/상담 기능을 미구현으로 표시한 불일치 확인. 고객 등록/검색·상담 이력·후속 연락일은 PR #25에서 main에 반영되어 있으며 기존 검증은 Node 70/70, Chromium E2E 15/15.
+- 새 브랜치 `feat/customer-listing-ad-history`에서 고객-매물 연결 POC 추가: 사무소별 localStorage, 고객/매물 참조 검증, 중복 연결 방지, 연결 해제, 삭제된 참조 필터링.
+- 광고 상태/이력 POC 추가: 매물별 광고 준비/광고중/광고중지/종료, 상태 전환 시 from/to·메모·시각 기록, 같은 상태 반복 저장 방지, 사무소별 localStorage.
+- App에 고객 관리 연결 패널 및 별도 광고 관리 workspace 통합. 외부 광고 플랫폼 게시/수정/결제는 호출하지 않음.
+- Node 도메인 테스트 6개와 Playwright E2E 1개(매물 등록→고객 연결→광고 상태 전환→새로고침 복원) 추가. PR CI 결과는 대기 중이므로 아직 검증 완료로 표시하지 않음.
+- 기존 RLS/SQL CI 및 workflow는 변경하지 않음. 신규 운영 보안 확장은 계속 동결. $0, 합성 데이터만 사용, 사용자 PC/로컬 접근·외부 연락 없음.
+- 남은 작업: PR CI 실행 및 실패 수정, docs/STATUS.md와 public/status.html 기능 현황 정합성 반영, PR merge 후 main CI 확인. Pages Source를 사용자가 GitHub Actions로 설정한 뒤에만 배포 재시도 및 HTTP 검증.
+
+
+## 2026-12-26 — PR #29 CI 실패 분석 및 수정
+- PR #29 head `6da2f925d854d42028b5a8a83dfc547fc1763e5f`의 Actions #51867019147: Node 76/76 PASS, production build FAIL. 빌드 로그에서 `src/CustomerListingLinks.jsx`의 seed array 내부에 literal `\\n`가 삽입된 Invalid Unicode escape sequence 확인.
+- 이전 Actions #51866984612: Node 76/76, Vite build PASS, Chromium E2E 15/16 PASS. 신규 고객-매물/광고 E2E에서 광고 화면 heading 대기 30초 timeout. App의 조건식이 `page==='매물 관리'||page==='광고 관리'`로 광고 관리 placeholder보다 먼저 매칭되어 AdWorkspace 분기가 도달 불가능한 UI routing 결함 확인.
+- 수정: seed array 줄바꿈 정상화, 광고 관리 페이지를 매물 목록 분기에서 분리해 AdWorkspace 분기가 실행되도록 라우팅 수정, E2E에서 매물 생성 완료/목록 반영을 기다린 뒤 고객 연결 단계로 진행하도록 안정화.
+- 기존 RLS/SQL workflow와 migrations 변경 없음. 수정 후 최신 head 전체 CI 재실행 결과를 확인하기 전까지 PR 검증/merge 상태는 대기.
+- Pages 저장소 `has_pages=false` 유지. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 배포 재시도 금지.
+## 2026-12-26 — PR #29 재검증 2차 실패 수정
+- 수정 head `bbf07470a03cdcefdfe938e865602a4507d61f84`, Actions #51913562899: Node 76/76 PASS, Vite production build PASS, Chromium E2E 15/16 PASS, database-rls job은 success.
+- 신규 E2E 실패 원인은 광고 화면 분기 오류가 아니라 Playwright `selectOption({label: RegExp})` 사용 오류. Playwright는 label에 문자열만 허용해 `expected string, got object`로 즉시 실패함.
+- 수정: 고객-매물 select의 option을 텍스트로 찾아 실제 option value를 읽은 뒤 `selectOption(value)` 호출하도록 테스트 변경. 최신 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 및 이후 문서 업데이트 head CI 대기.
+- 광고 관리 AdWorkspace 라우팅은 별도 수정 완료. 최신 CI 성공 전 PR merge 금지.
+- Pages `has_pages=false` 유지. 사용자 Pages Source 설정 전 배포 재시도 금지.
+## 2026-12-26 — PR #29 E2E strict locator 수정
+- 최신 코드/문서 head `5385dc3a6873b6543b583fd81283c637e8c6f3c8`, Actions #51913776019: Node 76/76 PASS, Vite build PASS, Chromium E2E 15/16 PASS, database-rls PASS.
+- E2E 실패 원인: `getByText('테스트 고객 A')`가 고객 선택 `<option>`과 저장된 연결 행의 `<b>` 두 요소를 동시에 찾아 strict mode violation 발생. 고객-매물 연결 저장 로직 자체는 실행됐고, 단언 locator 범위가 넓은 테스트 문제.
+- 수정: 고객명/매물명 단언을 `.link-row`로 범위 제한하고 고객명은 exact match 사용. 새로고침 후 복원 단언도 `.customer-listing-links .link-row`로 제한.
+- 수정 head 이후 전체 PR CI 재실행 대기. PR merge는 최신 head build/Node/Chromium/RLS 전체 success 확인 후 수행.
