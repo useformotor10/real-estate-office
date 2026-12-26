@@ -22,6 +22,8 @@ test('고객-매물 연결 및 광고 상태 변경 이력이 저장·복원된�
   await dialog.getByLabel('거래 유형').selectOption('매매');
   await dialog.getByLabel('담당 직원').selectOption('김민수');
   await dialog.getByRole('button', { name: '매물 추가' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('tbody tr').filter({ hasText: 'E2E 연결 검증 합성 매물' })).toBeVisible();
 
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
   const linkPanel = page.locator('.customer-listing-links');
