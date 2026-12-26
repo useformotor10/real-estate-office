@@ -426,3 +426,13 @@
 - 실패 로그: `getByText('테스트 고객 A')`가 option과 저장된 link-row 내 bold element 2개를 찾아 strict mode violation. 연결 저장은 완료됐으며 검증 locator가 모호했음.
 - 수정: 고객명과 매물명 검증을 `.link-row`로 scope하고 고객명 exact match. reload 복원 검증도 `.customer-listing-links .link-row`로 scope.
 - 다음 head 전체 CI를 재확인하고 Node/Chromium/build/RLS 모두 성공할 때만 PR #29를 squash merge한다. main은 `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지.
+## 2026-12-26 — PR #29 고객-매물 연결 / 광고 상태·이력 main 반영
+- PR #29 `https://github.com/useformotor10/real-estate-office/pull/29`를 squash merge. merge commit 및 main code SHA `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`.
+- 최종 PR head `dbfabc068e8a342b580d38bd8653b1200b1e5998`; Actions #51913944347 success. Node 76/76, Vite production build PASS, Chromium E2E 16/16 PASS, database-rls PASS.
+- CI 실패 원인과 수정 이력: 첫 head의 literal `\\n` 문법 오류 수정, App에서 광고 관리가 매물 목록 조건에 가려지는 routing 오류 수정, Playwright RegExp label API 오류 수정, 고객명 strict locator를 저장된 link-row로 scope한 뒤 최종 E2E 통과.
+- 고객-매물 연결: office-scoped localStorage, 유효한 customer/listing 참조 확인, duplicate prevention, link removal, stale reference filtering. 광고 상태/이력: 광고 준비/광고중/광고중지/종료, from/to, note, changedAt append history, same-status no-op, office-scoped localStorage.
+- 신규 E2E는 합성 매물 생성, 테스트 고객 연결, 광고 상태 전환/메모, reload 후 link/history 복원까지 수행. 고객 등록/상담 기능은 기존 PR #25 main 기능을 유지.
+- PostgreSQL database-rls: 기존 RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration 6 assertions, atomic listing RPC 12 assertions, same-key two-session idempotency, concurrent CAS, mutation probe/rollback 모두 success.
+- main push Actions #51914069902 success: build/database-rls 두 job 모두 success. Node 76/76, Chromium 16/16, production build, 기존 RLS/SQL 검증 통과.
+- Pages: 저장소 API `has_pages=false`. merge에 따른 자동 main-push Pages run #51914069898은 configure-pages에서 `Resource not accessible by integration`으로 실패. build/artifact/deploy는 skip. 수동 dispatch/rerun 없음. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 추가 배포 재시도 금지.
+- 실제 앱 URL/HTTP 접속 미확인. $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 신규 운영 보안 확장 동결 유지.
