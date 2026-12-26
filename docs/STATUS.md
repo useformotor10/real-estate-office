@@ -7,7 +7,7 @@
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
 
 ## 2026-12-26 — POC 우선 전환 및 작업 브랜치 진행
-- 기준 main: `7cbd7b8df470c6c4ae5f6445e424eab1f55de79e` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
+- 기준 main: `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` (PR #27 merge). 시작 시점 열린 이슈: #1, #2. 진행 중인 PR 없음.
 - 제품 판단: 실제 고객 검증용 POC 배포와 고객·상담 핵심 흐름을 최우선으로 한다. 신규 운영 보안 확장은 동결하되 기존 RLS/SQL/atomic mutation CI 및 회귀 테스트는 유지한다.
 - 신규 Issue #24: 실제 앱 POC 무료 배포 + 고객/상담 흐름. Issue #2는 상황판 전용으로 분리 유지.
 - 작업 브랜치: `feat/poc-first-deploy-customer-workflow`.
@@ -289,3 +289,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 수정: seed array 줄바꿈 정상화, 광고 관리 페이지를 매물 목록 분기에서 분리해 AdWorkspace 분기가 실행되도록 라우팅 수정, E2E에서 매물 생성 완료/목록 반영을 기다린 뒤 고객 연결 단계로 진행하도록 안정화.
 - 기존 RLS/SQL workflow와 migrations 변경 없음. 수정 후 최신 head 전체 CI 재실행 결과를 확인하기 전까지 PR 검증/merge 상태는 대기.
 - Pages 저장소 `has_pages=false` 유지. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 배포 재시도 금지.
+## 2026-12-26 — PR #29 재검증 2차 실패 수정
+- 수정 head `bbf07470a03cdcefdfe938e865602a4507d61f84`, Actions #51913562899: Node 76/76 PASS, Vite production build PASS, Chromium E2E 15/16 PASS, database-rls job은 success.
+- 신규 E2E 실패 원인은 광고 화면 분기 오류가 아니라 Playwright `selectOption({label: RegExp})` 사용 오류. Playwright는 label에 문자열만 허용해 `expected string, got object`로 즉시 실패함.
+- 수정: 고객-매물 select의 option을 텍스트로 찾아 실제 option value를 읽은 뒤 `selectOption(value)` 호출하도록 테스트 변경. 최신 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 및 이후 문서 업데이트 head CI 대기.
+- 광고 관리 AdWorkspace 라우팅은 별도 수정 완료. 최신 CI 성공 전 PR merge 금지.
+- Pages `has_pages=false` 유지. 사용자 Pages Source 설정 전 배포 재시도 금지.
