@@ -28,7 +28,10 @@ test('고객-매물 연결 및 광고 상태 변경 이력이 저장·복원된�
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
   const linkPanel = page.locator('.customer-listing-links');
   await linkPanel.getByLabel('연결할 고객').selectOption({ label: '테스트 고객 A' });
-  await linkPanel.getByLabel('연결할 매물').selectOption({ label: /E2E 연결 검증 합성 매물/ });
+  const listingSelect = linkPanel.getByLabel('연결할 매물');
+  const linkedListingId = await listingSelect.locator('option').filter({ hasText: 'E2E 연결 검증 합성 매물' }).getAttribute('value');
+  expect(linkedListingId).toBeTruthy();
+  await listingSelect.selectOption(linkedListingId);
   await linkPanel.getByRole('button', { name: '연결 저장' }).click();
   await expect(linkPanel.getByText('테스트 고객 A')).toBeVisible();
   await expect(linkPanel.getByText(/E2E 연결 검증 합성 매물/)).toBeVisible();
