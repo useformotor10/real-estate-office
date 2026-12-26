@@ -421,3 +421,8 @@
 - 테스트를 option locator의 텍스트 검색 → 실제 option value 획득 → `selectOption(value)` 순서로 변경.
 - 수정 head `a1af16598b0f10ccd870e7c631b69141321e8cfc`의 Actions #51913698841 queued 확인. 이후 STATUS/public status/WORKLOG 수정까지 포함하는 최신 head의 CI를 확인한 뒤 merge 판단.
 - PR #29 미병합. main SHA `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지. Pages `has_pages=false`, 설정 전 deploy 재시도 금지.
+## 2026-12-26 — PR #29 고객 연결 E2E strict locator 수정
+- head `5385dc3a6873b6543b583fd81283c637e8c6f3c8` Actions #51913776019: Node 76/76 PASS, production build PASS, Chromium E2E 15/16 PASS, database-rls PASS.
+- 실패 로그: `getByText('테스트 고객 A')`가 option과 저장된 link-row 내 bold element 2개를 찾아 strict mode violation. 연결 저장은 완료됐으며 검증 locator가 모호했음.
+- 수정: 고객명과 매물명 검증을 `.link-row`로 scope하고 고객명 exact match. reload 복원 검증도 `.customer-listing-links .link-row`로 scope.
+- 다음 head 전체 CI를 재확인하고 Node/Chromium/build/RLS 모두 성공할 때만 PR #29를 squash merge한다. main은 `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지.
