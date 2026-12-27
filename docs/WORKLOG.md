@@ -566,3 +566,9 @@
 - PR #31 customer workflow completion, PR #32/33 remote smoke test corrections all merged. Main docs/status page now updated with final evidence.
 - Issue #2 actual Pages deployment/HTTP/browser status complete; Issue #24 app POC customer/consultation workflow complete. Issue #1 remains open for actual Auth/JWT/PostgREST/server-side persistence work.
 - Constraints: $0, synthetic data only, no user PC/local access, no external contact, no actual customer data. Existing RLS/SQL CI unchanged.
+
+
+### 문서 SHA 표기 정정
+- PR #34는 docs/STATUS.md, docs/WORKLOG.md, public/status.html만 변경한 문서 전용 merge(`140c6118522f6b1adbdf117e1cfc788f2f366b16`)였다.
+- 상황판에 적힌 `ad263866683fdf3e6774a9bbef6d51dcccab6b33`는 앱 코드 릴리스 SHA이므로 "최신 main SHA"가 아닌 "앱 코드 릴리스 SHA"로 명확히 표기하고, 문서 전용 merge SHA를 별도 병기한다.
+- 기능 코드와 배포 산출물은 변경하지 않는다.
