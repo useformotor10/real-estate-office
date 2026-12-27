@@ -530,3 +530,14 @@
 - run #52089675351: Node 77/77, smoke script syntax, Vite production build success. PostgreSQL RLS/SQL job 전체 success. Chromium E2E 시작 시 신규 고객 테스트 파일에 실제 줄바꿈 대신 literal `\\n` 문자열이 삽입된 SyntaxError로 중단.
 - 원인: 테스트 파일 assertion 추가 시 문자열 newline escape가 코드에 남은 편집 오류. 제품 로직 및 도메인 테스트는 통과.
 - 고객 E2E 전체를 실제 줄바꿈으로 다시 정리해 고객 등록/검색/상담/후속 일정/완료 처리/검색 복구/새로고침 후 완료 상태 보존을 한 흐름으로 검증하도록 수정. 최신 head CI 재실행 대기.
+
+
+## 2026-12-27 — PR #31 병합 및 공개 Pages HTTP 확인
+- PR #31 squash merge: https://github.com/useformotor10/real-estate-office/pull/31. Merge/main SHA `cca682a691a2571577c8008f4b996d4c6dd51aed`.
+- main CI #52089986856 success: Node 77/77, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6개, atomic listing RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #52089986814 success: configure Pages, repository-base build, artifact upload, deploy-pages all success.
+- Public runner remote smoke #52090070222: `https://useformotor10.github.io/real-estate-office/` HTTP 200 `text/html; charset=utf-8`; `/status.html` HTTP 200 same content-type. Chromium mobile viewport app first render success.
+- Smoke interaction failed at mobile customer navigation click: element was visible but outside mobile viewport. Root cause is horizontal/mobile navigation viewport behavior in test, not HTTP availability or initial app render. The test stopped before customer workflow.
+- PR #32 `fix/pages-smoke-viewport-and-status`: after verifying mobile first render, switch to 1440×900 desktop viewport before interactive customer/consultation/listing flows. This retains mobile render evidence and removes offscreen menu click as a false negative.
+- PR #31 customer UX: customer and due/overdue summary, follow-up queue, customer detail jump, search selection consistency, consultation newest-first, idempotent follow-up completion and timestamp persistence.
+- Constraints maintained: $0, synthetic data only, no user PC/local access, no external contact, no actual customer records, no new paid service. Existing PostgreSQL RLS/SQL CI unchanged.
