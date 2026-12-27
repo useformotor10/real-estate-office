@@ -335,3 +335,13 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - CI 확인 후 저장소 API 재조회: `has_pages=false`, `homepage=null`. 조건 미충족으로 PR #30 변경 검토/승인/병합하지 않았고 Pages workflow도 재실행하지 않음. main 변경 없음. 앱 URL/HTTP 미확인.
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
 - 다음 단계는 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 후 API `has_pages=true` 확인 시에만 PR 검토·병합 및 실제 Pages 배포/HTTP 검증.
+
+## 2026-12-27 — PR #30 head ffa006a CI 완료 및 Pages gate 재확인
+- 최신 main SHA: `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`. 열린 PR #30 1건(head `ffa006a888c87ece2c36e4c01e604f7e0483a846`), 열린 이슈 #1/#2/#24 확인.
+- PR #30 최신 head Actions #52086150489 완료 `success`. build job 및 database-rls job 모두 `success`.
+- build 단계: Setup Node, 의존성 설치, app-level listing workflow tests, Vite production build, Chromium 설치, browser UI/storage E2E 단계가 모두 성공. Node 테스트 단계와 Chromium E2E 단계는 성공 상태이며, 이 실행의 job metadata에는 테스트 개별 통과 건수가 노출되지 않아 숫자는 별도 단정하지 않음.
+- database-rls 단계: PostgreSQL 16 컨테이너 초기화, base schema/RLS migration, 기존 RLS allow/deny 13개, office invitation/authorization RPC, browser/server adapter SQL contract, prerequisite migration, atomic listing idempotency RPC, authorization/idempotency/rollback, 동시 idempotency serialization, concurrent compare-and-swap, RLS policy mutation probe가 모두 성공.
+- 저장소 API 재확인: `has_pages=false`, `homepage=null`. 조건 미충족이므로 PR #30 변경사항 검토/승인/병합 및 Pages workflow 재실행은 하지 않음. main SHA 불변. 앱 URL/HTTP 접속 미확인.
+- 최신 Actions 목록에서 #52086150489 success, 이전 최신 head #52084567821 및 중간 head #52084558453도 각각 success임을 구분 확인.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+- 다음 조건: 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 완료 후 저장소 API `has_pages=true` 확인 시에만 PR 검토/병합 및 실제 Pages 배포·HTTP 검증.

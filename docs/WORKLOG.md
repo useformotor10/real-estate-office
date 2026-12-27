@@ -464,3 +464,12 @@
 - 저장소 API 최종 재확인 `has_pages=false`, `homepage=null`. 사용자 Pages Source 설정 확인 불가. 조건에 따라 PR #30 검토/승인/병합 및 Pages 배포 workflow 재실행은 하지 않음. main SHA 불변. 앱 URL HTTP 접속 미확인.
 - 최신 세션 기록을 PR 브랜치 STATUS/WORKLOG/public status에 단일 문서 커밋으로 추가. 이 기록 커밋은 PR head와 CI를 새로 발생시키므로 새 head CI 결과는 별도 확인 필요.
 - 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+## 2026-12-27 — PR #30 최신 head CI 및 Pages 설정 확인
+- 세션 시작 시 main, 열린 이슈/PR, 최근 Actions, STATUS/WORKLOG를 확인했다. main은 `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`, PR #30 head는 `ffa006a888c87ece2c36e4c01e604f7e0483a846`, 열린 이슈는 #1/#2/#24다.
+- Actions #52086150489는 해당 head SHA에 대해 완료 `success`. build와 database-rls 두 job 모두 성공했다. build의 Node setup/test, Vite production build, Chromium 설치 및 browser UI/storage E2E 단계가 모두 성공했다. job metadata에는 Node/Chromium 테스트 건수가 포함되지 않아 숫자는 기록하지 않았다.
+- database-rls의 PostgreSQL schema/RLS, 기존 13개 RLS allow/deny, invitation/authorization RPC, adapter contract, prerequisite migration, atomic listing RPC 권한·idempotency·rollback, 동시 idempotency, concurrent CAS, RLS mutation probe 단계가 모두 success.
+- 저장소 API에서 `has_pages=false`, `homepage=null` 재확인. 명시된 gate에 따라 PR #30 diff review/merge 및 Pages deploy dispatch/rerun을 하지 않았다. main 변경 없음. 실제 앱 URL/HTTP 확인도 하지 않았다.
+- 최신 Actions는 #52086150489 success이며, #52084567821(최신 이전 head)과 #52084558453(중간 head)도 각각 success로 구분 유지.
+- STATUS/WORKLOG/public status를 PR 브랜치에서 함께 갱신한다. 문서 커밋은 PR head를 바꾸어 새 CI를 발생시키므로 해당 새 head CI는 별도 확인 대상이다.
+- 운영 제약: $0, 합성 데이터만, 사용자 PC 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
