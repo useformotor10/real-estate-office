@@ -3,16 +3,15 @@
 # REAL OFFICE 진행 상황
 
 ## 2026-12-27 — 최신 main 및 공개 Pages smoke 진행 상태 (현재 기준)
-- 최신 main SHA: `cca682a691a2571577c8008f4b996d4c6dd51aed`. PR #31 squash merge 완료.
-- main CI #52089986856 success: Node 77/77, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6개, atomic RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback 모두 success.
-- Pages deploy #52089986814 success: configure, repository-base build, artifact upload, deploy-pages 완료. 앱 https://useformotor10.github.io/real-estate-office/ 및 상황판 https://useformotor10.github.io/real-estate-office/status.html.
-- 공개 Actions runner smoke #52090070222에서 앱과 /status.html 모두 HTTP 200, content-type `text/html; charset=utf-8` 확인. 모바일 Chromium 앱 첫 렌더도 성공.
-- 같은 smoke의 고객/상담 UI 상호작용은 모바일 nav 메뉴가 화면 밖에 위치해 click timeout. 이는 HTTP 접속/앱 첫 렌더 실패가 아니라 viewport에 따른 테스트 상호작용 한계. PR #32에서 모바일 첫 렌더 후 데스크톱 viewport로 전환해 고객·상담·후속 연락·매물·상황판 상호작용을 재검증하도록 수정.
-- PR #31 고객 UX: 고객/오늘 연락/기한 경과 요약, 후속 연락 큐, 고객 바로가기, 검색 선택 동기화, 상담 최신순, 후속 연락 완료/완료 시각 보존. Node 77/77 및 Chromium E2E 16/16 통과.
-- 기존 기능: 매물 CRUD/검색/필터, 고객 등록/검색, 상담 기록/후속 연락, 고객-매물 연결, 광고 상태·이력. 기존 PostgreSQL RLS/SQL CI 유지.
+- 최신 main SHA: `dd7215b8befbd81af071f507e0d7b20c7304feea`. PR #31 고객 업무 UX 및 PR #32 공개 Pages viewport 수정 병합 완료.
+- main CI #52090437062 success: Node 77/77, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6개, atomic RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback 모두 success.
+- Pages deploy #52090436982 success: configure, repository-base build, artifact upload, deploy-pages 완료. 앱 https://useformotor10.github.io/real-estate-office/ 및 상황판 https://useformotor10.github.io/real-estate-office/status.html.
+- 공개 Actions runner smoke #52090516663에서 앱과 /status.html 모두 HTTP 200, content-type `text/html; charset=utf-8` 확인. Chromium 모바일 앱 첫 렌더도 성공.
+- 업무 상호작용은 viewport 변경 코드가 고객 메뉴 클릭 뒤에 놓여 있어 같은 모바일 offscreen click에서 timeout. 테스트 순서 문제이며 서비스 장애가 아님. PR #33에서 모바일 첫 렌더 → mock login → 데스크톱 viewport 전환 → 고객/상담/후속 연락/매물/상황판 순서로 재배치.
+- main 기능: 매물 CRUD/검색/필터, 고객 등록/검색, 고객/오늘 연락/기한 경과 요약, 상담 이력, 후속 연락 일정 및 완료 처리/완료 시각 보존, 고객-매물 연결, 광고 상태·이력.
 - POC 한계: mock 로그인 + 사무소별 browser localStorage. 서버 동기화·백업·실제 Auth/JWT·실고객 운영·외부 광고 게시/결제·실제 문자 발송 미지원.
 - 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 신규 운영 보안 확장 동결.
-- 다음: PR #32 CI 및 공개 Pages remote browser smoke 재실행. HTTP 200은 이미 검증됐으며 전체 브라우저 업무 흐름 완료 여부는 아직 미확정.
+- 다음: PR #33 CI 및 공개 Pages 원격 Chromium 업무 흐름 전체 재검증. HTTP 200은 이미 반복 확인됐으며 full browser flow는 아직 미완료.
 
 > 기준일: 2026-12-26  
 > 저장소: useformotor10/real-estate-office · Public  
