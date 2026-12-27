@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "smoke:pages": "node scripts/pages-smoke.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
