@@ -318,3 +318,12 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 
 - PR #30 최신 head `047e41f67b53ca50ba62189f1f6d6636c05ebc14`의 Actions #52083637292 최종 success: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls 모두 통과. PostgreSQL RLS/초대 RPC/atomic RPC·동시성/CAS/mutation probe 포함.
 - 이 CI 통과는 PR 문서 변경 branch의 검증이며 main에는 아직 반영되지 않음. Pages 설정 조건 미충족으로 PR #30은 계속 open.
+
+## 2026-12-27 — PR #30 최신 head CI 완료 및 Pages 설정 재확인
+- 최신 main `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b` 확인. 열린 PR: #30 1건(head `246cc01199233bce67528dd93669aa71b1236df4`). 열린 이슈: #1 공유 데이터/RLS, #2 상황판 배포, #24 앱 POC 배포·고객상담.
+- PR #30 최신 head Actions #52083774894 최종 `success`: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls 모두 통과. PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions, atomic listing RPC ATOMIC-01~12, same-key concurrency, concurrent CAS, mutation probe/rollback 성공.
+- 저장소 API 재확인: `has_pages=false`, `homepage=null`. 사용자 Settings → Pages → Build and deployment → Source 설정 완료가 확인되지 않음.
+- 조건 미충족으로 PR #30 변경 검토/승인/병합을 진행하지 않았고, Pages deploy workflow 재실행도 하지 않음. main은 그대로 유지. 앱 URL 및 HTTP 접속 미확인.
+- 최근 Actions: PR #30 #52083774894 success; main CI #51914069902 success; 이전 Pages run #51914069898은 Configure GitHub Pages 권한 오류로 실패.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+- 다음 조건: 사용자가 Pages Source를 GitHub Actions로 설정한 뒤 API `has_pages=true` 확인 시에만 PR #30 검토·병합, 실제 Pages 배포 및 앱 URL HTTP 확인.
