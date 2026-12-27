@@ -524,3 +524,9 @@
 - run #52089594860에서 Node tests 77/77 success, smoke script syntax check success, PostgreSQL RLS/SQL 검증 진행 중이었으나 Vite build에서 실패.
 - 원인: 후속 완료 handler 삽입 시 newline escape가 실제 줄바꿈이 아닌 문자 그대로 `\\n`으로 들어가 `src/CustomerWorkspace.jsx`의 invalid Unicode escape가 발생.
 - 해당 구간을 정상 JavaScript 줄바꿈으로 수정. UI/도메인 로직 오류가 아니라 파일 생성 과정의 문자열 escape 오류. 최신 head CI 재실행 대기.
+
+
+### PR #31 후속 완료 E2E 첫 실행 실패 및 수정
+- run #52089675351: Node 77/77, smoke script syntax, Vite production build success. PostgreSQL RLS/SQL job 전체 success. Chromium E2E 시작 시 신규 고객 테스트 파일에 실제 줄바꿈 대신 literal `\\n` 문자열이 삽입된 SyntaxError로 중단.
+- 원인: 테스트 파일 assertion 추가 시 문자열 newline escape가 코드에 남은 편집 오류. 제품 로직 및 도메인 테스트는 통과.
+- 고객 E2E 전체를 실제 줄바꿈으로 다시 정리해 고객 등록/검색/상담/후속 일정/완료 처리/검색 복구/새로고침 후 완료 상태 보존을 한 흐름으로 검증하도록 수정. 최신 head CI 재실행 대기.
