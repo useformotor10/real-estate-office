@@ -68,9 +68,15 @@ async function main() {
     await page.getByRole('button', { name: '매물 관리', exact: true }).click();
     await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
     console.log('PASS Browser listing workspace route');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const desktopResponse = await page.goto(appUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    if (!desktopResponse?.ok()) throw new Error('Desktop viewport app navigation did not return a successful response.');
+    await page.getByRole('heading', { name: '데모 로그인' }).waitFor({ state: 'visible' });
+    console.log('PASS Browser app first render at desktop viewport');
+
     await page.goto(statusUrl, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'REAL OFFICE 진행 상황판' }).waitFor({ state: 'visible' });
-    console.log('PASS Browser status page render');
+    console.log('PASS Browser status page render at desktop viewport');
     if (failures.length) throw new Error(failures.join('\n'));
   } finally {
     await browser.close();
