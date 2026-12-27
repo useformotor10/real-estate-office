@@ -1,0 +1,84 @@
+import { chromium } from '@playwright/test';
+
+const baseUrl = (process.env.BASE_URL || 'https://useformotor10.github.io/real-estate-office').replace(/\/$/, '');
+const appUrl = baseUrl + '/';
+const statusUrl = baseUrl + '/status.html';
+const failures = [];
+
+async function checkHttp(url, expectedText) {
+  const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('text/html')) throw new Error(`Unexpected content-type ${contentType} for ${url}`);
+  const html = await response.text();
+  if (!html.includes(expectedText)) throw new Error(`Expected marker not found at ${url}: ${expectedText}`);
+  console.log(`PASS HTTP ${response.status} ${url} (${contentType})`);
+}
+
+async function main() {
+  await checkHttp(appUrl, 'REAL OFFICE');
+  await checkHttp(statusUrl, 'REAL OFFICE');
+
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    page.on('pageerror', (error) => failures.push('Browser page error: ' + error.message));
+    page.on('console', (message) => { if (message.type() === 'error') failures.push('Browser console error: ' + message.text()); });
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (url.hostname.endsWith('github.io')) return route.continue();
+      return route.abort();
+    });
+
+    const response = await page.goto(appUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    if (!response?.ok()) throw new Error('Browser navigation did not return a successful app response.');
+    await page.getByRole('heading', { name: '데모 로그인' }).waitFor({ state: 'visible' });
+    console.log('PASS Browser app first render at mobile viewport');
+
+    await page.getByLabel('합성 이메일').fill('owner@example.test');
+    await page.getByLabel('데모 비밀번호').fill('demo1234');
+    await page.getByRole('button', { name: '모의 로그인' }).click();
+    await page.getByRole('button', { name: '고객 관리', exact: true }).click();
+    await page.getByRole('heading', { name: '고객 관리' }).waitFor({ state: 'visible' });
+
+    await page.getByRole('button', { name: '고객 등록' }).click();
+    const customerDialog = page.getByRole('dialog');
+    await customerDialog.getByLabel('고객명').fill('Pages 원격 검증 고객');
+    await customerDialog.getByLabel('연락처').fill('010-0000-0077');
+    await customerDialog.getByLabel('관심 조건').fill('합성시 테스트 아파트');
+    await customerDialog.getByRole('button', { name: '고객 저장' }).click();
+    await page.getByRole('button', { name: /Pages 원격 검증 고객/ }).waitFor({ state: 'visible' });
+
+    await page.getByRole('button', { name: '상담 기록', exact: true }).click();
+    const consultationDialog = page.getByRole('dialog');
+    await consultationDialog.getByLabel('고객').selectOption({ label: 'Pages 원격 검증 고객' });
+    await consultationDialog.getByLabel('상담 내용').fill('Pages 원격 smoke test 합성 상담');
+    await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-31');
+    await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
+    await page.getByText('Pages 원격 smoke test 합성 상담').waitFor({ state: 'visible' });
+    await page.getByText('후속 연락 예정 · 2099-12-31').waitFor({ state: 'visible' });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByLabel('합성 이메일').fill('owner@example.test');
+    await page.getByLabel('데모 비밀번호').fill('demo1234');
+    await page.getByRole('button', { name: '모의 로그인' }).click();
+    await page.getByRole('button', { name: '고객 관리', exact: true }).click();
+    await page.getByRole('button', { name: /Pages 원격 검증 고객/ }).click();
+    await page.getByText('Pages 원격 smoke test 합성 상담').waitFor({ state: 'visible' });
+    console.log('PASS Browser customer registration, consultation, follow-up, and reload restore');
+
+    await page.getByRole('button', { name: '매물 관리', exact: true }).click();
+    await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
+    console.log('PASS Browser listing workspace route');
+    await page.goto(statusUrl, { waitUntil: 'networkidle' });
+    await page.getByRole('heading', { name: 'REAL OFFICE 진행 상황판' }).waitFor({ state: 'visible' });
+    console.log('PASS Browser status page render');
+    if (failures.length) throw new Error(failures.join('\n'));
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error('FAIL Pages remote smoke test:', error.stack || error.message);
+  process.exitCode = 1;
+});
