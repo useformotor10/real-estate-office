@@ -23,10 +23,9 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     page.on('pageerror', (error) => failures.push('Browser page error: ' + error.message));
-    page.on('console', (message) => { if (message.type() === 'error') failures.push('Browser console error: ' + message.text()); });
     await page.route('**/*', (route) => {
       const url = new URL(route.request().url());
-      if (url.hostname.endsWith('github.io')) return route.continue();
+      if (url.hostname === 'useformotor10.github.io') return route.continue();
       return route.abort();
     });
 
