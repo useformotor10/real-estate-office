@@ -309,3 +309,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 고객/상담 기존 POC 상태도 수정하지 않고 보존: PR #25의 고객 등록/검색·상담 이력·후속 연락일 기능은 사무소별 localStorage이며 서버 동기화/백업은 미지원.
 - Pages 상태: GitHub 저장소 `has_pages=false`. PR merge push가 자동으로 시작한 Pages workflow #51914069898은 Configure GitHub Pages 단계에서 `Resource not accessible by integration`으로 실패했고 build/artifact/deploy는 skip. 수동 dispatch/rerun은 하지 않음. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 후에만 다음 배포를 진행한다. 앱 URL 및 HTTP 접속은 미확인.
 - 운영 제한 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+## 2026-12-27 — Pages 설정 재확인
+- 최신 main SHA: `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`. 열린 PR #30 1건, 열린 이슈 #1/#2/#24 확인.
+- 저장소 API 조회 결과 `has_pages=false`, `homepage=null`. 사용자의 GitHub Pages Source 설정은 아직 반영되지 않은 상태로 판단.
+- PR #30 문서 최종 현황 반영은 open 상태이며 아직 검토/병합하지 않음. PR CI #51914261139는 success.
+- Pages workflow #51914069898은 이전 main push에서 Configure GitHub Pages 권한 오류로 실패. 이번 세션에는 배포 재실행하지 않음. 실제 앱 URL/HTTP 접속 미확인.
+- 다음 조건: 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 완료 후 저장소 API에서 `has_pages=true` 확인. 그 이후에만 PR #30 검토·병합 및 실제 배포/HTTP 확인.
