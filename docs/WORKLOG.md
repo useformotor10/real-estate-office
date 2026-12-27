@@ -496,3 +496,10 @@
 - 변경 파일: `src/CustomerWorkspace.jsx`, `src/CustomerWorkspace.css`, `tests/e2e/customers.spec.js`, `scripts/pages-smoke.mjs`, `.github/workflows/pages-smoke.yml`, `package.json`, 이후 문서/상황판.
 - PR #31: https://github.com/useformotor10/real-estate-office/pull/31 (head `4b64b80bf9768dfd3ad004b31803bd3148e91357`). PR CI, merge, Pages deploy 및 remote smoke 결과는 별도 확인 후 추가 기록.
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음. 실제 Supabase/Auth/JWT/서버 동기화 및 실고객 데이터 사용 없음.
+
+
+### PR #31 첫 CI 실패 원인 및 수정
+- 최초 PR run #52089112091: Node 테스트 및 Vite build success, database-rls job 전체 success. Chromium E2E 16개 중 15개 통과.
+- 실패는 신규 고객 상담 테스트 locator의 strict mode violation. 상담 내용 텍스트가 고객 상세 상담 본문과 후속 연락 큐의 요약 텍스트에 동시에 표시되어 exact=false locator가 2개 요소를 찾음.
+- 제품 동작/저장 오류가 아니라 테스트 selector 모호성으로 판정. 상담 본문 검증을 `getByText(..., { exact: true })`로 한정해 수정.
+- 기존 RLS/SQL CI는 수정하지 않았으며 동일 시나리오 재검증 대기. 첫 실패를 숨기지 않고 이력으로 남김.
