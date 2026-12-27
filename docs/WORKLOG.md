@@ -484,3 +484,15 @@
 - 외부 HTTP 확인 시도: web fetch에서 해당 Pages URL이 accessible하지 않았고 실행 컨테이너의 DNS resolution도 실패. 이는 사이트 장애를 증명하는 HTTP status가 아니므로, 배포 성공은 기록하되 외부 HTTP status/실제 화면 smoke test는 미검증으로 남김. 추측으로 HTTP 200 또는 정상 화면을 주장하지 않음.
 - STATUS.md 및 public/status.html에 최신 배포/CI/검증 범위/한계/후속 작업을 반영.
 - 제약 유지: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 및 외부 연락 없음, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결. localStorage POC를 서버 동기화·백업 가능한 서비스로 표현하지 않음.
+
+
+## 2026-12-27 — 공개 Pages 원격 smoke test 및 고객 후속 일정 UX (PR #31)
+- 시작 시 기준 main `da9bfefec6720669f43480c60b5550a6b778ce6a`, STATUS/WORKLOG/CONVERSATION-PROTOCOL, 열린 이슈 #1/#2/#24, open PR 0건, 최근 main CI #52088402006 및 Pages deploy #52088401999를 확인.
+- main CI: Node 76/76, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration assertions 6개, atomic listing RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages 배포 workflow는 configure/build/artifact/deploy 성공을 보고했으나, web fetch 환경에서 앱 및 /status.html URL이 접근 불가로 반환되어 HTTP status/브라우저 렌더링을 검증하지 못함. 이는 서비스 장애의 HTTP 증거가 아니므로 미검증으로 기록.
+- PR #31에서 GitHub Actions 공개 runner 기반 원격 smoke workflow 추가: deploy workflow 성공 후 실제 앱과 /status.html HTTP status/content-type/body marker 검사, Chromium 390×844 첫 렌더/합성 로그인/고객 등록/상담/후속 일정 저장/새로고침 복원/매물 화면/상황판 렌더링 확인. 별도 수동 workflow_dispatch도 제공. 외부 서비스 호출은 Pages host 외 차단.
+- 고객 관리 UX 개선: 고객/오늘 연락/기한 경과 요약, 우선순위 후속 연락 목록 및 고객 상세 바로가기, 검색 결과와 선택 상세의 동기화, 상담 최신순 정렬, 오늘/기한 경과/예정 구분. localStorage/mock 경계는 그대로 유지.
+- Node/E2E 검증 추가: 고객 등록/검색/상담/후속 연락 queue/검색 결과 없음 및 복구/새로고침 복원. 기존 PostgreSQL RLS/SQL CI workflow 및 migrations는 수정하지 않음.
+- 변경 파일: `src/CustomerWorkspace.jsx`, `src/CustomerWorkspace.css`, `tests/e2e/customers.spec.js`, `scripts/pages-smoke.mjs`, `.github/workflows/pages-smoke.yml`, `package.json`, 이후 문서/상황판.
+- PR #31: https://github.com/useformotor10/real-estate-office/pull/31 (head `4b64b80bf9768dfd3ad004b31803bd3148e91357`). PR CI, merge, Pages deploy 및 remote smoke 결과는 별도 확인 후 추가 기록.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음. 실제 Supabase/Auth/JWT/서버 동기화 및 실고객 데이터 사용 없음.
