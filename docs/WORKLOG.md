@@ -444,3 +444,7 @@
 - 최근 main CI #51914069902 success. 이전 자동 Pages workflow #51914069898은 Configure GitHub Pages 단계에서 `Resource not accessible by integration`으로 실패. 이 세션에서 배포 workflow 재실행 및 앱 URL HTTP 검증은 수행하지 않음.
 - 다음 작업은 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정한 뒤 `has_pages=true`를 재확인하는 것. 그때만 PR #30 검토·병합, 자동 Pages 배포 확인, 실제 URL HTTP 요청을 진행.
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+- PR #30의 2026-12-27 설정 확인 기록 반영 head `047e41f67b53ca50ba62189f1f6d6636c05ebc14`, Actions #52083637292 success: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls success.
+- PostgreSQL 로그에서 기존 RLS/초대 권한, migration assertions, atomic RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe/rollback 성공 확인.
+- PR #30 CI는 통과했지만 Pages `has_pages=false`이므로 PR 검토/병합 및 deploy 재시도는 보류.
