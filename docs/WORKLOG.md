@@ -541,3 +541,12 @@
 - PR #32 `fix/pages-smoke-viewport-and-status`: after verifying mobile first render, switch to 1440×900 desktop viewport before interactive customer/consultation/listing flows. This retains mobile render evidence and removes offscreen menu click as a false negative.
 - PR #31 customer UX: customer and due/overdue summary, follow-up queue, customer detail jump, search selection consistency, consultation newest-first, idempotent follow-up completion and timestamp persistence.
 - Constraints maintained: $0, synthetic data only, no user PC/local access, no external contact, no actual customer records, no new paid service. Existing PostgreSQL RLS/SQL CI unchanged.
+
+
+## 2026-12-27 — PR #32 병합 후 Pages smoke viewport 순서 재확인
+- PR #32 squash merge: `dd7215b8befbd81af071f507e0d7b20c7304feea`.
+- main CI #52090437062 success: Node 77/77, Vite build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization 13/13, atomic RPC/concurrency/CAS/rollback success.
+- Pages deploy #52090436982 success.
+- Remote smoke #52090516663에서 앱 root 및 /status.html 모두 HTTP 200 / text/html, Chromium mobile app first render success.
+- Full browser interaction은 같은 고객 메뉴 offscreen click에서 다시 timeout. 원인 재분석 결과 PR #32가 viewport 변경을 고객 메뉴 click 다음에 삽입해 순서가 잘못되었음. desktop viewport 변경은 login 후이면서 고객 메뉴 click 전이어야 함.
+- PR #33에서 viewport 전환을 올바른 위치로 이동하고 문서/상황판에 정확한 결과를 기록. HTTP 성공과 브라우저 업무 흐름 성공을 별도 상태로 관리.
