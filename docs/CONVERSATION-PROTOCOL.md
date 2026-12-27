@@ -65,3 +65,11 @@
 
 ## 루프 제한
 연구·회고는 실제 변경을 개선하는 데 필요한 범위로 수행한다. 같은 대화에서 개선 루프만 반복하지 않는다. 결과물 우선이며 연구 근거는 설계 결정과 테스트로 연결한다.
+
+
+## 공개 GitHub Pages 원격 smoke test
+- Pages deploy workflow가 success를 보고해도 실제 공개 HTTP/브라우저 접속 성공과 동일하다고 간주하지 않는다.
+- 앱 root와 `/status.html`의 HTTP status, content-type, 본문 marker를 확인하고, 공개 GitHub Actions standard runner에서 Chromium 실제 브라우저 렌더링을 검증한다.
+- 브라우저 smoke는 모바일 viewport, mock login, 합성 고객 등록, 상담/후속 연락 저장, 새로고침 후 복원, 매물 화면, 상황판 렌더링을 확인한다. 네트워크 요청은 해당 GitHub Pages host 외에는 차단한다.
+- smoke workflow가 실행되지 않았거나 실패하면 HTTP/browser 상태는 미검증 또는 실패로 남긴다. 배포 workflow success만으로 정상 접속을 주장하지 않는다.
+- smoke test는 공개 Pages에 합성 데이터만 입력하며 localStorage는 해당 일회성 runner 브라우저에만 존재한다. 실제 고객 정보, 외부 연락, 유료 서비스, 사용자 PC/로컬 접근은 금지한다.
