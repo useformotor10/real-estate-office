@@ -436,3 +436,11 @@
 - main push Actions #51914069902 success: build/database-rls 두 job 모두 success. Node 76/76, Chromium 16/16, production build, 기존 RLS/SQL 검증 통과.
 - Pages: 저장소 API `has_pages=false`. merge에 따른 자동 main-push Pages run #51914069898은 configure-pages에서 `Resource not accessible by integration`으로 실패. build/artifact/deploy는 skip. 수동 dispatch/rerun 없음. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 추가 배포 재시도 금지.
 - 실제 앱 URL/HTTP 접속 미확인. $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 신규 운영 보안 확장 동결 유지.
+## 2026-12-27 — Pages 설정 상태 재확인 및 PR #30 보류
+- 세션 시작 시 최신 main, 열린 PR/이슈, 최근 Actions, STATUS/WORKLOG를 확인.
+- main SHA `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; open PR #30 1건(`docs: finalize PR 29 merge and validation status`), open issues #1/#2/#24.
+- 저장소 API `has_pages=false`, `homepage=null`. Pages Source가 GitHub Actions로 설정 완료됐다고 확인할 수 없음.
+- PR #30은 open, head `444cdbd44be7170feef71b8a8e221393626eba7a`, 기존 PR CI #51914261139 success. 사용자 설정 조건이 충족되지 않아 PR #30 검토/병합 보류.
+- 최근 main CI #51914069902 success. 이전 자동 Pages workflow #51914069898은 Configure GitHub Pages 단계에서 `Resource not accessible by integration`으로 실패. 이 세션에서 배포 workflow 재실행 및 앱 URL HTTP 검증은 수행하지 않음.
+- 다음 작업은 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정한 뒤 `has_pages=true`를 재확인하는 것. 그때만 PR #30 검토·병합, 자동 Pages 배포 확인, 실제 URL HTTP 요청을 진행.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
