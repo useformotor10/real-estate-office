@@ -315,3 +315,6 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - PR #30 문서 최종 현황 반영은 open 상태이며 아직 검토/병합하지 않음. PR CI #51914261139는 success.
 - Pages workflow #51914069898은 이전 main push에서 Configure GitHub Pages 권한 오류로 실패. 이번 세션에는 배포 재실행하지 않음. 실제 앱 URL/HTTP 접속 미확인.
 - 다음 조건: 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 완료 후 저장소 API에서 `has_pages=true` 확인. 그 이후에만 PR #30 검토·병합 및 실제 배포/HTTP 확인.
+
+- PR #30 최신 head `047e41f67b53ca50ba62189f1f6d6636c05ebc14`의 Actions #52083637292 최종 success: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls 모두 통과. PostgreSQL RLS/초대 RPC/atomic RPC·동시성/CAS/mutation probe 포함.
+- 이 CI 통과는 PR 문서 변경 branch의 검증이며 main에는 아직 반영되지 않음. Pages 설정 조건 미충족으로 PR #30은 계속 open.
