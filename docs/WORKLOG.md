@@ -503,3 +503,10 @@
 - 실패는 신규 고객 상담 테스트 locator의 strict mode violation. 상담 내용 텍스트가 고객 상세 상담 본문과 후속 연락 큐의 요약 텍스트에 동시에 표시되어 exact=false locator가 2개 요소를 찾음.
 - 제품 동작/저장 오류가 아니라 테스트 selector 모호성으로 판정. 상담 본문 검증을 `getByText(..., { exact: true })`로 한정해 수정.
 - 기존 RLS/SQL CI는 수정하지 않았으며 동일 시나리오 재검증 대기. 첫 실패를 숨기지 않고 이력으로 남김.
+
+
+### PR #31 E2E 재검증 2차 실패 원인 및 수정
+- PR run #52089287503: Node test, smoke script syntax, Vite build success. database-rls 전체 단계 success. Chromium E2E는 16개 중 15개 통과.
+- 두 번째 실패는 새 기능에서 후속 연락 큐도 고객명을 포함하므로, 새로고침 후 `getByRole('button', { name: /고객명/ })`가 고객 목록 버튼과 후속 연락 큐 버튼을 동시에 찾은 strict mode violation.
+- 제품 UI 동작은 정상. 고객 목록 영역 `.customer-list`로 locator 범위를 제한하고, 원격 smoke script도 동일하게 고객 목록 내에서 선택하도록 수정.
+- 고객 본문/큐 텍스트 중복도 exact match로 처리. 다음 최신 head CI에서 재검증.
