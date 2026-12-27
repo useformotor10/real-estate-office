@@ -46,7 +46,7 @@ test('고객 등록 → 검색 → 상담 기록 → 후속 연락 일정 저장
   await page.getByLabel('데모 비밀번호').fill('demo1234');
   await page.getByRole('button', { name: '모의 로그인' }).click();
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
-  await page.getByRole('button', { name: /E2E 합성 고객/ }).click();
+  await page.locator('.customer-list').getByRole('button', { name: /E2E 합성 고객/ }).click();
   await expect(page.getByText('매수 희망 조건을 확인한 합성 상담 기록', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '후속 연락 일정' })).toBeVisible();
 });
