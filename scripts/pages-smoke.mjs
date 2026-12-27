@@ -56,6 +56,9 @@ async function main() {
     await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
     await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
     await page.getByText('후속 연락 예정 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'Pages 원격 검증 고객 후속 연락 완료 처리' }).click();
+    await page.locator('.follow-up-row').waitFor({ state: 'detached' });
+    await page.getByText('후속 연락 완료 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByLabel('합성 이메일').fill('owner@example.test');
     await page.getByLabel('데모 비밀번호').fill('demo1234');
@@ -63,7 +66,9 @@ async function main() {
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
     await page.locator('.customer-list').getByRole('button', { name: /Pages 원격 검증 고객/ }).click();
     await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
-    console.log('PASS Browser customer registration, consultation, follow-up, and reload restore');
+    await page.getByText('후속 연락 완료 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.follow-up-row').waitFor({ state: 'detached' });
+    console.log('PASS Browser customer registration, consultation, follow-up completion, and reload restore');
 
     await page.getByRole('button', { name: '매물 관리', exact: true }).click();
     await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
