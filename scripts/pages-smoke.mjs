@@ -40,6 +40,9 @@ async function main() {
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
     await page.getByRole('heading', { name: '고객 관리' }).waitFor({ state: 'visible' });
 
+    await page.setViewportSize({ width: 1440, height: 900 });
+    console.log('PASS Switch to desktop viewport for interactive workflow checks');
+
     await page.getByRole('button', { name: '고객 등록' }).click();
     const customerDialog = page.getByRole('dialog');
     await customerDialog.getByLabel('고객명').fill('Pages 원격 검증 고객');
