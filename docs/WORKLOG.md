@@ -473,3 +473,14 @@
 - 최신 Actions는 #52086150489 success이며, #52084567821(최신 이전 head)과 #52084558453(중간 head)도 각각 success로 구분 유지.
 - STATUS/WORKLOG/public status를 PR 브랜치에서 함께 갱신한다. 문서 커밋은 PR head를 바꾸어 새 CI를 발생시키므로 해당 새 head CI는 별도 확인 대상이다.
 - 운영 제약: $0, 합성 데이터만, 사용자 PC 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+
+## 2026-12-27 — REAL OFFICE PR #30 병합 및 GitHub Pages 배포
+- 세션 시작 시 요청한 main CI #52087532046과 Pages deploy #52087532132 최신 상태를 확인. 두 workflow 모두 completed/success.
+- PR #30 `docs: finalize PR 29 merge and validation status`를 최신 head CI success 확인 후 squash merge. merge/main SHA `490598d9d39998a9403f81029102784e17074992`.
+- main CI build job 로그 직접 확인: Node tests 76/76, Vite production build 성공, Playwright Chromium 16/16. 세부 E2E: 인증/권한/사무소 분리, 고객 등록·검색·상담 이력·후속 일정, 매물 CRUD·검색/필터, 고객-매물 연결과 광고 상태/이력 저장·복원, 모바일 매물 사용성, mock RPC CRUD/사무소 격리.
+- database-rls 로그 확인: RLS 13/13, invitation/authorization 13/13, adapter contract, server adapter migration 6 assertions, atomic listing RPC ATOMIC-01~12, 동일 요청 키 동시성, CAS, mutation probe 및 rollback 모두 성공.
+- Pages deploy 로그 확인: Configure GitHub Pages success, Vite build with repository base path success, artifact upload success, deploy-pages action reported success. Workflow environment URL: https://useformotor10.github.io/real-estate-office/ .
+- 외부 HTTP 확인 시도: web fetch에서 해당 Pages URL이 accessible하지 않았고 실행 컨테이너의 DNS resolution도 실패. 이는 사이트 장애를 증명하는 HTTP status가 아니므로, 배포 성공은 기록하되 외부 HTTP status/실제 화면 smoke test는 미검증으로 남김. 추측으로 HTTP 200 또는 정상 화면을 주장하지 않음.
+- STATUS.md 및 public/status.html에 최신 배포/CI/검증 범위/한계/후속 작업을 반영.
+- 제약 유지: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 및 외부 연락 없음, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결. localStorage POC를 서버 동기화·백업 가능한 서비스로 표현하지 않음.
