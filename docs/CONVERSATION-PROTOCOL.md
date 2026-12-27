@@ -73,3 +73,11 @@
 - 브라우저 smoke는 모바일 viewport, mock login, 합성 고객 등록, 상담/후속 연락 저장, 새로고침 후 복원, 매물 화면, 상황판 렌더링을 확인한다. 네트워크 요청은 해당 GitHub Pages host 외에는 차단한다.
 - smoke workflow가 실행되지 않았거나 실패하면 HTTP/browser 상태는 미검증 또는 실패로 남긴다. 배포 workflow success만으로 정상 접속을 주장하지 않는다.
 - smoke test는 공개 Pages에 합성 데이터만 입력하며 localStorage는 해당 일회성 runner 브라우저에만 존재한다. 실제 고객 정보, 외부 연락, 유료 서비스, 사용자 PC/로컬 접근은 금지한다.
+
+
+### 공개 Pages Chromium viewport 검증 순서
+- 실제 Pages HTTP status 200 및 content-type을 먼저 확인한다.
+- Chromium 모바일 viewport에서는 앱 첫 렌더링과 responsive shell만 검증한다.
+- 업무 상호작용 테스트 전 데스크톱 viewport로 전환한다. 모바일 내비게이션이 가로 스크롤/화면 밖에 놓인 상태에서의 click timeout을 서비스 장애로 오판하지 않는다.
+- 고객/상담/후속 연락/매물 상호작용과 완료 상태 새로고침 복원을 검증한 뒤 데스크톱 상황판 렌더링을 확인한다.
+- HTTP 성공, 모바일 첫 렌더, 업무 상호작용 성공은 각각 별도 결과로 기록한다.
