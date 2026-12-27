@@ -518,3 +518,9 @@
 - 고객 화면의 후속 연락 큐에서 완료 처리 버튼을 제공하고, 완료 항목은 미완료 큐/오늘/기한 경과 집계에서 제외한다. 고객별 상담 이력에는 완료된 후속 연락 상태를 남긴다.
 - Node 테스트에서 정상 완료, 원본 불변, 중복 완료 idempotency, 없는 상담/미등록 일정 거부를 검증. Playwright E2E와 공개 Pages smoke script도 완료 처리 및 새로고침 후 복원까지 검증하도록 확장.
 - 기존 매물 CRUD/고객-매물 연결/광고 상태 기능 및 PostgreSQL RLS/SQL CI는 변경하지 않는다.
+
+
+### PR #31 후속 연락 완료 기능 첫 빌드 실패 및 수정
+- run #52089594860에서 Node tests 77/77 success, smoke script syntax check success, PostgreSQL RLS/SQL 검증 진행 중이었으나 Vite build에서 실패.
+- 원인: 후속 완료 handler 삽입 시 newline escape가 실제 줄바꿈이 아닌 문자 그대로 `\\n`으로 들어가 `src/CustomerWorkspace.jsx`의 invalid Unicode escape가 발생.
+- 해당 구간을 정상 JavaScript 줄바꿈으로 수정. UI/도메인 로직 오류가 아니라 파일 생성 과정의 문자열 escape 오류. 최신 head CI 재실행 대기.
