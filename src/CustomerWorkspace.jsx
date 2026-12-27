@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, MessageSquare, Users, CalendarClock, AlertCircle, CheckCircle2, Clock3 } from 'lucide-react';
-import { createConsultation, createCustomer, customerStorageKey, searchCustomers } from './customers.js';
+import { createConsultation, completeConsultationFollowUp, createCustomer, customerStorageKey, searchCustomers } from './customers.js';
 import './CustomerWorkspace.css';
 
 const seedCustomers = [
@@ -37,7 +37,7 @@ export default function CustomerWorkspace({ officeId, userName }) {
   const logs = data.consultations.filter((item) => item.customerId === selected?.id).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const today = localDateKey();
   const followUps = useMemo(() => data.consultations
-    .filter((item) => item.followUp && data.customers.some((customer) => customer.id === item.customerId))
+    .filter((item) => item.followUp && !item.followUpCompletedAt && data.customers.some((customer) => customer.id === item.customerId))
     .slice().sort((a, b) => a.followUp.localeCompare(b.followUp) || b.createdAt.localeCompare(a.createdAt)), [data.consultations, data.customers]);
   const overdueCount = followUps.filter((item) => item.followUp < today).length;
   const todayCount = followUps.filter((item) => item.followUp === today).length;
@@ -60,7 +60,7 @@ export default function CustomerWorkspace({ officeId, userName }) {
     setSelectedId(id);
   }
 
-  function saveCustomer(event) {
+  function finishFollowUp(id) {\n    try {\n      const nextLogs = completeConsultationFollowUp(data.consultations, id);\n      persist({ ...data, consultations: nextLogs });\n    } catch (reason) { setError(reason.message); }\n  }\n\n  function saveCustomer(event) {
     event.preventDefault();
     try {
       const nextCustomers = createCustomer(data.customers, customerForm, createId('customer-'));
@@ -103,7 +103,7 @@ export default function CustomerWorkspace({ officeId, userName }) {
           <div className="panel-head"><div><h2>{selected.name}</h2><p>{selected.type} 고객 · {selected.phone || '연락처 미입력'}</p></div><span className="status review">POC 데이터</span></div>
           <div className="customer-info"><b>관심 조건</b><span>{selected.interest || '미입력'}</span><b>메모</b><span>{selected.memo || '메모 없음'}</span></div>
           <div className="panel-head consultation-heading"><div><h2>상담 이력</h2><p>고객과의 상담 내용을 최신순으로 확인합니다.</p></div><span className="count-pill">{logs.length}건</span></div>
-          {logs.map((log)=><article className="consultation-item" key={log.id}><div><b>{log.method} 상담</b><small>{new Date(log.createdAt).toLocaleString('ko-KR')}</small></div><p>{log.note}</p>{log.followUp&&<span className={'follow-up '+(log.followUp < today ? 'overdue' : '')}><CalendarClock size={13}/> {log.followUp < today ? '기한 경과' : log.followUp === today ? '오늘 연락' : '후속 연락 예정'} · {log.followUp}</span>}</article>)}
+          {logs.map((log)=><article className="consultation-item" key={log.id}><div><b>{log.method} 상담</b><small>{new Date(log.createdAt).toLocaleString('ko-KR')}</small></div><p>{log.note}</p>{log.followUp&&<span className={'follow-up '+(log.followUpCompletedAt ? 'completed' : log.followUp < today ? 'overdue' : '')}><CalendarClock size={13}/> {log.followUpCompletedAt ? '후속 연락 완료' : log.followUp < today ? '기한 경과' : log.followUp === today ? '오늘 연락' : '후속 연락 예정'} · {log.followUp}</span>}</article>)}
           {!logs.length&&<div className="empty">아직 상담 기록이 없습니다.</div>}
           <button className="primary consultation-add" onClick={()=>{setConsultationForm({...consultationForm,customerId:selected.id});setError('');setShowConsultationForm(true);}}><Plus size={15}/> 이 고객 상담 기록 추가</button>
         </> : <div className="empty">{query ? '검색 조건에 맞는 고객이 없습니다.' : '고객을 선택하거나 새로 등록해 주세요.'}</div>}
@@ -116,11 +116,14 @@ export default function CustomerWorkspace({ officeId, userName }) {
         const customer = data.customers.find((entry) => entry.id === item.customerId);
         const overdue = item.followUp < today;
         const dueToday = item.followUp === today;
-        return <button className="follow-up-row" key={item.id} onClick={() => selectCustomer(item.customerId)}>
-          <span className={'follow-up-icon '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? <AlertCircle size={16}/> : dueToday ? <Clock3 size={16}/> : <CheckCircle2 size={16}/>}</span>
-          <span className="follow-up-copy"><b>{customer?.name}</b><small>{item.method} 상담 · {item.note}</small></span>
-          <span className={'follow-up-date '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? '지연' : dueToday ? '오늘' : '예정'} · {item.followUp}</span>
-        </button>;
+        return <div className="follow-up-row" key={item.id}>
+          <button className="follow-up-main" onClick={() => selectCustomer(item.customerId)} aria-label={customer?.name + ' 고객 상담 상세 보기'}>
+            <span className={'follow-up-icon '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? <AlertCircle size={16}/> : dueToday ? <Clock3 size={16}/> : <CheckCircle2 size={16}/>}</span>
+            <span className="follow-up-copy"><b>{customer?.name}</b><small>{item.method} 상담 · {item.note}</small></span>
+            <span className={'follow-up-date '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? '지연' : dueToday ? '오늘' : '예정'} · {item.followUp}</span>
+          </button>
+          <button className="follow-up-complete" onClick={() => finishFollowUp(item.id)} aria-label={customer?.name + ' 후속 연락 완료 처리'}>완료 처리</button>
+        </div>;
       })}
       {!followUps.length && <div className="empty">등록된 후속 연락 일정이 없습니다. 상담 기록에 날짜를 지정해 보세요.</div>}
     </section>
