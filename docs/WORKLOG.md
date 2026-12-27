@@ -448,3 +448,11 @@
 - PR #30의 2026-12-27 설정 확인 기록 반영 head `047e41f67b53ca50ba62189f1f6d6636c05ebc14`, Actions #52083637292 success: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls success.
 - PostgreSQL 로그에서 기존 RLS/초대 권한, migration assertions, atomic RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe/rollback 성공 확인.
 - PR #30 CI는 통과했지만 Pages `has_pages=false`이므로 PR 검토/병합 및 deploy 재시도는 보류.
+
+## 2026-12-27 — PR #30 최신 CI 검증 및 Pages 설정 재확인
+- 세션 시작 기준 저장소 상태를 재확인: main `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; open PR #30 1건, open issues #1/#2/#24. 최근 Actions와 main/PR 문서 상태를 확인했다.
+- PR #30 head `246cc01199233bce67528dd93669aa71b1236df4`, Actions #52083774894 완료 및 success. build job: Node 76/76, Vite production build, Chromium Playwright E2E 16/16 PASS. database-rls job: 기존 RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration assertions, atomic listing RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe 및 rollback PASS.
+- 저장소 API를 CI 확인 후 재조회: `has_pages=false`, `homepage=null`. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정은 아직 확인되지 않았다.
+- 사용자가 명시한 조건에 따라 PR #30은 검토/승인/병합하지 않았고, Pages deploy workflow도 dispatch/rerun하지 않았다. main SHA는 변경 없음. 앱 URL 및 HTTP 검증은 수행하지 않았다.
+- 최신 상태 기록은 PR 브랜치 `docs/pr29-final-status`의 STATUS/WORKLOG/public status에 반영한다. 이 문서 기록 변경은 PR head를 갱신하므로 새 CI가 다시 실행된다. 이 PR은 여전히 미병합이며 Pages 설정 확인 전에는 merge하지 않는다.
+- 제약: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
