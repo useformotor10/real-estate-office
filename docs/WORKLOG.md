@@ -426,3 +426,50 @@
 - 실패 로그: `getByText('테스트 고객 A')`가 option과 저장된 link-row 내 bold element 2개를 찾아 strict mode violation. 연결 저장은 완료됐으며 검증 locator가 모호했음.
 - 수정: 고객명과 매물명 검증을 `.link-row`로 scope하고 고객명 exact match. reload 복원 검증도 `.customer-listing-links .link-row`로 scope.
 - 다음 head 전체 CI를 재확인하고 Node/Chromium/build/RLS 모두 성공할 때만 PR #29를 squash merge한다. main은 `6132bd27056ae27d5150ceaa873d7ecc5841aa5c` 유지.
+## 2026-12-26 — PR #29 고객-매물 연결 / 광고 상태·이력 main 반영
+- PR #29 `https://github.com/useformotor10/real-estate-office/pull/29`를 squash merge. merge commit 및 main code SHA `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`.
+- 최종 PR head `dbfabc068e8a342b580d38bd8653b1200b1e5998`; Actions #51913944347 success. Node 76/76, Vite production build PASS, Chromium E2E 16/16 PASS, database-rls PASS.
+- CI 실패 원인과 수정 이력: 첫 head의 literal `\\n` 문법 오류 수정, App에서 광고 관리가 매물 목록 조건에 가려지는 routing 오류 수정, Playwright RegExp label API 오류 수정, 고객명 strict locator를 저장된 link-row로 scope한 뒤 최종 E2E 통과.
+- 고객-매물 연결: office-scoped localStorage, 유효한 customer/listing 참조 확인, duplicate prevention, link removal, stale reference filtering. 광고 상태/이력: 광고 준비/광고중/광고중지/종료, from/to, note, changedAt append history, same-status no-op, office-scoped localStorage.
+- 신규 E2E는 합성 매물 생성, 테스트 고객 연결, 광고 상태 전환/메모, reload 후 link/history 복원까지 수행. 고객 등록/상담 기능은 기존 PR #25 main 기능을 유지.
+- PostgreSQL database-rls: 기존 RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration 6 assertions, atomic listing RPC 12 assertions, same-key two-session idempotency, concurrent CAS, mutation probe/rollback 모두 success.
+- main push Actions #51914069902 success: build/database-rls 두 job 모두 success. Node 76/76, Chromium 16/16, production build, 기존 RLS/SQL 검증 통과.
+- Pages: 저장소 API `has_pages=false`. merge에 따른 자동 main-push Pages run #51914069898은 configure-pages에서 `Resource not accessible by integration`으로 실패. build/artifact/deploy는 skip. 수동 dispatch/rerun 없음. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정 전 추가 배포 재시도 금지.
+- 실제 앱 URL/HTTP 접속 미확인. $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 신규 운영 보안 확장 동결 유지.
+## 2026-12-27 — Pages 설정 상태 재확인 및 PR #30 보류
+- 세션 시작 시 최신 main, 열린 PR/이슈, 최근 Actions, STATUS/WORKLOG를 확인.
+- main SHA `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; open PR #30 1건(`docs: finalize PR 29 merge and validation status`), open issues #1/#2/#24.
+- 저장소 API `has_pages=false`, `homepage=null`. Pages Source가 GitHub Actions로 설정 완료됐다고 확인할 수 없음.
+- PR #30은 open, head `444cdbd44be7170feef71b8a8e221393626eba7a`, 기존 PR CI #51914261139 success. 사용자 설정 조건이 충족되지 않아 PR #30 검토/병합 보류.
+- 최근 main CI #51914069902 success. 이전 자동 Pages workflow #51914069898은 Configure GitHub Pages 단계에서 `Resource not accessible by integration`으로 실패. 이 세션에서 배포 workflow 재실행 및 앱 URL HTTP 검증은 수행하지 않음.
+- 다음 작업은 사용자가 Settings → Pages → Build and deployment → Source = GitHub Actions 설정한 뒤 `has_pages=true`를 재확인하는 것. 그때만 PR #30 검토·병합, 자동 Pages 배포 확인, 실제 URL HTTP 요청을 진행.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+- PR #30의 2026-12-27 설정 확인 기록 반영 head `047e41f67b53ca50ba62189f1f6d6636c05ebc14`, Actions #52083637292 success: Node 76/76, Chromium E2E 16/16, Vite production build, database-rls success.
+- PostgreSQL 로그에서 기존 RLS/초대 권한, migration assertions, atomic RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe/rollback 성공 확인.
+- PR #30 CI는 통과했지만 Pages `has_pages=false`이므로 PR 검토/병합 및 deploy 재시도는 보류.
+
+## 2026-12-27 — PR #30 최신 CI 검증 및 Pages 설정 재확인
+- 세션 시작 기준 저장소 상태를 재확인: main `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; open PR #30 1건, open issues #1/#2/#24. 최근 Actions와 main/PR 문서 상태를 확인했다.
+- PR #30 head `246cc01199233bce67528dd93669aa71b1236df4`, Actions #52083774894 완료 및 success. build job: Node 76/76, Vite production build, Chromium Playwright E2E 16/16 PASS. database-rls job: 기존 RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration assertions, atomic listing RPC ATOMIC-01~12, same-key concurrent idempotency, concurrent CAS, mutation probe 및 rollback PASS.
+- 저장소 API를 CI 확인 후 재조회: `has_pages=false`, `homepage=null`. 사용자 Settings → Pages → Build and deployment → Source = GitHub Actions 설정은 아직 확인되지 않았다.
+- 사용자가 명시한 조건에 따라 PR #30은 검토/승인/병합하지 않았고, Pages deploy workflow도 dispatch/rerun하지 않았다. main SHA는 변경 없음. 앱 URL 및 HTTP 검증은 수행하지 않았다.
+- 최신 상태 기록은 PR 브랜치 `docs/pr29-final-status`의 STATUS/WORKLOG/public status에 반영한다. 이 문서 기록 변경은 PR head를 갱신하므로 새 CI가 다시 실행된다. 이 PR은 여전히 미병합이며 Pages 설정 확인 전에는 merge하지 않는다.
+- 제약: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+## 2026-12-27 — PR #30 최신 및 중간 head CI 검증 / Pages 설정 대기
+- 세션 시작 시 최신 main, PR/이슈, 최근 Actions, STATUS/WORKLOG 확인. main `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; PR #30 open head `d8fd4861f3098e47fe333102afc592a5a17c628f`; open issues #1/#2/#24.
+- 최신 head Actions #52084567821 완료 `success`. build job: Node 76/76, Vite production build, Playwright Chromium 16/16. database-rls job: RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions, atomic listing RPC ATOMIC-01~12, same-key idempotency, concurrent CAS, mutation probe/rollback 모두 성공.
+- 중간 head `6f756840991d6af640e38e8cf23222194ce20cdd` Actions #52084558453도 `success`로 완료. Node 76/76, Vite build, Chromium 16/16, database-rls 단계 성공. 이 결과는 중간 head CI임을 구분해 기록.
+- 저장소 API 최종 재확인 `has_pages=false`, `homepage=null`. 사용자 Pages Source 설정 확인 불가. 조건에 따라 PR #30 검토/승인/병합 및 Pages 배포 workflow 재실행은 하지 않음. main SHA 불변. 앱 URL HTTP 접속 미확인.
+- 최신 세션 기록을 PR 브랜치 STATUS/WORKLOG/public status에 단일 문서 커밋으로 추가. 이 기록 커밋은 PR head와 CI를 새로 발생시키므로 새 head CI 결과는 별도 확인 필요.
+- 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+## 2026-12-27 — PR #30 최신 head CI 및 Pages 설정 확인
+- 세션 시작 시 main, 열린 이슈/PR, 최근 Actions, STATUS/WORKLOG를 확인했다. main은 `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`, PR #30 head는 `ffa006a888c87ece2c36e4c01e604f7e0483a846`, 열린 이슈는 #1/#2/#24다.
+- Actions #52086150489는 해당 head SHA에 대해 완료 `success`. build와 database-rls 두 job 모두 성공했다. build의 Node setup/test, Vite production build, Chromium 설치 및 browser UI/storage E2E 단계가 모두 성공했다. job metadata에는 Node/Chromium 테스트 건수가 포함되지 않아 숫자는 기록하지 않았다.
+- database-rls의 PostgreSQL schema/RLS, 기존 13개 RLS allow/deny, invitation/authorization RPC, adapter contract, prerequisite migration, atomic listing RPC 권한·idempotency·rollback, 동시 idempotency, concurrent CAS, RLS mutation probe 단계가 모두 success.
+- 저장소 API에서 `has_pages=false`, `homepage=null` 재확인. 명시된 gate에 따라 PR #30 diff review/merge 및 Pages deploy dispatch/rerun을 하지 않았다. main 변경 없음. 실제 앱 URL/HTTP 확인도 하지 않았다.
+- 최신 Actions는 #52086150489 success이며, #52084567821(최신 이전 head)과 #52084558453(중간 head)도 각각 success로 구분 유지.
+- STATUS/WORKLOG/public status를 PR 브랜치에서 함께 갱신한다. 문서 커밋은 PR head를 바꾸어 새 CI를 발생시키므로 해당 새 head CI는 별도 확인 대상이다.
+- 운영 제약: $0, 합성 데이터만, 사용자 PC 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
