@@ -60,7 +60,14 @@ export default function CustomerWorkspace({ officeId, userName }) {
     setSelectedId(id);
   }
 
-  function finishFollowUp(id) {\n    try {\n      const nextLogs = completeConsultationFollowUp(data.consultations, id);\n      persist({ ...data, consultations: nextLogs });\n    } catch (reason) { setError(reason.message); }\n  }\n\n  function saveCustomer(event) {
+  function finishFollowUp(id) {
+    try {
+      const nextLogs = completeConsultationFollowUp(data.consultations, id);
+      persist({ ...data, consultations: nextLogs });
+    } catch (reason) { setError(reason.message); }
+  }
+
+  function saveCustomer(event) {
     event.preventDefault();
     try {
       const nextCustomers = createCustomer(data.customers, customerForm, createId('customer-'));
