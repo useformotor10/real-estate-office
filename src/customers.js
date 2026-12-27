@@ -36,3 +36,13 @@ export function searchCustomers(customers, query = '') {
   if (!needle) return [...customers];
   return customers.filter((item) => [item.name, item.phone, item.type, item.interest].some((value) => String(value ?? '').toLocaleLowerCase().includes(needle)));
 }
+
+
+export function completeConsultationFollowUp(consultations, consultationId, completedAt = new Date().toISOString()) {
+  if (!Array.isArray(consultations)) throw new TypeError('상담 목록 형식이 올바르지 않습니다.');
+  const target = consultations.find((item) => item.id === consultationId);
+  if (!target) throw Object.assign(new Error('상담 기록을 찾을 수 없습니다.'), { code: 'CONSULTATION_NOT_FOUND' });
+  if (!target.followUp) throw Object.assign(new Error('후속 연락 일정이 등록되지 않은 상담입니다.'), { code: 'FOLLOW_UP_NOT_SCHEDULED' });
+  if (target.followUpCompletedAt) return consultations;
+  return consultations.map((item) => item.id === consultationId ? { ...item, followUpCompletedAt: completedAt } : item);
+}

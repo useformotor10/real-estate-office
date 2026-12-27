@@ -2,16 +2,16 @@
 
 # REAL OFFICE 진행 상황
 
-## 2026-12-27 — 최신 배포 및 고객 POC 자동 검증 (현재 기준)
-- main SHA: `d812f34111397e98d2181c3b3ea4ed83e4113812`; PR #30 병합 완료. main CI #52087532046 success, Pages deploy #52087532132 success.
-- Node 76/76, Vite production build, Chromium E2E 16/16 통과. E2E는 고객 등록/검색/상담/후속 일정, 매물 CRUD/검색/필터, 고객-매물 연결, 광고 상태·이력 저장/새로고침 복원, 모바일 및 mock RPC/사무소 분리를 포함.
-- PostgreSQL CI: RLS 13/13, 초대/권한 13/13, adapter contract, migration 6 assertions, atomic RPC ATOMIC-01~12, same-key concurrency, CAS, mutation probe/rollback 통과.
-- 공개 앱 주소(Deploy action environment URL): https://useformotor10.github.io/real-estate-office/ . Deploy action이 배포 성공을 보고함.
-- 외부 HTTP status 및 실제 공개 페이지 렌더링은 현재 도구 환경의 DNS/접근 오류로 검증하지 못함. 배포 성공과 실제 브라우저 접속 smoke test는 별도 상태로 관리.
-- 고객/상담/매물/광고는 합성 데이터 기반 POC이며 mock 로그인/localStorage. 서버 동기화·백업·실제 Supabase Auth/JWT·실고객 운영은 미지원/금지. 광고 외부 게시·결제 미연결.
-- 제약: $0, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
-- 다음: 공개 URL의 실제 브라우저 첫 로드/새로고침 확인이 가능한 네트워크에서 smoke test. 이어 Issue #24 고객·매물 업무 UX와 Issue #2 상황판 배포/자동 갱신 진행.
-
+## 2026-12-27 — 최신 main 및 PR #31 진행 상태 (현재 기준)
+- 기준 main SHA: `da9bfefec6720669f43480c60b5550a6b778ce6a`. PR #31 `feat: improve customer follow-ups and verify deployed Pages remotely` 진행 중이며 head `4b64b80bf9768dfd3ad004b31803bd3148e91357`; PR CI 결과 확인 전이며 main에는 아직 미반영.
+- 최근 main CI #52088402006 success: Node 76/76, Vite production build, Chromium E2E 16/16, PostgreSQL RLS/초대 권한/adapter contract/migration/atomic RPC/동시성/CAS/mutation probe 모두 success.
+- 최근 Pages deploy #52088401999 success: configure, repository-base build, artifact upload, deploy-pages 단계 모두 완료. 배포 대상 URL: https://useformotor10.github.io/real-estate-office/ 및 /status.html.
+- 현재 web fetch 환경은 두 공개 URL에 접근할 수 없어 HTTP status와 실제 브라우저 렌더링을 검증하지 못했다. 사이트 장애로 단정하지 않는다. PR #31에 GitHub Actions 공개 러너의 HTTP + Chromium smoke test를 추가했으며 merge 후 Pages 배포 성공 이벤트에서 실행하도록 구성.
+- PR #31 고객 UX: 고객 수/오늘 연락 예정/기한 경과 요약, 후속 연락 일정 큐와 고객 바로가기, 검색 결과에 따른 선택 고객 동기화, 상담 최신순/후속 날짜 상태 표시. Node/Chromium CI 검증 대기.
+- 기존 기능: 매물 CRUD/검색/필터, 고객 등록/검색, 상담 기록/후속 연락일, 고객-매물 연결, 광고 상태·이력. 기존 PostgreSQL RLS/SQL CI는 변경하지 않고 유지.
+- POC 한계: mock 로그인 + 사무소별 browser localStorage. 서버 동기화·백업·실제 Auth/JWT·실고객 운영·외부 광고 게시/결제·실제 문자 발송 미지원.
+- 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 신규 운영 보안 확장 동결.
+- 다음: PR #31 CI 결과 및 원격 Pages HTTP/브라우저 smoke test 실행 결과 확인 후 docs/WORKLOG/public status 및 issues #1/#2/#24 갱신.
 
 > 기준일: 2026-12-26  
 > 저장소: useformotor10/real-estate-office · Public  

@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Validate remote Pages smoke script syntax
+        run: node --check scripts/pages-smoke.mjs
       - name: App-level listing workflow tests
         run: npm test
       - name: Production build

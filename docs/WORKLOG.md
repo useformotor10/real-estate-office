@@ -484,3 +484,49 @@
 - 외부 HTTP 확인 시도: web fetch에서 해당 Pages URL이 accessible하지 않았고 실행 컨테이너의 DNS resolution도 실패. 이는 사이트 장애를 증명하는 HTTP status가 아니므로, 배포 성공은 기록하되 외부 HTTP status/실제 화면 smoke test는 미검증으로 남김. 추측으로 HTTP 200 또는 정상 화면을 주장하지 않음.
 - STATUS.md 및 public/status.html에 최신 배포/CI/검증 범위/한계/후속 작업을 반영.
 - 제약 유지: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 및 외부 연락 없음, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결. localStorage POC를 서버 동기화·백업 가능한 서비스로 표현하지 않음.
+
+
+## 2026-12-27 — 공개 Pages 원격 smoke test 및 고객 후속 일정 UX (PR #31)
+- 시작 시 기준 main `da9bfefec6720669f43480c60b5550a6b778ce6a`, STATUS/WORKLOG/CONVERSATION-PROTOCOL, 열린 이슈 #1/#2/#24, open PR 0건, 최근 main CI #52088402006 및 Pages deploy #52088401999를 확인.
+- main CI: Node 76/76, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration assertions 6개, atomic listing RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages 배포 workflow는 configure/build/artifact/deploy 성공을 보고했으나, web fetch 환경에서 앱 및 /status.html URL이 접근 불가로 반환되어 HTTP status/브라우저 렌더링을 검증하지 못함. 이는 서비스 장애의 HTTP 증거가 아니므로 미검증으로 기록.
+- PR #31에서 GitHub Actions 공개 runner 기반 원격 smoke workflow 추가: deploy workflow 성공 후 실제 앱과 /status.html HTTP status/content-type/body marker 검사, Chromium 390×844 첫 렌더/합성 로그인/고객 등록/상담/후속 일정 저장/새로고침 복원/매물 화면/상황판 렌더링 확인. 별도 수동 workflow_dispatch도 제공. 외부 서비스 호출은 Pages host 외 차단.
+- 고객 관리 UX 개선: 고객/오늘 연락/기한 경과 요약, 우선순위 후속 연락 목록 및 고객 상세 바로가기, 검색 결과와 선택 상세의 동기화, 상담 최신순 정렬, 오늘/기한 경과/예정 구분. localStorage/mock 경계는 그대로 유지.
+- Node/E2E 검증 추가: 고객 등록/검색/상담/후속 연락 queue/검색 결과 없음 및 복구/새로고침 복원. 기존 PostgreSQL RLS/SQL CI workflow 및 migrations는 수정하지 않음.
+- 변경 파일: `src/CustomerWorkspace.jsx`, `src/CustomerWorkspace.css`, `tests/e2e/customers.spec.js`, `scripts/pages-smoke.mjs`, `.github/workflows/pages-smoke.yml`, `package.json`, 이후 문서/상황판.
+- PR #31: https://github.com/useformotor10/real-estate-office/pull/31 (head `4b64b80bf9768dfd3ad004b31803bd3148e91357`). PR CI, merge, Pages deploy 및 remote smoke 결과는 별도 확인 후 추가 기록.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음. 실제 Supabase/Auth/JWT/서버 동기화 및 실고객 데이터 사용 없음.
+
+
+### PR #31 첫 CI 실패 원인 및 수정
+- 최초 PR run #52089112091: Node 테스트 및 Vite build success, database-rls job 전체 success. Chromium E2E 16개 중 15개 통과.
+- 실패는 신규 고객 상담 테스트 locator의 strict mode violation. 상담 내용 텍스트가 고객 상세 상담 본문과 후속 연락 큐의 요약 텍스트에 동시에 표시되어 exact=false locator가 2개 요소를 찾음.
+- 제품 동작/저장 오류가 아니라 테스트 selector 모호성으로 판정. 상담 본문 검증을 `getByText(..., { exact: true })`로 한정해 수정.
+- 기존 RLS/SQL CI는 수정하지 않았으며 동일 시나리오 재검증 대기. 첫 실패를 숨기지 않고 이력으로 남김.
+
+
+### PR #31 E2E 재검증 2차 실패 원인 및 수정
+- PR run #52089287503: Node test, smoke script syntax, Vite build success. database-rls 전체 단계 success. Chromium E2E는 16개 중 15개 통과.
+- 두 번째 실패는 새 기능에서 후속 연락 큐도 고객명을 포함하므로, 새로고침 후 `getByRole('button', { name: /고객명/ })`가 고객 목록 버튼과 후속 연락 큐 버튼을 동시에 찾은 strict mode violation.
+- 제품 UI 동작은 정상. 고객 목록 영역 `.customer-list`로 locator 범위를 제한하고, 원격 smoke script도 동일하게 고객 목록 내에서 선택하도록 수정.
+- 고객 본문/큐 텍스트 중복도 exact match로 처리. 다음 최신 head CI에서 재검증.
+
+
+### 후속 연락 완료 처리까지 업무 흐름 확장
+- 고객 후속 일정은 단순 조회만으로는 실제 업무 큐로 쓰기 어려워 완료 처리 기능을 추가했다.
+- `completeConsultationFollowUp` 도메인 함수는 존재하는 상담/후속 일정만 완료할 수 있고, 완료 시각을 저장하며 중복 완료 요청은 기존 완료 시각을 보존한다.
+- 고객 화면의 후속 연락 큐에서 완료 처리 버튼을 제공하고, 완료 항목은 미완료 큐/오늘/기한 경과 집계에서 제외한다. 고객별 상담 이력에는 완료된 후속 연락 상태를 남긴다.
+- Node 테스트에서 정상 완료, 원본 불변, 중복 완료 idempotency, 없는 상담/미등록 일정 거부를 검증. Playwright E2E와 공개 Pages smoke script도 완료 처리 및 새로고침 후 복원까지 검증하도록 확장.
+- 기존 매물 CRUD/고객-매물 연결/광고 상태 기능 및 PostgreSQL RLS/SQL CI는 변경하지 않는다.
+
+
+### PR #31 후속 연락 완료 기능 첫 빌드 실패 및 수정
+- run #52089594860에서 Node tests 77/77 success, smoke script syntax check success, PostgreSQL RLS/SQL 검증 진행 중이었으나 Vite build에서 실패.
+- 원인: 후속 완료 handler 삽입 시 newline escape가 실제 줄바꿈이 아닌 문자 그대로 `\\n`으로 들어가 `src/CustomerWorkspace.jsx`의 invalid Unicode escape가 발생.
+- 해당 구간을 정상 JavaScript 줄바꿈으로 수정. UI/도메인 로직 오류가 아니라 파일 생성 과정의 문자열 escape 오류. 최신 head CI 재실행 대기.
+
+
+### PR #31 후속 완료 E2E 첫 실행 실패 및 수정
+- run #52089675351: Node 77/77, smoke script syntax, Vite production build success. PostgreSQL RLS/SQL job 전체 success. Chromium E2E 시작 시 신규 고객 테스트 파일에 실제 줄바꿈 대신 literal `\\n` 문자열이 삽입된 SyntaxError로 중단.
+- 원인: 테스트 파일 assertion 추가 시 문자열 newline escape가 코드에 남은 편집 오류. 제품 로직 및 도메인 테스트는 통과.
+- 고객 E2E 전체를 실제 줄바꿈으로 다시 정리해 고객 등록/검색/상담/후속 일정/완료 처리/검색 복구/새로고침 후 완료 상태 보존을 한 흐름으로 검증하도록 수정. 최신 head CI 재실행 대기.
