@@ -456,3 +456,11 @@
 - 사용자가 명시한 조건에 따라 PR #30은 검토/승인/병합하지 않았고, Pages deploy workflow도 dispatch/rerun하지 않았다. main SHA는 변경 없음. 앱 URL 및 HTTP 검증은 수행하지 않았다.
 - 최신 상태 기록은 PR 브랜치 `docs/pr29-final-status`의 STATUS/WORKLOG/public status에 반영한다. 이 문서 기록 변경은 PR head를 갱신하므로 새 CI가 다시 실행된다. 이 PR은 여전히 미병합이며 Pages 설정 확인 전에는 merge하지 않는다.
 - 제약: 비용 $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+
+## 2026-12-27 — PR #30 최신 및 중간 head CI 검증 / Pages 설정 대기
+- 세션 시작 시 최신 main, PR/이슈, 최근 Actions, STATUS/WORKLOG 확인. main `deb5f8da81f8b3879f1399887c954d8b5a1e0d8b`; PR #30 open head `d8fd4861f3098e47fe333102afc592a5a17c628f`; open issues #1/#2/#24.
+- 최신 head Actions #52084567821 완료 `success`. build job: Node 76/76, Vite production build, Playwright Chromium 16/16. database-rls job: RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions, atomic listing RPC ATOMIC-01~12, same-key idempotency, concurrent CAS, mutation probe/rollback 모두 성공.
+- 중간 head `6f756840991d6af640e38e8cf23222194ce20cdd` Actions #52084558453도 `success`로 완료. Node 76/76, Vite build, Chromium 16/16, database-rls 단계 성공. 이 결과는 중간 head CI임을 구분해 기록.
+- 저장소 API 최종 재확인 `has_pages=false`, `homepage=null`. 사용자 Pages Source 설정 확인 불가. 조건에 따라 PR #30 검토/승인/병합 및 Pages 배포 workflow 재실행은 하지 않음. main SHA 불변. 앱 URL HTTP 접속 미확인.
+- 최신 세션 기록을 PR 브랜치 STATUS/WORKLOG/public status에 단일 문서 커밋으로 추가. 이 기록 커밋은 PR head와 CI를 새로 발생시키므로 새 head CI 결과는 별도 확인 필요.
+- 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 금지, 외부 연락 금지, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
