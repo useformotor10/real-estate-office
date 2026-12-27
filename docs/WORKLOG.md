@@ -550,3 +550,19 @@
 - Remote smoke #52090516663에서 앱 root 및 /status.html 모두 HTTP 200 / text/html, Chromium mobile app first render success.
 - Full browser interaction은 같은 고객 메뉴 offscreen click에서 다시 timeout. 원인 재분석 결과 PR #32가 viewport 변경을 고객 메뉴 click 다음에 삽입해 순서가 잘못되었음. desktop viewport 변경은 login 후이면서 고객 메뉴 click 전이어야 함.
 - PR #33에서 viewport 전환을 올바른 위치로 이동하고 문서/상황판에 정확한 결과를 기록. HTTP 성공과 브라우저 업무 흐름 성공을 별도 상태로 관리.
+
+
+## 2026-12-27 — 공개 Pages 원격 HTTP 및 브라우저 업무 흐름 최종 성공
+- PR #33 squash merge: `ad263866683fdf3e6774a9bbef6d51dcccab6b33`.
+- main CI #52090866315 success: Node 77/77, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization RPC 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback 모두 success.
+- Pages deploy #52090866372 success.
+- 공개 runner 원격 smoke #52090948487 success. Logs:
+  - `PASS HTTP 200` app root and `/status.html`, both `text/html; charset=utf-8`.
+  - mobile viewport app first render.
+  - desktop viewport: customer registration, consultation, follow-up save/completion, reload restore.
+  - listing workspace route.
+  - desktop app first render and status page render.
+- 첫 smoke 실패 #52090070222는 mobile nav offscreen, 두 번째 #52090516663은 viewport 전환 위치가 click 뒤에 배치된 test-order error. 두 원인을 수정한 후 #52090948487에서 full smoke success. 제품 장애로 오판하지 않고 각 실패 원인을 기록.
+- PR #31 customer workflow completion, PR #32/33 remote smoke test corrections all merged. Main docs/status page now updated with final evidence.
+- Issue #2 actual Pages deployment/HTTP/browser status complete; Issue #24 app POC customer/consultation workflow complete. Issue #1 remains open for actual Auth/JWT/PostgREST/server-side persistence work.
+- Constraints: $0, synthetic data only, no user PC/local access, no external contact, no actual customer data. Existing RLS/SQL CI unchanged.
