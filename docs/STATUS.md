@@ -2,8 +2,8 @@
 
 # REAL OFFICE 진행 상황
 
-## 2026-12-27 — 최신 main 및 공개 Pages 원격 검증 완료 (현재 기준)
-- 최신 main SHA: `ad263866683fdf3e6774a9bbef6d51dcccab6b33`. PR #31 고객 업무 UX, PR #32 viewport 검증, PR #33 viewport 순서 수정 모두 squash merge 완료.
+## 2026-12-27 — 최신 앱 릴리스 및 공개 Pages 원격 검증 완료 (현재 기준)
+- 앱 코드 릴리스 SHA: `ad263866683fdf3e6774a9bbef6d51dcccab6b33`. PR #31 고객 업무 UX, PR #32 viewport 검증, PR #33 viewport 순서 수정 모두 squash merge 완료. PR #34는 문서/상황판만 갱신했으며 merge SHA는 `140c6118522f6b1adbdf117e1cfc788f2f366b16` (앱 코드 변경 없음).
 - main CI #52090866315 success: Node 77/77, Vite production build, Chromium E2E 16/16, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6개, atomic RPC 12 assertions, same-key concurrency, CAS, mutation probe/rollback 모두 success.
 - Pages deploy #52090866372 success: configure, repository-base build, artifact upload, deploy-pages 완료.
 - 공개 GitHub Actions runner smoke #52090948487 success:
