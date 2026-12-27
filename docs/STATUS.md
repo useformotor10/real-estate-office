@@ -2,6 +2,17 @@
 
 # REAL OFFICE 진행 상황
 
+## 2026-12-27 — 최신 배포 및 고객 POC 자동 검증 (현재 기준)
+- main SHA: `d812f34111397e98d2181c3b3ea4ed83e4113812`; PR #30 병합 완료. main CI #52087532046 success, Pages deploy #52087532132 success.
+- Node 76/76, Vite production build, Chromium E2E 16/16 통과. E2E는 고객 등록/검색/상담/후속 일정, 매물 CRUD/검색/필터, 고객-매물 연결, 광고 상태·이력 저장/새로고침 복원, 모바일 및 mock RPC/사무소 분리를 포함.
+- PostgreSQL CI: RLS 13/13, 초대/권한 13/13, adapter contract, migration 6 assertions, atomic RPC ATOMIC-01~12, same-key concurrency, CAS, mutation probe/rollback 통과.
+- 공개 앱 주소(Deploy action environment URL): https://useformotor10.github.io/real-estate-office/ . Deploy action이 배포 성공을 보고함.
+- 외부 HTTP status 및 실제 공개 페이지 렌더링은 현재 도구 환경의 DNS/접근 오류로 검증하지 못함. 배포 성공과 실제 브라우저 접속 smoke test는 별도 상태로 관리.
+- 고객/상담/매물/광고는 합성 데이터 기반 POC이며 mock 로그인/localStorage. 서버 동기화·백업·실제 Supabase Auth/JWT·실고객 운영은 미지원/금지. 광고 외부 게시·결제 미연결.
+- 제약: $0, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 기존 RLS/SQL CI 유지, 신규 운영 보안 확장 동결.
+- 다음: 공개 URL의 실제 브라우저 첫 로드/새로고침 확인이 가능한 네트워크에서 smoke test. 이어 Issue #24 고객·매물 업무 UX와 Issue #2 상황판 배포/자동 갱신 진행.
+
+
 > 기준일: 2026-12-26  
 > 저장소: useformotor10/real-estate-office · Public  
 > 원칙: 사용자 지출 $0, 사용자 PC/로컬 접근 없음, 외부인 연락 없음.
