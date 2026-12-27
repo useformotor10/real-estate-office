@@ -111,7 +111,7 @@ export default function CustomerWorkspace({ officeId, userName }) {
     </div>
 
     <section className="panel follow-up-panel">
-      <div className="panel-head"><div><h2>후속 연락 일정</h2><p>상담 기록에 지정한 날짜 기준 · 최근 5건</p></div><CalendarClock size={18}/></div>
+      <div className="panel-head"><div><h2>후속 연락 일정</h2><p>상담 기록에 지정한 날짜 기준 · 처리 우선순위 상위 5건</p></div><CalendarClock size={18}/></div>
       {followUps.slice(0, 5).map((item) => {
         const customer = data.customers.find((entry) => entry.id === item.customerId);
         const overdue = item.followUp < today;
