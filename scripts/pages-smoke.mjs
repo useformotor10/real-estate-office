@@ -37,11 +37,10 @@ async function main() {
     await page.getByLabel('합성 이메일').fill('owner@example.test');
     await page.getByLabel('데모 비밀번호').fill('demo1234');
     await page.getByRole('button', { name: '모의 로그인' }).click();
-    await page.getByRole('button', { name: '고객 관리', exact: true }).click();
-    await page.getByRole('heading', { name: '고객 관리' }).waitFor({ state: 'visible' });
-
     await page.setViewportSize({ width: 1440, height: 900 });
     console.log('PASS Switch to desktop viewport for interactive workflow checks');
+    await page.getByRole('button', { name: '고객 관리', exact: true }).click();
+    await page.getByRole('heading', { name: '고객 관리' }).waitFor({ state: 'visible' });
 
     await page.getByRole('button', { name: '고객 등록' }).click();
     const customerDialog = page.getByRole('dialog');
