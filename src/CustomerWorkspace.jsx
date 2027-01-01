@@ -45,7 +45,9 @@ export default function CustomerWorkspace({ officeId, userName }) {
   function persist(next) {
     try {
       localStorage.setItem(customerStorageKey(officeId), JSON.stringify(next));
-      setData(next); setError(''); return true;
+      setData(next);
+      window.dispatchEvent(new CustomEvent('real-office:customers-updated', { detail: { officeId, customers: next.customers } }));
+      setError(''); return true;
     } catch { setError('브라우저 저장에 실패했습니다. 변경 사항을 저장하지 못했습니다.'); return false; }
   }
 

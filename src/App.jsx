@@ -35,6 +35,40 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
  },[context.office.id,context.role,session.user.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[editingId,setEditingId]=useState(null),[formError,setFormError]=useState(''),[mobileNav,setMobileNav]=useState(false);
+ const [isMobileViewport,setIsMobileViewport]=useState(()=>window.matchMedia('(max-width: 700px)').matches);
+ const sidebarRef=useRef(null),closeNavButtonRef=useRef(null),mobileMenuButtonRef=useRef(null);
+ useEffect(()=>{
+  const media=window.matchMedia('(max-width: 700px)');
+  const sync=()=>{setIsMobileViewport(media.matches);if(!media.matches)setMobileNav(false);};
+  sync();
+  media.addEventListener?.('change',sync);
+  return ()=>media.removeEventListener?.('change',sync);
+ },[]);
+ useEffect(()=>{
+  if(!isMobileViewport||!mobileNav)return;
+  closeNavButtonRef.current?.focus();
+  function handleNavigationKeys(event){
+   if(event.key==='Escape'){
+    event.preventDefault();setMobileNav(false);mobileMenuButtonRef.current?.focus();return;
+   }
+   if(event.key!=='Tab')return;
+   const items=Array.from(sidebarRef.current?.querySelectorAll('button:not([disabled]),select:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')||[]).filter(item=>!item.hasAttribute('hidden'));
+   if(!items.length)return;
+   const first=items[0],last=items[items.length-1];
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+  document.addEventListener('keydown',handleNavigationKeys);
+  return ()=>document.removeEventListener('keydown',handleNavigationKeys);
+ },[isMobileViewport,mobileNav]);
+ function closeMobileNavigation(){
+  setMobileNav(false);
+  if(isMobileViewport)mobileMenuButtonRef.current?.focus();
+ }
+ function navigateTo(nextPage){
+  setPage(nextPage);
+  closeMobileNavigation();
+ }
 
  const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name});
  const visible=useMemo(()=>filterListings(listings,{query,status:filter}),[listings,filter,query]);
@@ -74,14 +108,14 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
   }
  }
  return <div className="app">
-  <aside id="workspace-navigation" className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button type="button" className="close-nav" aria-label="메뉴 닫기" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
+  <aside id="workspace-navigation" ref={sidebarRef} aria-label="업무 메뉴" aria-hidden={isMobileViewport&&!mobileNav} inert={isMobileViewport&&!mobileNav} className={'sidebar '+(mobileNav?'open':'')}><div className="brand"><div className="brand-mark"><Home size={20}/></div><div><b>REAL OFFICE</b><small>부동산 통합 업무 시스템</small></div><button ref={closeNavButtonRef} type="button" className="close-nav" aria-label="메뉴 닫기" onClick={closeMobileNavigation}><X size={18}/></button></div>
    <label className="office-switch"><div className="office-avatar">{context.office.name.slice(0,1)}</div><div><b>접속 사무소</b><small>{context.role} 권한</small></div><select aria-label="업무 사무소 선택" value={context.office.id} onChange={e=>onOfficeChange(e.target.value)}>{offices.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-   <p className="nav-caption">WORKSPACE</p>{nav.map(n=><button key={n.label} className={'nav-item '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setMobileNav(false)}}><n.icon size={18}/><span>{n.label}</span>{n.label==='상담 및 문자'&&<i>3</i>}</button>)}
-   <p className="nav-caption management">MANAGEMENT</p><button className={'nav-item '+(page==='직원 및 권한'?'active':'')} onClick={()=>setPage('직원 및 권한')}><Settings size={18}/><span>직원 및 권한</span></button>
+   <nav aria-label="주 메뉴"><p className="nav-caption">WORKSPACE</p>{nav.map(n=><button key={n.label} className={'nav-item '+(page===n.label?'active':'')} aria-current={page===n.label?'page':undefined} onClick={()=>navigateTo(n.label)}><n.icon size={18}/><span>{n.label}</span>{n.label==='상담 및 문자'&&<i>3</i>}</button>)}
+   <p className="nav-caption management">MANAGEMENT</p><button className={'nav-item '+(page==='직원 및 권한'?'active':'')} aria-current={page==='직원 및 권한'?'page':undefined} onClick={()=>navigateTo('직원 및 권한')}><Settings size={18}/><span>직원 및 권한</span></button></nav>
    <div className="sidebar-bottom"><div className="profile"><div className="profile-avatar">{session.user.name.slice(0,1)}</div><div><b>{session.user.name}</b><small>{context.role} · {session.user.email}</small></div><MoreHorizontal size={18}/></div><small className="version">POC 0.1.0 · 테스트 데이터</small></div>
   </aside>
-  {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
-  <main className="main"><header className="topbar"><button type="button" className="mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">{context.office.name} <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">MOCK SESSION</span><button type="button" className="secondary" onClick={onSessionExpired}>세션 만료 테스트</button><button type="button" className="secondary" onClick={onLogout}>로그아웃</button><div className="top-avatar">{session.user.name.slice(0,1)}</div></div></header>
+  {mobileNav&&<button type="button" className="scrim" aria-label="메뉴 닫기" onClick={closeMobileNavigation}/>}
+  <main className="main"><header className="topbar"><button ref={mobileMenuButtonRef} type="button" className="mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={()=>setMobileNav(true)}><Menu/></button><div className="breadcrumb">{context.office.name} <span>/</span> <b>{page}</b></div><div className="top-actions"><span className="today">MOCK SESSION</span><button type="button" className="secondary" onClick={onSessionExpired}>세션 만료 테스트</button><button type="button" className="secondary" onClick={onLogout}>로그아웃</button><div className="top-avatar">{session.user.name.slice(0,1)}</div></div></header>
    <div className="content"><div className="welcome"><div><div className="eyebrow">OFFICE OVERVIEW</div><h1>{page==='업무 홈'?'안녕하세요, '+session.user.name+'님':page}</h1><p>{page==='업무 홈'?'오늘의 사무소 운영 현황을 확인하고 업무를 이어가세요.':page+' 현황을 확인하고 관리할 수 있습니다.'}</p></div><button className="primary" onClick={openCreate}><Plus size={17}/> 매물 등록</button></div>
    {storageWarning&&<div className="storage-alert" role="alert">브라우저 저장 공간에 기록하지 못했습니다. 변경 사항은 새로고침 후 사라질 수 있습니다.</div>}
    {page==='업무 홈'?<>
