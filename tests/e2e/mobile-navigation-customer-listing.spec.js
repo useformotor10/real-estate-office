@@ -65,15 +65,26 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   await customerDialog.getByRole('button', { name: '고객 저장' }).click();
   await expect(page.getByRole('heading', { name: 'E2E 신규 연결 고객' })).toBeVisible();
 
-  await page.getByRole('button', { name: '매물 등록' }).first().click();
-  const listingDialog = page.getByRole('dialog');
-  await listingDialog.getByLabel('매물명').fill('E2E 고객 연결 대상 매물');
-  await listingDialog.getByLabel('매물 유형').selectOption('아파트');
-  await listingDialog.getByLabel('거래 유형').selectOption('매매');
-  await listingDialog.getByLabel('주소').fill('합성시 연결 테스트동');
-  await listingDialog.getByLabel('담당 직원').selectOption('김민수');
-  await listingDialog.getByRole('button', { name: '매물 추가' }).click();
-  await expect(listingDialog).toBeHidden();
+  const panel = page.locator('.customer-listing-links');
+  const customerSelect = panel.getByLabel('연결할 고객');
+  await expect(customerSelect.locator('option', { hasText: 'E2E 신규 연결 고객' })).toHaveCount(1);
+  await customerSelect.selectOption({ label: 'E2E 신규 연결 고객' });
+  const listingSelect = panel.getByLabel('연결할 매물');
+  await expect(listingSelect.locator('option')).toHaveCount(3);
+  const listingOption = listingSelect.locator('option').nth(1);
+  const listingId = await listingOption.getAttribute('value');
+  const listingLabel = (await listingOption.textContent()).trim();
+  expect(listingId).toBeTruthy();
+  await listingSelect.selectOption(listingId);
+  await panel.getByRole('button', { name: '연결 저장' }).click();
+  await expect(panel.getByRole('status')).toHaveText('고객과 매물을 연결했습니다.');
+  const savedLink = panel.locator('.link-row').filter({ hasText: 'E2E 신규 연결 고객' });
+  await expect(savedLink).toContainText(listingLabel);
+
+  await listingSelect.selectOption(listingId);
+  await panel.getByRole('button', { name: '연결 저장' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('이미 연결된 고객과 매물입니다.');
+  await expect(panel.locator('.link-row')).toHaveCount(1);
 
   await openMobileMenu(page);
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
@@ -101,7 +112,7 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
   const restoredPanel = page.locator('.customer-listing-links');
   await expect(restoredPanel.locator('.link-row')).toContainText('E2E 신규 연결 고객');
-  await expect(restoredPanel.locator('.link-row')).toContainText('E2E 고객 연결 대상 매물');
+  await expect(restoredPanel.locator('.link-row')).toContainText(listingLabel);
   await restoredPanel.getByRole('button', { name: 'E2E 신규 연결 고객 연결 삭제' }).click();
   await expect(restoredPanel.getByRole('status')).toHaveText('고객·매물 연결을 삭제했습니다.');
   await expect(restoredPanel.locator('.link-row')).toHaveCount(0);
