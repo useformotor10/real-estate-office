@@ -611,3 +611,46 @@
 ### 다음 단계
 - POC 업무 UX 우선: 고객 상세에서 연결 매물과 상담을 한눈에 볼 수 있게 context를 정리하고, 고객별 관심 매물 상태/이력 흐름을 검토한다.
 - 실제 Auth/JWT/PostgREST/server sync는 사용자 비용/보안/권한 검토 전까지 진행하지 않는다.
+
+
+## 2027-01-02 — 고객 상세 관심 매물·연결 이력 POC 개선 및 공개 배포 검증
+
+### 시작 시점 확인
+- main SHA `3a261d0dbe3cb0bc08fabbd2f96cd2187a799923` 확인. docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, AGENTS.md, 열린 Issue #1, 열린 PR 목록 및 최신 Actions 확인.
+- Issue #1은 실제 Auth/JWT/PostgREST/서버 저장 경계가 남아 open. 시작 시 열린 PR 없음. $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/유료 서비스 미연결 제약 재확인.
+- 기존 화면 구조에서 고객 상세는 상담 이력만 표시하고 연결 매물은 별도 패널에 있어 업무 맥락이 분리됨. 연결 레코드는 고객/매물 ID와 생성 시각만 있어 관심 상태 전이 및 종료 이력이 없음.
+
+### PR #39 — 고객 상세 관심 매물·연결 이력
+- PR: https://github.com/useformotor10/real-estate-office/pull/39
+- feature merge SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12`.
+- 구현: 고객 상세에 연결 매물명·유형·거래·가격·주소, 현재 관심 상태, 상태 변경 타임라인 추가. 상담 이력과 같은 고객 상세 화면에서 조회.
+- 상태: 관심, 문의, 방문 예정, 검토 중, 보류, 계약 완료, 관심 종료.
+- 새 연결은 관심 상태와 최초 이력 생성. 상태 변경은 from/to/note/timestamp를 immutable history array에 append. 관심 종료는 연결을 물리 삭제하지 않고 endedAt과 상태 이력으로 보존하며, 상세에서 재전환 가능.
+- 고객 상세와 고객·매물 관리 패널 간 office-scoped custom event 동기화. 기존 데이터는 status/history 누락 시 legacy fallback으로 읽음. DB schema/RLS/SQL은 변경하지 않음.
+- Node domain test 추가, Chromium E2E 추가: 상담 생성 → 고객 매물 연결 → 관심 상태 변경 두 번 → 이력/상담 함께 확인 → reload 후 상태/이력 복원.
+- 초기 CI #53210241843 실패: CustomerWorkspace의 신규 useEffect import 누락으로 고객 화면 렌더 실패. 이후 React import 수정.
+- 후속 CI #53210577300: Node 78/78, Vite success, Chromium 18/19. 새로고침 후 고객 목록 기본 선택이 첫 seed 고객으로 초기화되는데 테스트가 신규 고객 상세를 선택하지 않고 이력 표시를 단언한 테스트 전제 오류. 고객을 다시 선택하도록 수정.
+- CI #53210779527 최종 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL success.
+- PR #39 squash merge 완료. Main feature SHA `c059525c4fbf4f46e66e2308101d5220540f3c12`.
+
+### PR #40 — 공개 Pages smoke 복원 검증 수정
+- PR: https://github.com/useformotor10/real-estate-office/pull/40
+- PR #39 merge 후 main CI #53210908443 success: Node 78/78, Vite, Chromium 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #53210908433 success. 첫 remote smoke #53210971462에서 앱과 /status.html HTTP 200, 모바일 메뉴, 고객-매물 연결 및 관심 상태 변경 이력까지 통과. 마지막 reload assertion에서 Playwright `expect` import 누락 ReferenceError 발견.
+- PR #40에서 `scripts/pages-smoke.mjs` import를 `{ chromium, expect }`로 수정. PR CI #53211118078 success: Node 78/78, Vite, Chromium 19/19, PostgreSQL RLS/SQL success.
+- PR #40 squash merge 완료, merge SHA `8b19011af2b078cc2a5416f053ae217587349a64`.
+
+### 최종 main·배포·원격 검증
+- Main CI #53211240333 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #53211240256 success.
+- 최종 공개 remote Chromium smoke #53211300272 success:
+  - app root / /status.html HTTP 200, content-type text/html; charset=utf-8
+  - mobile initial render and navigation focus/Escape/focus return
+  - customer-listing link creation and interest status transitions 관심 → 방문 예정 → 검토 중
+  - customer registration, consultation, follow-up completion, interest history reload restore
+  - listing workspace, desktop app, status page render
+- Latest main before this documentation PR: `8b19011af2b078cc2a5416f053ae217587349a64`. Feature app code SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12`.
+- App URL: https://useformotor10.github.io/real-estate-office/ ; status: https://useformotor10.github.io/real-estate-office/status.html
+- Constraints maintained: $0, synthetic data only, no user PC/local access, no external contact, no real customer data, no actual Auth/JWT/PostgREST or paid service. Existing PostgreSQL RLS/SQL CI preserved; no database policy/schema changes.
+- Issue #1 remains open for actual Auth/JWT/PostgREST/server persistence. Issues #2 and #24 remain closed. Next POC priority: unify customer consultation and interest listing changes into a time-ordered customer workflow timeline.
+

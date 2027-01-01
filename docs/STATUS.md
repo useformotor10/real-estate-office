@@ -2,23 +2,24 @@
 
 # REAL OFFICE 진행 상황
 
-## 2027-01-02 — 모바일 내비게이션 및 고객-매물 연결 POC 개선 완료 (현재 기준)
-- 최신 main/app 코드 SHA: `ebc404781b201ca2bd25ad87159bec3e540dc364`. PR #36 모바일 내비게이션·고객-매물 업무 흐름 개선, PR #37 공개 Pages 원격 smoke 확장 모두 squash merge 완료.
-- PR #36 CI #53207769383 success: Node 77/77, Vite production build, Chromium E2E 18/18, PostgreSQL RLS/SQL success.
-- PR #37 CI #53208160277 success: remote smoke script syntax, Node 77/77, Vite build, Chromium E2E 18/18, 기존 PostgreSQL RLS/SQL success.
-- main CI #53208305651 (run #261) success: Node 77/77, Vite production build, Chromium E2E 18/18, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback 모두 success.
-- Pages deploy #53208305590 (run #21) success: configure, repository-base build, artifact upload, deploy-pages 완료.
-- 공개 원격 Chromium smoke #53208397608 (run #7) success:
-  - 앱 `/` 및 `/status.html` HTTP 200, 둘 다 `text/html; charset=utf-8`
-  - 모바일 앱 첫 렌더, 메뉴 열기, close control 포커스, Escape 닫기, trigger 포커스 복귀
-  - 신규 고객 등록 직후 기존 합성 매물 연결, 고객·매물 연결 저장, 새로고침 후 연결 복원
-  - 고객 상담 기록/후속 연락 완료 및 새로고침 복원, 매물 관리 화면, 데스크톱 앱/상황판 렌더
-- 모바일 UX: 닫힌 drawer에 `aria-hidden` + `inert`, 열릴 때 포커스 이동, Tab/Shift+Tab focus trap, Escape 및 메뉴 전환 후 포커스 복귀, 44px 메뉴 터치 타깃, safe-area/스크롤 지원. 대시보드 모바일 grid의 min-content overflow를 `minmax(0,1fr)`로 수정.
-- 고객-매물 UX: 고객 저장 이벤트로 연결 선택 목록을 즉시 동기화, 새 고객 즉시 연결, 중복 연결 방지, 연결 저장/삭제의 accessible status 안내, 새로고침 복원. 연결 데이터는 계속 office-scoped localStorage POC.
+## 2027-01-02 — 고객 상세 관심 매물·연결 이력 POC 개선 완료 (현재 기준)
+- 최신 main SHA: `8b19011af2b078cc2a5416f053ae217587349a64` (PR #39 고객 상세 기능 + PR #40 원격 smoke 검증 수정). 고객 상세 기능 코드 SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12`.
+- PR #39 CI #53210779527 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL job success.
+- PR #40 CI #53211118078 success: Pages smoke script syntax, Node 78/78, Vite, Chromium E2E 19/19, PostgreSQL RLS/SQL job success.
+- 최종 main CI #53211240333 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback 모두 success.
+- Pages deploy #53211240256 success. 공개 원격 Chromium smoke #53211300272 success:
+  - 앱 `/` 및 `/status.html` HTTP 200, 모두 `text/html; charset=utf-8`
+  - 모바일 앱 첫 렌더 및 메뉴 포커스/Escape/포커스 복귀
+  - 합성 고객 등록 및 매물 연결, 관심 상태 `관심 → 방문 예정 → 검토 중` 변경 이력 표시
+  - 새로고침 후 관심 상태/변경 이력, 상담/후속 연락 완료 복원
+  - 매물 workspace, 데스크톱 앱, 공개 상황판 렌더
+- 고객 상세: 연결 매물명·유형·거래·가격·주소, 현재 관심 상태, 상태 변경 타임라인을 상담 이력과 같은 상세 화면에 표시. 상태는 관심/문의/방문 예정/검토 중/보류/계약 완료/관심 종료 지원.
+- 연결 관리 패널과 고객 상세는 office-scoped localStorage event로 동기화. 연결 종료는 물리 삭제하지 않고 `관심 종료`와 시각을 이력으로 보존하며, 상세에서 다시 상태 전환 가능.
+- 초기 원격 smoke #53210971462는 HTTP 200 및 업무 흐름 중 관심 상태 변경까지 통과했으나, 스크립트의 Playwright `expect` import 누락으로 마지막 복원 assertion에서 실패. PR #40에서 import를 수정했고 최종 smoke #53211300272 전체 통과.
 - 앱 URL: https://useformotor10.github.io/real-estate-office/ · 상황판: https://useformotor10.github.io/real-estate-office/status.html
 - POC 한계: mock 로그인 + 사무소별 browser localStorage. 서버 동기화·백업·실제 Auth/JWT/PostgREST·실고객 운영·외부 광고 게시/결제·실제 문자 발송 미지원. 실제 Android/iOS 기기 및 스크린리더 검증은 미실시.
-- 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Supabase/Auth/JWT 및 유료 서비스 연결 없음. 기존 PostgreSQL RLS/SQL CI 유지.
-- Issue #1 실제 Auth/JWT/PostgREST/서버 데이터 경계는 서비스 전환 후속으로 open 유지. Issue #2 상황판 배포 및 HTTP smoke 완료, Issue #24 앱 POC/고객·상담 흐름 완료 상태 유지.
+- 제약: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Supabase/Auth/JWT 및 유료 서비스 연결 없음. DB schema/RLS/SQL 변경 없이 기존 PostgreSQL CI 유지.
+- Issue #1 실제 Auth/JWT/PostgREST/서버 데이터 경계는 후속으로 open 유지. Issue #2 상황판 배포 및 HTTP smoke 완료, Issue #24 앱 POC/고객·상담 흐름 완료 상태 유지.
 
 > 기준일: 2027-01-02  
 > 저장소: useformotor10/real-estate-office · Public  
@@ -56,7 +57,7 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 | 사무소별 데이터 격리 | CI 검증 완료 | PostgreSQL 16 + RLS 13개 + 초대/역할 RPC 13개 + atomic listing RPC 12개 + 동시 idempotency/CAS + mutation probe. 실제 Supabase 미연결 |
 | 사무소별 매물 데이터 범위 | mock RPC 권한·SQL 계약 호환성 테스트 완료 | 사무소별 localStorage mock + SQL atomic create/update/delete RPC CI 검증. 실제 Auth/JWT provider 연결 및 다중 기기 운영은 미구현 |
 | 고객/상담 관리 | POC 구현 및 기존 E2E 검증 | 고객 등록/검색, 상담 이력, 후속 연락일. 사무소별 localStorage이며 서버 동기화/백업 미지원 |
-| 고객-매물 연결 | POC 구현 및 CI 검증 완료 | 사무소별 localStorage, 고객/매물 ID 연결·해제, 중복/유효성 검사, stale reference filtering. PR #29 merged |
+| 고객-매물 연결·관심 상태/이력 | POC 구현 및 CI 검증 완료 | 고객 상세에서 매물 요약·관심 상태·변경 타임라인 표시, 연결 종료 이력 보존, 상세/관리 패널 동기화. Node/Chromium 및 원격 Pages smoke 통과. PR #39 merged |
 | 광고 상태/이력 | POC 구현 및 CI 검증 완료 | 광고 준비/광고중/광고중지/종료, 상태 변경 from/to·메모·시각 기록, 사무소별 localStorage. 외부 게시/결제 없음. PR #29 merged |
 | 실제 문자 발송 | 보류 | 초안/시뮬레이션부터 |
 | 지도/로드뷰/건축물대장 | 조사 전 | 무료 공식 API/약관 확인 전 호출 금지 |
@@ -73,8 +74,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- 최신 Node 테스트 77/77: main CI #53208305651 (2027-01-02)에서 성공. 기존 매물/Auth/SQL 계약 테스트와 Mock/Atomic Repository 공통 CRUD·idempotency·version parity 테스트 포함.
-- Playwright Chromium E2E 18/18: 기존 인증/매물/고객/광고 흐름과 모바일 메뉴 포커스/escape/focus trap, 새 고객 즉시 매물 연결, 중복 방지, 삭제 및 새로고침 복원 검증.
+- 최신 Node 테스트 78/78: main CI #53211240333 (2027-01-02)에서 성공. 기존 매물/Auth/SQL 계약 및 Mock/Atomic Repository 공통 CRUD·idempotency·version parity, 고객 관심 상태/이력 도메인 테스트 포함.
+- Playwright Chromium E2E 19/19: 기존 인증/매물/고객/광고 흐름, 모바일 메뉴 접근성, 신규 고객 연결, 고객 상세 관심 상태 변경, 변경 이력 표시와 새로고침 복원 검증.
 - 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
 - 모바일 접근성 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [GitHub Actions run #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642)에서 `build`와 `database-rls` 모두 success. 로그에서 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 테스트 포함), PostgreSQL RLS 13개 및 mutation probe 통과를 확인.
@@ -87,10 +88,9 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위 (POC 우선)
-1. [진행] 실제 앱 GitHub Pages 무료 배포 및 URL 접근 확인 (Issue #24; Pages workflow 성공 전까지 미배포).
-2. [진행] 고객 등록/검색, 고객별 상담 이력과 후속 연락 예정일의 실제 업무 흐름 검증.
-3. [후속] 광고 상태/이력과 매물-고객 연결, 모바일 실기기 사용성 개선.
-4. [서비스 전환 단계] 실제 Auth/JWT/provider, 서버 저장/다중 기기 동기화, ledger retention/cleanup 정책. POC 완료 전 신규 운영 보안 확장은 동결하되 기존 RLS/SQL CI는 유지.
+1. 고객 상세에서 상담·후속 연락과 관심 매물 상태 변경을 하나의 시간순 업무 타임라인으로 연결하고, 고객별 후속 연락 큐에서 관련 매물 맥락을 바로 확인하도록 개선.
+2. 고객-매물 연결/종료/재관심 흐름을 모바일 화면에서 추가 검증하고, 실기기·스크린리더 검증은 별도 미실시 항목으로 유지.
+3. 실제 Auth/JWT/provider, 서버 저장/다중 기기 동기화는 Issue #1 서비스 전환 범위로 유지. 비용·보안·계정 권한 검토 전 연결하지 않으며 기존 RLS/SQL CI는 유지.
 
 ## 주요 링크
 - [GitHub 저장소](https://github.com/useformotor10/real-estate-office)
