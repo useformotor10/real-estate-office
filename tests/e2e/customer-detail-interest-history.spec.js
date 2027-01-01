@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1') await route.continue();
+    else await route.abort();
+  });
+});
+
+test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담 이력과 함께 확인하고 복원한다', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '고객 관리', exact: true }).click();
+
+  await page.locator('.customer-list').getByRole('button', { name: /테스트 고객 A/ }).click();
+  await page.getByRole('button', { name: '이 고객 상담 기록 추가' }).click();
+  const consultation = page.getByRole('dialog');
+  await consultation.getByLabel('상담 내용').fill('고객 상세 관심 매물 흐름 합성 상담');
+  await consultation.getByLabel('후속 연락 예정일').fill('2099-12-29');
+  await consultation.getByRole('button', { name: '상담 저장' }).click();
+  await expect(page.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
+
+  const links = page.locator('.customer-listing-links');
+  await links.getByLabel('연결할 고객').selectOption({ label: '테스트 고객 A' });
+  const listingSelect = links.getByLabel('연결할 매물');
+  const option = listingSelect.locator('option').nth(1);
+  const listingId = await option.getAttribute('value');
+  const listingTitle = (await option.textContent()).trim().split(' · ')[0];
+  expect(listingId).toBeTruthy();
+  await listingSelect.selectOption(listingId);
+  await links.getByRole('button', { name: '연결 저장' }).click();
+
+  const detail = page.locator('.customer-detail');
+  await expect(detail.getByRole('heading', { name: '관심 매물 · 연결 이력' })).toBeVisible();
+  await expect(detail.getByText(listingTitle, { exact: true })).toBeVisible();
+  const status = detail.getByLabel(listingTitle+' 관심 상태');
+  await status.selectOption('방문 예정');
+  await expect(detail.getByText('관심 → 방문 예정', { exact: true })).toBeVisible();
+  await status.selectOption('검토 중');
+  await expect(detail.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
+  await expect(detail.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
+
+  await page.reload();
+  await page.getByLabel('합성 이메일').fill('owner@example.test');
+  await page.getByLabel('데모 비밀번호').fill('demo1234');
+  await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '고객 관리', exact: true }).click();
+  await page.locator('.customer-list').getByRole('button', { name: /테스트 고객 A/ }).click();
+  const restored = page.locator('.customer-detail');
+  await expect(restored.getByLabel(listingTitle+' 관심 상태')).toHaveValue('검토 중');
+  await expect(restored.getByText('관심 → 방문 예정', { exact: true })).toBeVisible();
+  await expect(restored.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
+  await expect(restored.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
+});

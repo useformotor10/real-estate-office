@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, MessageSquare, Users, CalendarClock, AlertCircle, CheckCircle2, Clock3 } from 'lucide-react';
 import { createConsultation, completeConsultationFollowUp, createCustomer, customerStorageKey, searchCustomers } from './customers.js';
+import { changeCustomerListingStatus, customerListingLinksKey, validCustomerListingLinks, CUSTOMER_INTEREST_STATUSES } from './customerListingLinks.js';
 import './CustomerWorkspace.css';
 
 const seedCustomers = [
@@ -15,6 +16,11 @@ function readData(officeId) {
   } catch { return { customers: seedCustomers, consultations: [] }; }
 }
 
+function readCustomerLinks(officeId) {
+  try { const saved = JSON.parse(localStorage.getItem(customerListingLinksKey(officeId)) || '[]'); return Array.isArray(saved) ? saved : []; }
+  catch { return []; }
+}
+
 function localDateKey(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
@@ -23,8 +29,9 @@ function createId(prefix) {
   return prefix + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
 }
 
-export default function CustomerWorkspace({ officeId, userName }) {
+export default function CustomerWorkspace({ officeId, userName, listings = [] }) {
   const [data, setData] = useState(() => readData(officeId));
+  const [customerLinks, setCustomerLinks] = useState(() => readCustomerLinks(officeId));
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState('demo-customer-1');
   const [showCustomerForm, setShowCustomerForm] = useState(false);
@@ -35,12 +42,33 @@ export default function CustomerWorkspace({ officeId, userName }) {
   const visible = useMemo(() => searchCustomers(data.customers, query), [data.customers, query]);
   const selected = data.customers.find((item) => item.id === selectedId) ?? visible[0] ?? null;
   const logs = data.consultations.filter((item) => item.customerId === selected?.id).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const selectedLinks = validCustomerListingLinks(customerLinks, data.customers.map(item => item.id), listings.map(item => item.id)).filter(link => link.customerId === selected?.id);
   const today = localDateKey();
   const followUps = useMemo(() => data.consultations
     .filter((item) => item.followUp && !item.followUpCompletedAt && data.customers.some((customer) => customer.id === item.customerId))
     .slice().sort((a, b) => a.followUp.localeCompare(b.followUp) || b.createdAt.localeCompare(a.createdAt)), [data.consultations, data.customers]);
   const overdueCount = followUps.filter((item) => item.followUp < today).length;
   const todayCount = followUps.filter((item) => item.followUp === today).length;
+
+  useEffect(() => {
+    function syncLinks(event) { if (event.detail?.officeId === officeId && Array.isArray(event.detail.links)) setCustomerLinks(event.detail.links); }
+    window.addEventListener('real-office:customer-listing-links-updated', syncLinks);
+    return () => window.removeEventListener('real-office:customer-listing-links-updated', syncLinks);
+  }, [officeId]);
+
+  function persistCustomerLinks(next) {
+    try {
+      localStorage.setItem(customerListingLinksKey(officeId), JSON.stringify(next));
+      setCustomerLinks(next);
+      window.dispatchEvent(new CustomEvent('real-office:customer-listing-links-updated', { detail: { officeId, links: next } }));
+      setError('');
+    } catch { setError('관심 매물 상태를 저장하지 못했습니다.'); }
+  }
+
+  function updateInterestStatus(linkId, status) {
+    try { persistCustomerLinks(changeCustomerListingStatus(customerLinks, linkId, status)); }
+    catch (reason) { setError(reason.message); }
+  }
 
   function persist(next) {
     try {
@@ -111,6 +139,20 @@ export default function CustomerWorkspace({ officeId, userName }) {
         {selected ? <>
           <div className="panel-head"><div><h2>{selected.name}</h2><p>{selected.type} 고객 · {selected.phone || '연락처 미입력'}</p></div><span className="status review">POC 데이터</span></div>
           <div className="customer-info"><b>관심 조건</b><span>{selected.interest || '미입력'}</span><b>메모</b><span>{selected.memo || '메모 없음'}</span></div>
+          <section className="customer-interest" aria-label="고객 관심 매물 및 연결 이력">
+            <div className="panel-head consultation-heading"><div><h2>관심 매물 · 연결 이력</h2><p>현재 상태와 변경 흐름을 고객 상담 맥락과 함께 확인합니다.</p></div><span className="count-pill">{selectedLinks.length}건</span></div>
+            {selectedLinks.map(link => {
+              const listing = listings.find(item => item.id === link.listingId);
+              const history = (Array.isArray(link.history) && link.history.length ? link.history : [{ id: link.id+'-legacy', from: null, to: link.status || '관심', note: '기존 연결', createdAt: link.createdAt }]).slice().reverse();
+              return <article className="customer-interest-item" key={link.id}>
+                <div className="customer-interest-head"><div><b>{listing?.title || '매물 정보 없음'}</b><small>{[listing?.type, listing?.deal, listing?.price, listing?.address].filter(Boolean).join(' · ')}</small></div>
+                  <label><span className="visually-hidden">관심 상태</span><select aria-label={(listing?.title || '연결 매물')+' 관심 상태'} value={link.status || '관심'} onChange={event=>updateInterestStatus(link.id,event.target.value)}>{CUSTOMER_INTEREST_STATUSES.map(status=><option key={status}>{status}</option>)}</select></label>
+                </div>
+                <ol className="interest-history">{history.map(entry=><li key={entry.id}><span>{entry.from ? entry.from+' → ' : ''}{entry.to}</span><small>{entry.note || '상태 변경'} · {entry.createdAt ? new Date(entry.createdAt).toLocaleString('ko-KR') : '기록 시각 없음'}</small></li>)}</ol>
+              </article>;
+            })}
+            {!selectedLinks.length && <div className="empty">연결된 관심 매물이 없습니다. 아래 고객·매물 연결에서 매물을 추가해 주세요.</div>}
+          </section>
           <div className="panel-head consultation-heading"><div><h2>상담 이력</h2><p>고객과의 상담 내용을 최신순으로 확인합니다.</p></div><span className="count-pill">{logs.length}건</span></div>
           {logs.map((log)=><article className="consultation-item" key={log.id}><div><b>{log.method} 상담</b><small>{new Date(log.createdAt).toLocaleString('ko-KR')}</small></div><p>{log.note}</p>{log.followUp&&<span className={'follow-up '+(log.followUpCompletedAt ? 'completed' : log.followUp < today ? 'overdue' : '')}><CalendarClock size={13}/> {log.followUpCompletedAt ? '후속 연락 완료' : log.followUp < today ? '기한 경과' : log.followUp === today ? '오늘 연락' : '후속 연락 예정'} · {log.followUp}</span>}</article>)}
           {!logs.length&&<div className="empty">아직 상담 기록이 없습니다.</div>}
