@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 
 const baseUrl = (process.env.BASE_URL || 'https://useformotor10.github.io/real-estate-office').replace(/\/$/, '');
 const appUrl = baseUrl + '/';
