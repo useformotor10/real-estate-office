@@ -53,7 +53,7 @@ export default function CustomerListingLinks({ officeId, listings }) {
       <button className="primary" type="submit" disabled={!customers.length || !listings.length}>연결 저장</button>
     </form>
     {error && <p role="alert" className="form-error">{error}</p>}
-    <div className="link-list">{validLinks.map(link=><div className="link-row" key={link.id}><span><b>{customerName(link.customerId)}</b><small>↔ {listingName(link.listingId)}</small></span><button className="row-action danger" aria-label={customerName(link.customerId)+' 연결 삭제'} onClick={()=>persist(removeCustomerListingLink(validLinks, link.id))}><Trash2 size={14}/></button></div>)}
+    <div className="link-list">{validLinks.map(link=><div className="link-row" key={link.id}><span><b>{customerName(link.customerId)}</b><small>↔ {listingName(link.listingId)}</small></span><button type="button" className="row-action danger" aria-label={customerName(link.customerId)+' 연결 삭제'} onClick={()=>persist(removeCustomerListingLink(validLinks, link.id), '고객·매물 연결을 삭제했습니다.')}><Trash2 size={14}/></button></div>)}
     {!validLinks.length && <p className="empty">연결된 고객·매물이 없습니다.</p>}</div>
     <p className="notice">연결 정보는 이 브라우저의 사무소별 합성 POC 데이터입니다. 고객·매물 원본을 삭제해도 연결 기록은 자동 동기화되지 않으며, 화면에서는 유효한 연결만 표시합니다.</p>
   </section>;
