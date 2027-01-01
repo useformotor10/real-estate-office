@@ -40,8 +40,8 @@ export default function CustomerListingLinks({ officeId, listings }) {
     event.preventDefault();
     try {
       const next = createCustomerListingLink(validLinks, { customerId, listingId }, customers.map(x => x.id), listings.map(x => x.id), 'link-' + globalThis.crypto.randomUUID());
-      persist(next);
-    } catch (reason) { setError(reason.message); }
+      if (persist(next, '고객과 매물을 연결했습니다.')) setListingId('');
+    } catch (reason) { setNotice(''); setError(reason.message); }
   }
   const customerName = id => customers.find(x => x.id === id)?.name ?? '삭제된 고객';
   const listingName = id => listings.find(x => x.id === id)?.title ?? '삭제된 매물';
