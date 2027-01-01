@@ -90,26 +90,6 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   await expect(panel.getByRole('alert')).toHaveText('이미 연결된 고객과 매물입니다.');
   await expect(panel.locator('.link-row')).toHaveCount(1);
 
-  await openMobileMenu(page);
-  await page.getByRole('button', { name: '고객 관리', exact: true }).click();
-  const panel = page.locator('.customer-listing-links');
-  const customerSelect = panel.getByLabel('연결할 고객');
-  await expect(customerSelect.locator('option', { hasText: 'E2E 신규 연결 고객' })).toHaveCount(1);
-  await customerSelect.selectOption({ label: 'E2E 신규 연결 고객' });
-  const listingSelect = panel.getByLabel('연결할 매물');
-  const listingId = await listingSelect.locator('option', { hasText: 'E2E 고객 연결 대상 매물' }).getAttribute('value');
-  expect(listingId).toBeTruthy();
-  await listingSelect.selectOption(listingId);
-  await panel.getByRole('button', { name: '연결 저장' }).click();
-  await expect(panel.getByRole('status')).toHaveText('고객과 매물을 연결했습니다.');
-  const savedLink = panel.locator('.link-row').filter({ hasText: 'E2E 신규 연결 고객' });
-  await expect(savedLink).toContainText('E2E 고객 연결 대상 매물');
-
-  await listingSelect.selectOption(listingId);
-  await panel.getByRole('button', { name: '연결 저장' }).click();
-  await expect(panel.getByRole('alert')).toHaveText('이미 연결된 고객과 매물입니다.');
-  await expect(panel.locator('.link-row')).toHaveCount(1);
-
   await page.reload();
   await login(page);
   await openMobileMenu(page);
