@@ -30,9 +30,11 @@ export default function CustomerListingLinks({ officeId, listings }) {
     return () => window.removeEventListener('real-office:customers-updated', syncCustomers);
   }, [officeId]);
   const validLinks = useMemo(() => validCustomerListingLinks(links, customers.map(x => x.id), listings.map(x => x.id)), [links, customers, listings]);
-  function persist(next) {
-    try { localStorage.setItem(customerListingLinksKey(officeId), JSON.stringify(next)); setLinks(next); setError(''); }
-    catch { setError('브라우저 저장에 실패했습니다.'); }
+  function persist(next, successMessage = '') {
+    try {
+      localStorage.setItem(customerListingLinksKey(officeId), JSON.stringify(next));
+      setLinks(next); setError(''); setNotice(successMessage); return true;
+    } catch { setNotice(''); setError('브라우저 저장에 실패했습니다.'); return false; }
   }
   function addLink(event) {
     event.preventDefault();
