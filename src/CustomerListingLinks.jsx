@@ -39,7 +39,7 @@ export default function CustomerListingLinks({ officeId, listings }) {
   function addLink(event) {
     event.preventDefault();
     try {
-      const next = createCustomerListingLink(validLinks, { customerId, listingId }, customers.map(x => x.id), listings.map(x => x.id), 'link-' + globalThis.crypto.randomUUID());
+      const next = createCustomerListingLink(validLinks, { customerId, listingId }, customers.map(x => x.id), listings.map(x => x.id), 'link-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
       if (persist(next, '고객과 매물을 연결했습니다.')) setListingId('');
     } catch (reason) { setNotice(''); setError(reason.message); }
   }
