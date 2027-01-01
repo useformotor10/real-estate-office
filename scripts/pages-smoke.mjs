@@ -84,7 +84,13 @@ async function main() {
     await linkPanel.getByRole('status').filter({ hasText: '고객과 매물을 연결했습니다.' }).waitFor({ state: 'visible' });
     const savedLink = linkPanel.locator('.link-row').filter({ hasText: 'Pages 원격 검증 고객' });
     await savedLink.getByText(linkedListingTitle, { exact: false }).waitFor({ state: 'visible' });
-    console.log('PASS Browser customer-to-listing association after new customer registration');
+    const customerDetail = page.locator('.customer-detail');
+    const interestStatus = customerDetail.getByLabel(linkedListingTitle + ' 관심 상태');
+    await interestStatus.selectOption('방문 예정');
+    await customerDetail.getByText('관심 → 방문 예정', { exact: true }).waitFor({ state: 'visible' });
+    await interestStatus.selectOption('검토 중');
+    await customerDetail.getByText('방문 예정 → 검토 중', { exact: true }).waitFor({ state: 'visible' });
+    console.log('PASS Browser customer-to-listing association and interest status history');
 
     await page.getByRole('button', { name: 'Pages 원격 검증 고객 후속 연락 완료 처리' }).click();
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
@@ -100,7 +106,12 @@ async function main() {
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
     const restoredLink = page.locator('.customer-listing-links .link-row').filter({ hasText: 'Pages 원격 검증 고객' });
     await restoredLink.getByText(linkedListingTitle, { exact: false }).waitFor({ state: 'visible' });
-    console.log('PASS Browser customer registration, consultation, follow-up completion, customer-listing link, and reload restore');
+    const restoredDetail = page.locator('.customer-detail');
+    await restoredDetail.getByLabel(linkedListingTitle + ' 관심 상태').waitFor({ state: 'visible' });
+    await expect(restoredDetail.getByLabel(linkedListingTitle + ' 관심 상태')).toHaveValue('검토 중');
+    await restoredDetail.getByText('관심 → 방문 예정', { exact: true }).waitFor({ state: 'visible' });
+    await restoredDetail.getByText('방문 예정 → 검토 중', { exact: true }).waitFor({ state: 'visible' });
+    console.log('PASS Browser customer registration, consultation, follow-up completion, customer-listing status history, and reload restore');
 
     await page.getByRole('button', { name: '매물 관리', exact: true }).click();
     await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
