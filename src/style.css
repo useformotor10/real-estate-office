@@ -24,6 +24,7 @@
 @media(max-width:700px){.customer-toolbar{flex-wrap:wrap}.customer-toolbar .searchbox{flex-basis:100%}.customer-toolbar button{flex:1}.customer-grid{grid-template-columns:1fr}.customer-list{min-height:0}.customer-detail{min-height:280px}}
 /* Mobile navigation: keep the drawer scrollable, reachable and clear of device cutouts. */
 @media(max-width:700px){
+ .section-grid{grid-template-columns:minmax(0,1fr);min-width:0}.listing-panel{min-width:0}.table-wrap{max-width:100%}
  .sidebar{width:min(300px,calc(100vw - 48px));overflow-y:auto;overscroll-behavior:contain;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));}
  .sidebar.open{box-shadow:12px 0 32px #101e3340}
  .close-nav{min-width:40px;min-height:40px;display:grid;place-items:center}
