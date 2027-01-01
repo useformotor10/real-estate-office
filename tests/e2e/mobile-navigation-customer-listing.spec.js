@@ -76,6 +76,7 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   await customerSelect.selectOption({ label: 'E2E 신규 연결 고객' });
   const listingSelect = panel.getByLabel('연결할 매물');
   const listingOption = listingSelect.locator('option').nth(1);
+  await expect(listingOption).toBeAttached();
   const listingId = await listingOption.getAttribute('value');
   const listingLabel = (await listingOption.textContent()).trim();
   expect(listingId).toBeTruthy();
