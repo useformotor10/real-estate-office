@@ -35,7 +35,7 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
  },[context.office.id,context.role,session.user.id,repository]);
  const [storageWarning,setStorageWarning]=useState(false);
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('전체'),[showAdd,setShowAdd]=useState(false),[editingId,setEditingId]=useState(null),[formError,setFormError]=useState(''),[mobileNav,setMobileNav]=useState(false);
- const [isMobileViewport,setIsMobileViewport]=useState(false);
+ const [isMobileViewport,setIsMobileViewport]=useState(()=>window.matchMedia('(max-width: 700px)').matches);
  const sidebarRef=useRef(null),closeNavButtonRef=useRef(null),mobileMenuButtonRef=useRef(null);
  useEffect(()=>{
   const media=window.matchMedia('(max-width: 700px)');
