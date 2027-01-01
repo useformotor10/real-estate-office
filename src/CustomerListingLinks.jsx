@@ -20,6 +20,13 @@ export default function CustomerListingLinks({ officeId, listings }) {
       const saved = JSON.parse(localStorage.getItem(customerListingLinksKey(officeId)) || '[]');
       setLinks(Array.isArray(saved) ? saved : []);
     } catch { setError('저장된 연결 정보를 읽지 못했습니다.'); }
+    function syncCustomers(event) {
+      if (event.detail?.officeId !== officeId || !Array.isArray(event.detail.customers)) return;
+      setCustomers(event.detail.customers);
+      setCustomerId(current => event.detail.customers.some(item => item.id === current) ? current : '');
+    }
+    window.addEventListener('real-office:customers-updated', syncCustomers);
+    return () => window.removeEventListener('real-office:customers-updated', syncCustomers);
   }, [officeId]);
   const validLinks = useMemo(() => validCustomerListingLinks(links, customers.map(x => x.id), listings.map(x => x.id)), [links, customers, listings]);
   function persist(next) {
