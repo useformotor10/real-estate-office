@@ -3,7 +3,7 @@
 # REAL OFFICE 진행 상황
 
 ## 2027-01-02 — 고객 상세 관심 매물·연결 이력 POC 개선 완료 (현재 기준)
-- 최신 main SHA: `8b19011af2b078cc2a5416f053ae217587349a64` (PR #39 고객 상세 기능 + PR #40 원격 smoke 검증 수정). 고객 상세 기능 코드 SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12`.
+- 앱 기능 코드 SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12` (PR #39). Pages smoke 수정 main SHA: `8b19011af2b078cc2a5416f053ae217587349a64` (PR #40). PR #41 문서/상황판 기준 main SHA: `b57efd14102e5b5882a2c3034d64cacfa4bbcdd6`.
 - PR #39 CI #53210779527 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL job success.
 - PR #40 CI #53211118078 success: Pages smoke script syntax, Node 78/78, Vite, Chromium E2E 19/19, PostgreSQL RLS/SQL job success.
 - 최종 main CI #53211240333 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback 모두 success.
