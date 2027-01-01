@@ -37,6 +37,18 @@ async function main() {
     await page.getByLabel('합성 이메일').fill('owner@example.test');
     await page.getByLabel('데모 비밀번호').fill('demo1234');
     await page.getByRole('button', { name: '모의 로그인' }).click();
+    const mobileMenu = page.getByRole('button', { name: '메뉴 열기' });
+    await mobileMenu.click();
+    const closeMenu = page.getByRole('button', { name: '메뉴 닫기' }).first();
+    await closeMenu.waitFor({ state: 'visible' });
+    const closeControlFocused = await closeMenu.evaluate((element) => element === document.activeElement);
+    if (!closeControlFocused) throw new Error('Mobile navigation did not move focus to its close control.');
+    await page.keyboard.press('Escape');
+    const mobileMenuClosed = await mobileMenu.getAttribute('aria-expanded');
+    const menuFocusRestored = await mobileMenu.evaluate((element) => element === document.activeElement);
+    if (mobileMenuClosed !== 'false' || !menuFocusRestored) throw new Error('Mobile navigation did not close and restore focus after Escape.');
+    console.log('PASS Browser mobile navigation focus, Escape and focus return');
+
     await page.setViewportSize({ width: 1440, height: 900 });
     console.log('PASS Switch to desktop viewport for interactive workflow checks');
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
@@ -58,6 +70,22 @@ async function main() {
     await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
     await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
     await page.getByText('후속 연락 예정 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
+
+    const linkPanel = page.locator('.customer-listing-links');
+    await linkPanel.getByLabel('연결할 고객').selectOption({ label: 'Pages 원격 검증 고객' });
+    const linkListingSelect = linkPanel.getByLabel('연결할 매물');
+    const linkListingOption = linkListingSelect.locator('option').nth(1);
+    await linkListingOption.waitFor({ state: 'attached' });
+    const linkedListingId = await linkListingOption.getAttribute('value');
+    const linkedListingTitle = (await linkListingOption.textContent()).trim().split(' · ')[0];
+    if (!linkedListingId) throw new Error('No synthetic listing is available for the customer-link smoke check.');
+    await linkListingSelect.selectOption(linkedListingId);
+    await linkPanel.getByRole('button', { name: '연결 저장' }).click();
+    await linkPanel.getByRole('status').filter({ hasText: '고객과 매물을 연결했습니다.' }).waitFor({ state: 'visible' });
+    const savedLink = linkPanel.locator('.link-row').filter({ hasText: 'Pages 원격 검증 고객' });
+    await savedLink.getByText(linkedListingTitle, { exact: false }).waitFor({ state: 'visible' });
+    console.log('PASS Browser customer-to-listing association after new customer registration');
+
     await page.getByRole('button', { name: 'Pages 원격 검증 고객 후속 연락 완료 처리' }).click();
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
     await page.getByText('후속 연락 완료 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
@@ -70,7 +98,9 @@ async function main() {
     await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
     await page.getByText('후속 연락 완료 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
-    console.log('PASS Browser customer registration, consultation, follow-up completion, and reload restore');
+    const restoredLink = page.locator('.customer-listing-links .link-row').filter({ hasText: 'Pages 원격 검증 고객' });
+    await restoredLink.getByText(linkedListingTitle, { exact: false }).waitFor({ state: 'visible' });
+    console.log('PASS Browser customer registration, consultation, follow-up completion, customer-listing link, and reload restore');
 
     await page.getByRole('button', { name: '매물 관리', exact: true }).click();
     await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
