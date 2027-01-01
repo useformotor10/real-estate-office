@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, MessageSquare, Users, CalendarClock, AlertCircle, CheckCircle2, Clock3 } from 'lucide-react';
 import { createConsultation, completeConsultationFollowUp, createCustomer, customerStorageKey, searchCustomers } from './customers.js';
 import { changeCustomerListingStatus, customerListingLinksKey, validCustomerListingLinks, CUSTOMER_INTEREST_STATUSES } from './customerListingLinks.js';
