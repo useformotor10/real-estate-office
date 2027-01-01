@@ -35,7 +35,12 @@ test('모바일 내비게이션은 Escape·포커스 복귀·메뉴 전환을 �
     width: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth
   }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
+  const overflowDetails = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).map(element => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', text: (element.textContent || '').trim().slice(0, 45), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), overflowX: style.overflowX };
+  }).filter(item => item.right > document.documentElement.clientWidth + 1 && item.width > 0).slice(0, 12));
+  expect(dimensions.scrollWidth, JSON.stringify(overflowDetails)).toBeLessThanOrEqual(dimensions.width + 1);
 
   await openMobileMenu(page);
   await page.getByRole('button', { name: '직원 및 권한', exact: true }).focus();
@@ -78,7 +83,7 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   const listingOption = listingSelect.locator('option').nth(1);
   await expect(listingOption).toBeAttached();
   const listingId = await listingOption.getAttribute('value');
-  const listingLabel = (await listingOption.textContent()).trim();
+  const listingLabel = (await listingOption.textContent()).trim().split(' · ')[0];
   expect(listingId).toBeTruthy();
   await listingSelect.selectOption(listingId);
   await panel.getByRole('button', { name: '연결 저장' }).click();
