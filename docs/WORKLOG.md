@@ -654,3 +654,12 @@
 - Constraints maintained: $0, synthetic data only, no user PC/local access, no external contact, no real customer data, no actual Auth/JWT/PostgREST or paid service. Existing PostgreSQL RLS/SQL CI preserved; no database policy/schema changes.
 - Issue #1 remains open for actual Auth/JWT/PostgREST/server persistence. Issues #2 and #24 remain closed. Next POC priority: unify customer consultation and interest listing changes into a time-ordered customer workflow timeline.
 
+
+
+### PR #41 문서·상황판 병합 및 최종 공개 배포 확인
+- PR #41: https://github.com/useformotor10/real-estate-office/pull/41. docs/STATUS.md, docs/WORKLOG.md, public/status.html 갱신. PR CI #53211742416 success.
+- PR #41 merge SHA 및 해당 시점 main: `b57efd14102e5b5882a2c3034d64cacfa4bbcdd6`.
+- 문서 merge 후 main CI #53211869404 success: Node 78/78, Vite, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, concurrency/CAS, mutation probe/rollback success.
+- 문서/상황판 Pages deploy #53211869352 success.
+- 문서/상황판까지 배포한 최종 remote smoke #53211928148 success: 앱 root와 /status.html HTTP 200; 모바일 첫 렌더·메뉴 포커스/Escape/복귀; 고객-매물 관심 상태 이력; 상담/후속 연락 완료와 새로고침 복원; 매물 화면; 데스크톱 앱 및 상황판 렌더.
+- PR #41 merge 이후 열린 PR 없음. Issue #1 open 유지, #2/#24 closed.
