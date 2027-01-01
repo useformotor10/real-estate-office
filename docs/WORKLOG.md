@@ -572,3 +572,42 @@
 - PR #34는 docs/STATUS.md, docs/WORKLOG.md, public/status.html만 변경한 문서 전용 merge(`140c6118522f6b1adbdf117e1cfc788f2f366b16`)였다.
 - 상황판에 적힌 `ad263866683fdf3e6774a9bbef6d51dcccab6b33`는 앱 코드 릴리스 SHA이므로 "최신 main SHA"가 아닌 "앱 코드 릴리스 SHA"로 명확히 표기하고, 문서 전용 merge SHA를 별도 병기한다.
 - 기능 코드와 배포 산출물은 변경하지 않는다.
+
+
+## 2027-01-02 — 모바일 내비게이션 및 고객-매물 연결 POC 개선
+
+### 시작 시점 확인
+- 사용자가 지정한 main `0f73b7e3ce89110f01aefc08e29effbdf2bfb766`를 기준으로 latest main, `docs/STATUS.md`, `docs/WORKLOG.md`, `docs/CONVERSATION-PROTOCOL.md`, AGENTS.md, issue #1, open PRs 및 Actions를 확인했다.
+- 시작 main CI #52091972435 및 Pages deploy #52091972469 모두 success. Issue #1은 실제 Auth/JWT/PostgREST/server persistence 범위로 open, 당시 open PR 없음.
+- 사용자 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Supabase/Auth/JWT/유료 서비스 미연결.
+
+### PR #36 — 모바일 메뉴와 고객-매물 흐름
+- PR: https://github.com/useformotor10/real-estate-office/pull/36
+- main merge SHA: `7f80f6c74735107ee1230994debc12eb42c231a7`.
+- 구현: mobile drawer 닫힘 시 aria-hidden/inert, open focus to close control, Escape close, Tab/Shift+Tab focus trap, close/navigation 후 trigger focus restore, active nav aria-current, 44px touch targets, drawer scroll/safe-area, mobile topbar 정리.
+- 고객-매물: CustomerWorkspace 저장 시 officeId와 고객 배열을 custom event로 발행하고 CustomerListingLinks가 즉시 선택 목록을 동기화. 연결 저장/삭제 결과 role=status, duplicate/storage errors role=alert, 오래된 브라우저 crypto.randomUUID 미지원 fallback.
+- 첫 CI #53207301929: 신규 E2E 파일에 duplicate const declaration이 남아 syntax failure. 테스트 파일 전체를 재작성.
+- CI #53207416826: Node 77/77, Vite success, RLS/SQL success, E2E 16/18. 실패 1은 모바일 업무 홈 dashboard grid가 min-content로 638px까지 확장되는 실제 horizontal overflow, 다른 1은 select option의 `title · id`를 row의 title-only text와 비교한 테스트 assertion mismatch.
+- CI #53207615837: title assertion 수정 후에도 dashboard overflow가 남아 E2E 17/18. DOM bounds로 `.listing-panel` 624px width와 grid overflow 원인을 확인.
+- 수정: mobile `.section-grid`를 `minmax(0,1fr)`, panel `min-width:0`, table wrapper `max-width:100%`로 제한. 최종 PR CI #53207769383 success: Node 77/77, Vite, Chromium E2E 18/18, PostgreSQL RLS/SQL success.
+- main CI #53207918883 (run #259) success, Pages deploy #53207918896 (run #20) success.
+- 최초 원격 smoke #53208018871 (run #6) success: 앱/상황판 HTTP 200 및 기존 모바일 첫 렌더/고객/상담/후속/매물/상황판 검증. 새 모바일 menu/link 흐름은 원격 script에 추가 검증하기 위해 PR #37로 확장.
+
+### PR #37 — 공개 Pages smoke 확장
+- PR: https://github.com/useformotor10/real-estate-office/pull/37
+- merge SHA 및 main app code head: `ebc404781b201ca2bd25ad87159bec3e540dc364`.
+- `scripts/pages-smoke.mjs`에 모바일 메뉴 focus/Escape/focus restore 및 새 고객의 즉시 매물 연결/새로고침 복원 검증을 추가.
+- PR CI #53208160277 success: Node 77/77, Vite build, Chromium E2E 18/18, 기존 PostgreSQL RLS/SQL success.
+- main CI #53208305651 (run #261) success: Node 77/77, Vite, Chromium E2E 18/18, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #53208305590 (run #21) success.
+- Remote Pages smoke #53208397608 (run #7) success:
+  - 앱 root 및 `/status.html` HTTP 200, content-type `text/html; charset=utf-8`
+  - 모바일 앱 첫 렌더, 메뉴 열기/close focus/Escape/focus restore
+  - 새 고객 등록 직후 기존 합성 매물과 연결, 새로고침 후 연결 복원
+  - 상담 기록, 후속 연락 완료 및 새로고침 복원, 매물 관리 화면, 데스크톱 앱과 상황판 렌더
+- 관련 이슈: #1에 POC 개선 및 CI success를 댓글로 기록. 실제 Auth/JWT/PostgREST/server storage는 미연결이며 #1 open 유지. #2와 #24는 완료 상태 유지.
+- No DB schema/RLS/SQL changes. Existing security/SQL CI preserved. No paid service, external API, real customer data, local PC access, or external contact.
+
+### 다음 단계
+- POC 업무 UX 우선: 고객 상세에서 연결 매물과 상담을 한눈에 볼 수 있게 context를 정리하고, 고객별 관심 매물 상태/이력 흐름을 검토한다.
+- 실제 Auth/JWT/PostgREST/server sync는 사용자 비용/보안/권한 검토 전까지 진행하지 않는다.
