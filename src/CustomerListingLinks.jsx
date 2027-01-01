@@ -10,6 +10,7 @@ export default function CustomerListingLinks({ officeId, listings }) {
   const [customerId, setCustomerId] = useState('');
   const [listingId, setListingId] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   useEffect(() => {
     try {
       const customerData = JSON.parse(localStorage.getItem(customerStorageKey(officeId)) || 'null');
