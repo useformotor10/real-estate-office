@@ -13,23 +13,26 @@
     .metric{padding:14px;background:#f7f9fc;border-radius:9px}.metric b{display:block;font-size:20px;margin:5px 0}.ok{color:#16764c}.wait{color:#9a6517}
     a{color:#2563a6;text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;flex-wrap:wrap;gap:12px}
     code{font-size:12px;overflow-wrap:anywhere}.small{font-size:12px;color:#8290a3}
+    ul{margin:8px 0;padding-left:20px;color:#64748b;font-size:13px;line-height:1.75}
     @media(max-width:620px){.wrap{padding:18px 12px 40px}header,.panel{padding:17px}.grid{grid-template-columns:1fr}h1{font-size:21px}}
   </style>
 </head>
 <body><main class="wrap">
-  <header><h1>REAL OFFICE 진행 상황판</h1><p>부동산 중개 업무 POC — 고객·매물·상담 업무 흐름을 합성 데이터로 검증합니다.</p><div class="meta">앱 코드 릴리스 SHA: <code>ad263866683fdf3e6774a9bbef6d51dcccab6b33</code> · 문서 업데이트 main SHA: <code>140c6118522f6b1adbdf117e1cfc788f2f366b16</code> · 2026-12-27</div></header>
+  <header><h1>REAL OFFICE 진행 상황판</h1><p>부동산 중개 업무 POC — 고객·매물·상담 업무 흐름을 합성 데이터로 검증합니다.</p><div class="meta">앱 코드 main SHA: <code>ebc404781b201ca2bd25ad87159bec3e540dc364</code> · 2027-01-02</div></header>
   <section class="panel"><h2>현재 배포 및 검증</h2><div class="grid">
-    <div class="metric"><span>main CI #52090866315</span><b class="ok">성공</b><small>Node 77/77 · Chromium E2E 16/16 · Vite build</small></div>
-    <div class="metric"><span>Pages deploy #52090866372</span><b class="ok">성공</b><small>Build · artifact · deploy 단계 완료</small></div>
-    <div class="metric"><span>공개 HTTP / 브라우저 #52090948487</span><b class="ok">전체 성공</b><small>앱/상황판 HTTP 200 · 모바일/데스크톱 Chromium</small></div>
-  </div><p>원격 smoke: 앱과 /status.html HTTP 200 · 모바일 첫 렌더 · 고객 등록 · 상담/후속 연락 저장 및 완료 · 새로고침 복원 · 매물 화면 · 데스크톱 앱/상황판 렌더 모두 통과.</p>
+    <div class="metric"><span>main CI #261</span><b class="ok">성공</b><small>Node 77/77 · Chromium E2E 18/18 · Vite · PostgreSQL RLS/SQL</small></div>
+    <div class="metric"><span>Pages deploy #21</span><b class="ok">성공</b><small>Build · artifact · deploy-pages 단계 완료</small></div>
+    <div class="metric"><span>Remote smoke #7</span><b class="ok">전체 성공</b><small>앱/상황판 HTTP 200 · 모바일/데스크톱 Chromium</small></div>
+  </div><p>원격 smoke: 앱과 /status.html HTTP 200 · 모바일 첫 렌더 · 메뉴 포커스/Escape/포커스 복귀 · 신규 고객-매물 연결 · 상담/후속 연락 완료 · 새로고침 복원 · 매물 화면 · 데스크톱 앱/상황판 렌더 모두 통과.</p>
   <p>PostgreSQL CI: RLS 13/13, 초대/권한 13/13, adapter contract, migration assertions 6개, atomic RPC 12개, 동일 키 동시성, CAS, mutation probe/rollback 통과.</p></section>
-  <section class="panel"><h2>기능 상태</h2><p><b class="ok">POC 검증 완료:</b> 매물 CRUD·검색·필터, 고객 등록·검색, 고객별 상담 이력, 후속 연락 일정·완료 처리, 고객-매물 연결, 광고 상태·변경 이력.</p>
-  <p><b class="wait">POC 제한:</b> mock 로그인과 브라우저 localStorage 기반. 서버 동기화·백업·실제 Supabase Auth/JWT·실고객 데이터 운영은 지원하지 않습니다. 광고 외부 게시·결제 및 실제 문자 발송은 연결되지 않았습니다.</p></section>
-  <section class="panel"><h2>다음 단계</h2><p>실제 Auth/JWT/PostgREST 및 서버 저장은 별도 이슈 #1 범위이며, 비용·권한·보안 검토 전에는 연결하지 않습니다. 현재 POC는 $0 및 합성 데이터 기준으로 유지합니다.</p></section>
+  <section class="panel"><h2>업무 기능</h2><p><b class="ok">POC 검증 완료:</b> 매물 CRUD·검색·필터, 고객 등록·검색, 고객별 상담 이력, 후속 연락 일정·완료 처리, 고객-매물 연결, 광고 상태·변경 이력.</p>
+  <ul><li>모바일 메뉴: 닫힘 상태 키보드 접근 차단, 열기 시 포커스 이동, Tab 순환, Escape 닫기와 포커스 복귀.</li><li>고객-매물 연결: 고객 저장 후 선택 목록 즉시 갱신, 중복 연결 방지, 저장/삭제 안내, 새로고침 복원.</li></ul>
+  <p><b class="wait">POC 제한:</b> mock 로그인과 브라우저 localStorage 기반. 서버 동기화·백업·실제 Supabase Auth/JWT/PostgREST·실고객 데이터 운영은 지원하지 않습니다. 광고 외부 게시·결제 및 실제 문자 발송은 연결되지 않았습니다.</p></section>
+  <section class="panel"><h2>다음 단계</h2><p>고객 상세에서 연결 매물과 상담 흐름을 더 밀접하게 보여주는 UX를 개선합니다. 실제 Auth/JWT/PostgREST 및 서버 저장은 별도 이슈 #1 범위이며, 비용·권한·보안 검토 전에는 연결하지 않습니다.</p></section>
   <section class="panel"><h2>바로가기</h2><div class="links">
     <a href="https://useformotor10.github.io/real-estate-office/">앱 접속</a><a href="https://github.com/useformotor10/real-estate-office">GitHub 저장소</a>
-    <a href="https://github.com/useformotor10/real-estate-office/actions/runs/52090866315">main CI</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/52090866372">Pages deploy</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/52090948487">Remote smoke</a>
+    <a href="https://github.com/useformotor10/real-estate-office/pull/36">PR #36 · 모바일/고객-매물 UX</a><a href="https://github.com/useformotor10/real-estate-office/pull/37">PR #37 · 원격 smoke 확장</a>
+    <a href="https://github.com/useformotor10/real-estate-office/actions/runs/53208305651">main CI #261</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53208305590">Pages deploy #21</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53208397608">Remote smoke #7</a>
     <a href="https://github.com/useformotor10/real-estate-office/issues/1">이슈 #1 · 서버 Auth/데이터</a><a href="https://github.com/useformotor10/real-estate-office/issues/2">이슈 #2 · 상황판</a><a href="https://github.com/useformotor10/real-estate-office/issues/24">이슈 #24 · 앱 POC</a>
     <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상황판</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a>
   </div></section>
