@@ -18,21 +18,21 @@
   </style>
 </head>
 <body><main class="wrap">
-  <header><h1>REAL OFFICE 진행 상황판</h1><p>부동산 중개 업무 POC — 고객·매물·상담 업무 흐름을 합성 데이터로 검증합니다.</p><div class="meta">최신 기능 기준 main SHA: <code>c415cf9b21918d3b4da5eb988fb236a5f08fe974</code> · 통합 타임라인 기능 SHA: <code>fabf2d0d9bf8a266d4fabc0c90efd163222d31e2</code> · 2027-01-02</div></header>
+  <header><h1>REAL OFFICE 진행 상황판</h1><p>부동산 중개 업무 POC — 고객·매물·상담 업무 흐름을 합성 데이터로 검증합니다.</p><div class="meta">최신 main SHA: <code>7c5d2dca55dc8bcf675908acc1b155d563a80b94</code> · 상담-관심 매물 연결 PR #48 · 2027-01-02</div></header>
   <section class="panel"><h2>현재 배포 및 검증</h2><div class="grid">
-    <div class="metric"><span>main CI #53271400821</span><b class="ok">성공</b><small>Node 81/81 · Chromium E2E 19/19 · Vite · PostgreSQL RLS/SQL</small></div>
-    <div class="metric"><span>Pages deploy #53271400734</span><b class="ok">성공</b><small>Build · artifact · deploy-pages 단계 완료</small></div>
-    <div class="metric"><span>Remote smoke #53271488006</span><b class="ok">전체 성공</b><small>앱/상황판 HTTP 200 · 고객 통합 타임라인 · 모바일/데스크톱 Chromium</small></div>
-  </div><p>원격 smoke: 앱과 /status.html HTTP 200 · 모바일 첫 렌더/메뉴 포커스 · 고객-매물 연결 · 관심 상태 변경 · 상담/후속 예약·완료 통합 타임라인 · 새로고침 복원 · 매물 화면 · 데스크톱 앱/상황판 렌더 모두 통과.</p>
+    <div class="metric"><span>main CI #53283091716</span><b class="ok">성공</b><small>Node 81/81 · Chromium E2E 19/19 · Vite · PostgreSQL RLS/SQL</small></div>
+    <div class="metric"><span>Pages deploy #53283091669</span><b class="ok">성공</b><small>Build · artifact · deploy-pages 단계 완료</small></div>
+    <div class="metric"><span>Remote smoke #53283153958</span><b class="ok">전체 성공</b><small>앱/상황판 HTTP 200 · 상담 매물 연결 · 모바일/데스크톱 Chromium</small></div>
+  </div><p>원격 smoke: 앱과 /status.html HTTP 200 · 모바일 첫 렌더/메뉴 포커스 · 상담 등록 시 관심 매물 선택 · 타임라인/후속 연락 큐의 매물명·현재 관심 상태 · 후속 연락 완료 · 새로고침 복원 · 매물 화면 · 데스크톱 앱/상황판 렌더 모두 통과.</p>
   <p>PostgreSQL CI: RLS 13/13, 초대/권한 13/13, adapter contract, migration assertions 6개, atomic RPC 12개, 동일 키 동시성, CAS, mutation probe/rollback 통과.</p></section>
-  <section class="panel"><h2>업무 기능</h2><p><b class="ok">POC 검증 완료:</b> 매물 CRUD·검색·필터, 고객 등록·검색, 고객별 상담 이력, 후속 연락 일정·완료 처리, 고객-매물 연결 및 관심 상태/연결 변경 이력, 광고 상태·변경 이력.</p>
-  <ul><li>모바일 메뉴: 닫힘 상태 키보드 접근 차단, 열기 시 포커스 이동, Tab 순환, Escape 닫기와 포커스 복귀.</li><li>고객-매물 연결: 중복 연결 방지, 관심/문의/방문 예정/검토 중/보류/계약 완료/관심 종료 상태 및 변경 이력 보존.</li><li>고객 상세: 상담·후속 연락 예약/완료·관심 매물 연결/상태 변경을 한 시간순 타임라인으로 표시하고 새로고침 후 복원.</li></ul>
+  <section class="panel"><h2>업무 기능</h2><p><b class="ok">POC 검증 완료:</b> 매물 CRUD·검색·필터, 고객 등록·검색, 고객별 상담 이력, 상담별 관심 매물 연결, 후속 연락 일정·완료 처리, 고객 활동 통합 타임라인, 고객-매물 관심 상태/변경 이력, 광고 상태·변경 이력.</p>
+  <ul><li>모바일 메뉴: 닫힘 상태 키보드 접근 차단, 열기 시 포커스 이동, Tab 순환, Escape 닫기와 포커스 복귀.</li><li>고객-매물 연결: 중복 연결 방지, 관심/문의/방문 예정/검토 중/보류/계약 완료/관심 종료 상태 및 변경 이력 보존.</li><li>상담 등록: 선택 고객에게 이미 연결된 관심 매물을 지정해 상담 기록에 저장. 고객을 바꾸면 매물 선택이 초기화되고, 기존 관심 매물이 없는 고객은 매물 미연결 상담도 등록 가능.</li><li>고객 상세: 상담·후속 연락 예약/완료·관심 매물 연결/상태 변경을 한 시간순 타임라인으로 표시. 상담/후속 이벤트와 후속 연락 큐에 매물명·현재 관심 상태를 함께 표시하고 새로고침 후 복원.</li></ul>
   <p><b class="wait">POC 제한:</b> mock 로그인과 브라우저 localStorage 기반. 서버 동기화·백업·실제 Supabase Auth/JWT/PostgREST·실고객 데이터 운영은 지원하지 않습니다. 광고 외부 게시·결제 및 실제 문자 발송은 연결되지 않았습니다.</p></section>
-  <section class="panel"><h2>다음 단계</h2><p>다음 POC: 상담 등록 시 특정 관심 매물을 연결하고 후속 연락 큐에서 매물명/현재 관심 상태를 함께 표시합니다. 실제 Auth/JWT/PostgREST 및 서버 저장은 별도 이슈 #1 범위이며, 비용·권한·보안 검토 전에는 연결하지 않습니다.</p></section>
+  <section class="panel"><h2>다음 단계</h2><p>다음 POC: 고객 활동 타임라인의 기간/유형 필터와 모바일 가독성을 개선합니다. 실제 Auth/JWT/PostgREST 및 서버 저장은 별도 이슈 #1 범위이며, 비용·권한·보안 검토 전에는 연결하지 않습니다.</p></section>
   <section class="panel"><h2>바로가기</h2><div class="links">
     <a href="https://useformotor10.github.io/real-estate-office/">앱 접속</a><a href="https://github.com/useformotor10/real-estate-office">GitHub 저장소</a>
-    <a href="https://github.com/useformotor10/real-estate-office/pull/43">PR #43 · 고객 통합 활동 타임라인</a><a href="https://github.com/useformotor10/real-estate-office/pull/44">PR #44 · smoke 타임라인 정합성</a><a href="https://github.com/useformotor10/real-estate-office/pull/45">PR #45 · 이벤트 개수 검증</a><a href="https://github.com/useformotor10/real-estate-office/pull/46">PR #46 · 후속 완료 검증</a>
-    <a href="https://github.com/useformotor10/real-estate-office/actions/runs/53271400821">main CI #53271400821</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53271400734">Pages deploy #53271400734</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53271488006">Remote smoke #53271488006</a>
+    <a href="https://github.com/useformotor10/real-estate-office/pull/48">PR #48 · 상담 관심 매물 연결</a><a href="https://github.com/useformotor10/real-estate-office/pull/49">PR #49 · 공개 smoke 보정</a><a href="https://github.com/useformotor10/real-estate-office/pull/43">PR #43 · 고객 통합 활동 타임라인</a><a href="https://github.com/useformotor10/real-estate-office/pull/44">PR #44 · smoke 타임라인 정합성</a><a href="https://github.com/useformotor10/real-estate-office/pull/45">PR #45 · 이벤트 개수 검증</a><a href="https://github.com/useformotor10/real-estate-office/pull/46">PR #46 · 후속 완료 검증</a>
+    <a href="https://github.com/useformotor10/real-estate-office/actions/runs/53283091716">main CI #53283091716</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53283091669">Pages deploy #53283091669</a><a href="https://github.com/useformotor10/real-estate-office/actions/runs/53283153958">Remote smoke #53283153958</a>
     <a href="https://github.com/useformotor10/real-estate-office/issues/1">이슈 #1 · 서버 Auth/데이터</a><a href="https://github.com/useformotor10/real-estate-office/issues/2">이슈 #2 · 상황판</a><a href="https://github.com/useformotor10/real-estate-office/issues/24">이슈 #24 · 앱 POC</a>
     <a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/STATUS.md">상세 상황판</a><a href="https://github.com/useformotor10/real-estate-office/blob/main/docs/WORKLOG.md">작업 기록</a>
   </div></section>
