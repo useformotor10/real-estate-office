@@ -780,3 +780,14 @@
 - 기존 고객/상담/후속 연락/타임라인 및 RLS SQL은 수정하지 않음. npm test/build/Playwright는 GitHub Actions CI에서 실행 예정; 현재 결과는 pending이므로 통과 주장 금지.
 - API 호출/SDK/키/네이버 클라우드 계정 불필요. $0 유지, 합성 데이터만. 지도 링크 URL 자체는 Naver search page로 향하며 외부 네트워크 테스트는 기존 E2E host allowlist 때문에 수행하지 않음. 좌표 입력 UI는 아직 미구현.
 - GitHub branch: `docs/map-provider-evaluation-issue-52`; PR #53. Pages deploy and public smoke not run/verified for this branch. Merge/deploy remains pending CI.
+
+## 2027-01-02 — 네이버 지도 API-free 링크 POC 구현·수정·배포 검증
+- main 시작 SHA `46e965dad3d27ce748ac68e5d2094fe1f5fb7d6c`, PR #53 문서 전용 상태 및 관련 코드/테스트/AGENTS 확인.
+- 코드: `src/mapLinks.js` URL helper 추가. `src/App.jsx` 매물 목록, `src/CustomerWorkspace.jsx` 고객 상세 관심 매물에 링크. `src/style.css`, `src/CustomerWorkspace.css` 링크 스타일과 focus-visible. `tests/mapLinks.test.js` 4개 helper 테스트, listing/customer E2E 보강.
+- 첫 CI에서 JSX accessible-label의 닫는 중괄호 누락이 발견되어 build 실패. Actions 로그에서 정확한 오류 위치를 확인하고 `src/CustomerWorkspace.jsx`를 수정. 수정 SHA `be2e83d80e24b7c02db3181d20d9b066903a93a7`에서 build/database-rls 모두 성공.
+- PR #53 squash merge SHA/main SHA `76ccfaa53c1ba156f9483c211bfb6533cc006b0c`.
+- main CI #53294409497 success: Node 85/85, Vite production build, Playwright Chromium 20/20; PostgreSQL RLS 13/13, invitation/auth 13/13, migration 6, atomic RPC 12, concurrency/CAS/mutation rollback 성공.
+- Pages deploy #53294409581 success. 공개 smoke #53294480013 success: app/status HTTP 200; mobile first render/navigation; customer-consultation-follow-up history workflow; listing workspace; desktop status page render.
+- PR 중간 실패는 최종 수정 후 전체 성공으로 해소. 최종 PR merge 및 배포 완료. 이후 STATUS/WORKLOG/public status에 검증된 결과를 기록.
+- 미검증: 실제 네이버 앱/웹에서 사용자 기기별 링크 실행 및 좌표 문자열의 정확한 지도 핀 해석은 직접 확인하지 않음. 현재 POC에는 좌표 입력 UI가 없으므로 주소 기반 링크가 일반 사용 경로.
+- $0, 합성 데이터, no local access, no external contact, no API keys/accounts, no real customer data maintained.
