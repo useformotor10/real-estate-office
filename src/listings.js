@@ -3,6 +3,20 @@ export const DEAL_TYPES = Object.freeze(['매매', '전세', '월세']);
 export const LISTING_STATUSES = Object.freeze(['광고중', '검토중', '광고중지']);
 const EDITABLE_FIELDS = ['title', 'type', 'deal', 'price', 'address', 'owner'];
 
+function normalizeCoordinatePair(input) {
+  const rawLatitude = input.latitude ?? '';
+  const rawLongitude = input.longitude ?? '';
+  const latitudeEmpty = rawLatitude === null || rawLatitude === undefined || String(rawLatitude).trim() === '';
+  const longitudeEmpty = rawLongitude === null || rawLongitude === undefined || String(rawLongitude).trim() === '';
+  if (latitudeEmpty && longitudeEmpty) return { latitude: null, longitude: null };
+  if (latitudeEmpty || longitudeEmpty) fail('COORDINATE_PAIR_REQUIRED', '위도와 경도를 모두 입력하거나 모두 비워 주세요.');
+  const latitude = Number(rawLatitude);
+  const longitude = Number(rawLongitude);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) fail('INVALID_LATITUDE', '위도는 -90 이상 90 이하의 숫자여야 합니다.');
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) fail('INVALID_LONGITUDE', '경도는 -180 이상 180 이하의 숫자여야 합니다.');
+  return { latitude, longitude };
+}
+
 function fail(code, message) {
   const error = new Error(message);
   error.code = code;
@@ -25,7 +39,7 @@ function normalizeListing(input) {
   if (normalized.owner.length > 40) fail('OWNER_TOO_LONG', '담당 직원 이름은 40자 이내로 입력해 주세요.');
   if (normalized.price.length > 80) fail('PRICE_TOO_LONG', '가격 정보는 80자 이내로 입력해 주세요.');
   if (normalized.address.length > 200) fail('ADDRESS_TOO_LONG', '주소는 200자 이내로 입력해 주세요.');
-  return normalized;
+  return { ...normalized, ...normalizeCoordinatePair(input) };
 }
 
 function assertListings(listings) {
