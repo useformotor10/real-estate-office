@@ -36,7 +36,7 @@ test('고객 등록 → 검색 → 상담 → 후속 연락 완료 및 새로고
   await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-30');
   await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
   await expect(page.getByText('매수 희망 조건을 확인한 합성 상담 기록', { exact: true })).toBeVisible();
-  await expect(page.getByText('후속 연락 예정 · 2099-12-30', { exact: true })).toBeVisible();
+  await expect(page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]')).toContainText('예정일 2099-12-30');
   await expect(page.locator('.follow-up-row')).toHaveCount(1);
   await expect(page.getByText('예정 · 2099-12-30', { exact: true })).toBeVisible();
 
@@ -47,7 +47,7 @@ test('고객 등록 → 검색 → 상담 → 후속 연락 완료 및 새로고
 
   await page.getByRole('button', { name: 'E2E 합성 고객 후속 연락 완료 처리' }).click();
   await expect(page.locator('.follow-up-row')).toHaveCount(0);
-  await expect(page.getByText('후속 연락 완료 · 2099-12-30', { exact: true })).toBeVisible();
+  await expect(page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-completed"]')).toContainText('2099-12-30');
 
   await page.reload();
   await page.getByLabel('합성 이메일').fill('owner@example.test');
@@ -56,6 +56,6 @@ test('고객 등록 → 검색 → 상담 → 후속 연락 완료 및 새로고
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
   await page.locator('.customer-list').getByRole('button', { name: /E2E 합성 고객/ }).click();
   await expect(page.getByText('매수 희망 조건을 확인한 합성 상담 기록', { exact: true })).toBeVisible();
-  await expect(page.getByText('후속 연락 완료 · 2099-12-30', { exact: true })).toBeVisible();
+  await expect(page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-completed"]')).toContainText('2099-12-30');
   await expect(page.locator('.follow-up-row')).toHaveCount(0);
 });
