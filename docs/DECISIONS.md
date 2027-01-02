@@ -160,3 +160,11 @@
 - **사용량 표현:** Dynamic Map은 지도 이용, Geocoding은 주소 변환, Directions는 길찾기 요청처럼 실제 업무 행위로 설명한다. API 카운터를 지도 확대/마커 개수와 동일시하지 않는다.
 - **제약:** Naver 무료량은 대표 계정 조건이며 여러 Application이 공유. Kakao 무료량은 앱 활성화 조건. Google은 서비스별 월 무료량 이후 종량 과금. 무료량 초과 자동 과금은 금지.
 - **근거 및 상세 수치:** docs/MAP-USAGE-AND-API-FREE-PLAN.md 및 공식 가격/쿼터 링크 참조.
+
+## 2027-01-02 — API 키 없는 네이버 지도 검색 링크 1차 구현
+- **상태:** PR #53 구현 완료, CI 검증 대기.
+- **결정:** API/SDK 키 발급을 기다리지 않고 매물 목록과 고객 상세 관심 매물에 네이버 지도 검색 외부 링크를 먼저 제공한다.
+- **입력 우선순위:** 유효한 주소 → 주소가 없을 때 유효한 위도·경도 쌍 → 둘 다 없으면 링크 비노출 및 안내. 좌표 값은 위도 -90~90, 경도 -180~180 범위 확인.
+- **보안/비용:** HTTPS Naver Maps URL만 생성, 새 탭에 noopener/noreferrer, 외부 API 요청·키·결제·사용량 호출 없음.
+- **제한:** POC에 좌표 입력 UI는 아직 없음. 좌표 fallback은 데이터에 좌표가 존재할 때만 동작하며, 실제 Naver Map search UI의 좌표 문자열 처리 여부는 원격 확인 전이다.
+- **검증:** Node helper test + Playwright listing/customer/mobile test 추가. GitHub Actions 결과 및 Pages smoke 확인 전 완료/배포로 표시하지 않는다.
