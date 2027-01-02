@@ -13,6 +13,12 @@ test('주소 누락 시 유효한 위도·경도가 있으면 좌표 검색 링�
   assert.equal(createNaverMapSearchUrl({ address: '', lat: '37.5665', lng: '126.9780' }), 'https://map.naver.com/p/search/' + encodeURIComponent('37.5665, 126.978'));
 });
 
+test('좌표 한쪽이 누락되거나 잘못된 값이면 링크를 만들지 않는다', () => {
+  assert.equal(createNaverMapSearchUrl({ address: '', latitude: 37.5 }), null);
+  assert.equal(createNaverMapSearchUrl({ address: '', latitude: 'north', longitude: 127 }), null);
+  assert.equal(createNaverMapSearchUrl({ address: '', latitude: 37.5, longitude: 181 }), null);
+});
+
 test('주소와 좌표가 모두 없거나 좌표 범위가 잘못되면 링크를 만들지 않는다', () => {
   assert.equal(createNaverMapSearchUrl({ address: '' }), null);
   assert.equal(createNaverMapSearchUrl({ address: '주소 미입력', latitude: 91, longitude: 129 }), null);
