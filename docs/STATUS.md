@@ -14,7 +14,7 @@
   - 상담/후속 예약 이벤트와 후속 연락 큐에 매물명·관심 상태 표시
   - 후속 연락 완료, 새로고침 후 상담/후속 완료/매물 상태 이력 복원
   - 매물 workspace, 데스크톱 앱, 공개 상황판 렌더
-- PR #48/#49 merged. 최종 main SHA: `7c5d2dca55dc8bcf675908acc1b155d563a80b94`. 열린 PR 없음. Issue #1 open; #2/#24 closed.
+- PR #48/#49 기능·smoke 코드 병합 완료. 최종 기능 코드 SHA: `7c5d2dca55dc8bcf675908acc1b155d563a80b94`. 문서/상황판 PR #50 merge SHA: `12b654010333bafa79b5ec3b125096e884a9a175`. Issue #1 open; #2/#24 closed.
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없음. 기존 PostgreSQL RLS/SQL CI 유지.
 - 다음 POC 우선순위: 고객 활동 타임라인 기간/유형 필터와 모바일 가독성 개선. 실제 Auth/JWT/provider 및 서버 저장/다중 기기 동기화는 Issue #1 범위로 유지하며 비용·보안·계정 권한 검토 전 연결 금지.
 
