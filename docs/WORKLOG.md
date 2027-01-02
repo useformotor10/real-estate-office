@@ -663,3 +663,48 @@
 - 문서/상황판 Pages deploy #53211869352 success.
 - 문서/상황판까지 배포한 최종 remote smoke #53211928148 success: 앱 root와 /status.html HTTP 200; 모바일 첫 렌더·메뉴 포커스/Escape/복귀; 고객-매물 관심 상태 이력; 상담/후속 연락 완료와 새로고침 복원; 매물 화면; 데스크톱 앱 및 상황판 렌더.
 - PR #41 merge 이후 열린 PR 없음. Issue #1 open 유지, #2/#24 closed.
+
+
+## 2027-01-02 — 고객 상담·후속 연락·관심 매물 통합 활동 타임라인
+
+### 시작 시점 점검 및 범위
+- 시작 main SHA `31a45e787788adf769c6c3c0e385b0a2db38512a` 확인. docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, AGENTS.md, Issue #1, 열린 PR 및 최신 Actions를 확인.
+- Issue #1은 실제 Auth/JWT/PostgREST/서버 저장 경계가 남아 open. 시작 시 열린 PR 없음.
+- 기존 고객 상세에는 관심 매물 상태/변경 이력과 상담 이력이 각각 별도 섹션으로 존재. 후속 연락은 상담 객체의 예정일/완료 시각으로 관리되지만 세 종류의 이벤트를 통합해 시간순으로 비교할 수 없었음.
+- $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없이 기존 PostgreSQL CI 유지.
+
+### PR #43 — 통합 고객 활동 타임라인 구현
+- PR: https://github.com/useformotor10/real-estate-office/pull/43. Feature merge SHA: `fabf2d0d9bf8a266d4fabc0c90efd163222d31e2`.
+- 신규 `src/customerTimeline.js`: 상담 기록, 후속 연락 예약, 후속 연락 완료, 관심 매물 연결, 관심 상태 변경 이벤트를 normalize하고 실제 발생 시각 기준 최신순 정렬.
+- 후속 연락 예약 이벤트는 상담에서 일정이 등록된 시각을 활동 시각으로 사용하고, 실제 예정일은 설명으로 표시. 완료 이벤트는 followUpCompletedAt을 기준으로 표시.
+- 관심 매물 최초 연결과 이후 상태 전이를 history entry별 이벤트로 전개하고 매물명을 이벤트 설명에 포함. legacy history가 없으면 기존 link.createdAt/status로 연결 이벤트를 보완. 유효하지 않은 timestamp는 표시하지 않고, 누락된 listing ref는 '매물 정보 없음'으로 안전하게 표시.
+- CustomerWorkspace는 현재 관심 상태 컨트롤을 '관심 매물 현황'에 유지하고, 변경 이력/상담/후속 연락은 '고객 활동 타임라인'으로 통합.
+- Node 테스트 3개 추가: 이벤트 정렬/후속 일정·완료 이벤트/매물 상태 전이, legacy fallback, 잘못된 timestamp·누락 매물.
+- Chromium E2E 기존 19개 중 신규 상세 흐름 테스트 보강: 상담 → 관심 매물 연결 → 상태 2회 변경 → 후속 완료 → 새로고침 후 복원.
+- 초기 PR CI #53269607837: Node 81/81, Vite 성공, Chromium 16/19. 기존 3개 E2E가 제거된 별도 상담/매물 이력 텍스트를 기대해 실패.
+- PR CI #53269882645: 18/19. 남은 고객 E2E의 새로고침 이후 후속 완료 assertion이 이전 개별 상담 라벨을 기대한 것을 발견.
+- 기존 E2E 3개(customer detail, customer follow-up, mobile customer-listing)를 타임라인 event locator 기반으로 변경. PR CI #53270044109 success: Node 81/81, Vite, Chromium 19/19, PostgreSQL RLS/SQL success.
+- PR #43 squash merge. Main CI #53270182265 success; Pages deploy #53270182291 success.
+
+### PR #44/#45/#46 — 공개 Pages smoke 정합성 수정
+- 첫 remote smoke #53270281837은 앱/상황판 HTTP 200, 모바일 내비게이션까지 통과했으나 구형 '후속 연락 예정' 표시를 찾는 assertion에서 실패.
+- PR #44: 후속 예약 표시를 timeline event 기준으로 변경. PR CI #53270532870 success. 병합 후 main SHA `55e5d26592dfe0e528622bf1528b8afdef13e984`.
+- Remote smoke #53270710311은 통합 타임라인 렌더/상담/예약/매물 상태 이벤트를 확인한 뒤, 상태 이벤트 2개에 단일 strict locator waitFor를 사용한 오류를 발견.
+- PR #45: 이벤트 개수 2개를 toHaveCount로 검증. PR CI #53270839907 success. 병합 후 main SHA `0f9dc448663afed5110f44a1ab8c35cdf1bb2507`.
+- Remote smoke #53271042393은 HTTP 200, 모바일 메뉴, 통합 타임라인 상담/후속 예약/매물 상태까지 통과했으나 후속 완료 직후 남아 있던 구형 라벨 assertion을 발견.
+- PR #46: 후속 완료 직후 assertion도 timeline follow-up-completed event 기준으로 변경. PR CI #53271244020 success. 병합 후 main SHA `c415cf9b21918d3b4da5eb988fb236a5f08fe974`.
+
+### 최종 main·배포·원격 검증
+- 최종 main CI #53271400821 success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #53271400734 success.
+- 최종 원격 smoke #53271488006 success:
+  - app root 및 /status.html HTTP 200, content-type text/html; charset=utf-8
+  - mobile first render, nav focus/Escape/focus return
+  - customer registration, consultation, follow-up schedule/completion, listing connection/status changes all visible in unified timeline
+  - reload restores consultation, completed follow-up and listing history
+  - listing workspace, desktop app, status page render
+- PR #43/#44/#45/#46 모두 merged. 열린 PR 없음. Issue #1 open; #2/#24 closed.
+- App URL: https://useformotor10.github.io/real-estate-office/ ; status: https://useformotor10.github.io/real-estate-office/status.html
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB/RLS/SQL 변경 없음.
+- 다음 POC: 상담 등록 시 특정 관심 매물을 선택 연결하고 상담·후속 연락 큐에서 해당 매물명과 현재 관심 상태를 함께 보여 상담 주제와 매물 맥락을 식별하도록 개선.
+
