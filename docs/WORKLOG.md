@@ -708,3 +708,41 @@
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB/RLS/SQL 변경 없음.
 - 다음 POC: 상담 등록 시 특정 관심 매물을 선택 연결하고 상담·후속 연락 큐에서 해당 매물명과 현재 관심 상태를 함께 보여 상담 주제와 매물 맥락을 식별하도록 개선.
 
+
+
+## 2027-01-02 — 상담 등록 관심 매물 연결 및 후속 연락 맥락 POC
+
+### 시작 시점 점검
+- 사용자가 지정한 main `bcd60b1c1dcd635eb073b487bb88fea7fbf0ce86` 확인. docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, AGENTS.md, Issue #1, 열린 PR 및 최신 Actions를 확인.
+- 기존 고객 업무 흐름: 고객별 관심 매물은 별도 연결 패널에서 관리하고 상담/후속 연락 레코드에는 매물 참조가 없어 상담 주제와 매물 맥락이 분리됨.
+- 범위: 상담 등록 시 고객에게 이미 연결된 관심 매물 중 하나를 선택하고, 상담 타임라인/후속 연락 큐에 매물명과 현재 상태를 표시. $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없이 기존 PostgreSQL CI 유지.
+
+### PR #48 — 상담 관심 매물 연결
+- PR: https://github.com/useformotor10/real-estate-office/pull/48. Feature merge SHA: `ae9cfc2f2adb361868336f6e44b3b1e778d36380`.
+- `src/customers.js`: createConsultation이 선택 listingId를 상담 객체에 보존하고, 제공된 실제 listing ID 집합에 포함되지 않은 참조는 거부. listingId가 없는 기존 상담은 기존 구조대로 유지.
+- `src/CustomerWorkspace.jsx`: 상담 등록 폼에 '관심 매물 (선택)'을 추가. 선택 고객에게 연결된 활성 관심 매물만 제공하고, 고객 변경/상담 폼 재열기 시 이전 선택을 초기화. 기존 고객 연결이 없어도 상담 등록 가능.
+- `src/customerTimeline.js`: 상담/후속 예약/후속 완료 이벤트 설명에 연결 매물명과 현재 관심 상태를 추가. 매물 참조가 없거나 누락된 경우 안전한 fallback 유지.
+- 후속 연락 큐에 매물명/현재 관심 상태 표시. 연결 매물이 없는 기존 상담은 '연결 매물 없음'으로 표시.
+- Node 도메인 테스트에서 유효 listing ID 보존 및 무효 listing ID 거부를 확인. Chromium E2E에서 고객 생성 → 기존 관심 매물 연결 → 상담 시 매물 선택 → 타임라인/후속 큐 확인 → 후속 완료 → 새로고침 복원을 검증.
+- PR #48 CI #53282533822 success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL success. 초기 E2E 18/19는 enriched timeline의 exact text assertion 오류였고, 이벤트 locator 기반 포함 검사로 수정 후 전체 통과.
+- PR #48 squash merge 후 main CI #53282643079 success, Pages deploy #53282643061 success.
+
+### PR #49 — 공개 Pages smoke 표현 정합성 수정
+- 첫 원격 smoke #53282714747: 앱 root 및 /status.html HTTP 200, 모바일 첫 렌더/내비게이션 포커스 검증 통과. 상담 이벤트 텍스트에 매물 맥락이 추가된 것을 반영하지 못한 exact text assertion에서 실패.
+- PR #49: https://github.com/useformotor10/real-estate-office/pull/49. 이벤트 locator의 포함 검사로 저장 직후/새로고침 이후 assertion을 수정하고, 고객 선택 뒤 locator 사용 순서를 조정. 테스트 스크립트만 변경.
+- PR #49 CI #53282975491 success. PR #49 squash merge SHA 및 최종 main: `7c5d2dca55dc8bcf675908acc1b155d563a80b94`.
+
+### 최종 main·배포·원격 검증
+- 최종 main CI #53283091716 success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- Pages deploy #53283091669 success.
+- 최종 공개 Pages remote smoke #53283153958 success:
+  - 앱 root와 /status.html HTTP 200, content-type text/html; charset=utf-8
+  - 모바일 앱 첫 렌더, 내비게이션 focus/Escape/focus return
+  - 합성 고객 등록 및 관심 매물 연결, 상담 등록 시 관심 매물 선택
+  - 통합 타임라인의 상담/후속 예약/매물 이력 및 후속 연락 큐의 매물 맥락 표시
+  - 후속 연락 완료 및 새로고침 후 상담/완료/관심 매물 상태 복원
+  - 매물 workspace, 데스크톱 앱, 공개 상황판 렌더
+- PR #48/#49 모두 merged. Issue #1 open 유지(실제 Auth/JWT/PostgREST/server persistence 후속), #2/#24 closed.
+- App URL: https://useformotor10.github.io/real-estate-office/ ; status: https://useformotor10.github.io/real-estate-office/status.html
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없음.
+- 다음 우선순위: 고객 타임라인 기간/유형 필터 및 모바일 가독성 개선. 실제 서비스 전환은 Issue #1 비용/보안/권한 검토 후 별도 승인.

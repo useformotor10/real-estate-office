@@ -1,3 +1,23 @@
+## 2027-01-02 — 상담 등록 관심 매물 연결 및 후속 연락 맥락 POC 완료 (최신)
+- 시작 main SHA: `bcd60b1c1dcd635eb073b487bb88fea7fbf0ce86`. docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, AGENTS.md, Issue #1, 열린 PR/Actions를 확인.
+- PR #48 기능 구현 및 main squash merge: `ae9cfc2f2adb361868336f6e44b3b1e778d36380`. 상담 등록 폼에서 선택 고객의 기존 관심 매물을 선택해 상담 레코드에 listingId를 보존. 미연결 상담도 허용하며 고객 변경 시 선택값 초기화. 사용 가능한 listing ID가 아니면 저장을 거부.
+- 타임라인의 상담/후속 예약/후속 완료 이벤트에 매물명과 현재 관심 상태를 추가. 후속 연락 큐에도 매물명과 현재 관심 상태를 표시하고, 미연결 상담은 '연결 매물 없음'으로 명시. 기존 listingId가 없는 상담 데이터는 그대로 읽고 표시.
+- Node domain test, Chromium E2E, Pages smoke를 확장. 상담 등록 시 관심 매물 선택, 저장, 타임라인/후속 큐 맥락, 완료 처리, 새로고침 복원을 검증.
+- PR #48 CI #53282533822 success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL job success. 초기 E2E는 타임라인 설명에 매물 맥락이 추가된 뒤 exact text locator가 구형 문구를 기대해 18/19였고, 이벤트 locator의 포함 검사로 수정 후 19/19 통과.
+- PR #48 merge 후 main CI #53282643079 success, Pages deploy #53282643061 success. 첫 공개 smoke #53282714747은 앱/상황판 HTTP 200 및 모바일 검증까지 성공했으나 상담 메모 exact text assertion이 추가된 매물 맥락을 반영하지 못해 실패.
+- PR #49 smoke assertion 수정 병합 SHA: `7c5d2dca55dc8bcf675908acc1b155d563a80b94`. 저장 직후/새로고침 후 상담 이벤트를 이벤트 locator의 포함 검사로 바꾸고, 고객 선택 후 locator 선언 순서를 바로잡음.
+- 최종 PR #49 CI #53282975491 success. 최종 main CI [#53283091716](https://github.com/useformotor10/real-estate-office/actions/runs/53283091716) success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions, atomic RPC 12, same-key concurrency, CAS, mutation probe/rollback success.
+- 최종 Pages deploy [#53283091669](https://github.com/useformotor10/real-estate-office/actions/runs/53283091669) success. 최종 공개 원격 smoke [#53283153958](https://github.com/useformotor10/real-estate-office/actions/runs/53283153958) success:
+  - 앱 root 및 `/status.html` HTTP 200, content-type `text/html; charset=utf-8`
+  - 모바일 첫 렌더, 메뉴 포커스/Escape/포커스 복귀
+  - 합성 고객 등록 및 기존 관심 매물 연결, 상담 등록 시 관심 매물 선택
+  - 상담/후속 예약 이벤트와 후속 연락 큐에 매물명·관심 상태 표시
+  - 후속 연락 완료, 새로고침 후 상담/후속 완료/매물 상태 이력 복원
+  - 매물 workspace, 데스크톱 앱, 공개 상황판 렌더
+- PR #48/#49 merged. 최종 main SHA: `7c5d2dca55dc8bcf675908acc1b155d563a80b94`. 열린 PR 없음. Issue #1 open; #2/#24 closed.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없음. 기존 PostgreSQL RLS/SQL CI 유지.
+- 다음 POC 우선순위: 고객 활동 타임라인 기간/유형 필터와 모바일 가독성 개선. 실제 Auth/JWT/provider 및 서버 저장/다중 기기 동기화는 Issue #1 범위로 유지하며 비용·보안·계정 권한 검토 전 연결 금지.
+
 
 
 # REAL OFFICE 진행 상황
