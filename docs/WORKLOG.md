@@ -753,3 +753,30 @@
 - PR #50 main CI #53283490562 success; Pages deploy #53283490560 success; 문서 반영 후 공개 Pages smoke #53283593148 success.
 - 문서 배포 후 앱 root 및 /status.html HTTP 200, text/html; charset=utf-8. Chromium 모바일 첫 렌더/메뉴 focus/Escape/focus return, 상담-매물 통합 타임라인, 후속 연락 완료/새로고침 복원, 매물 workspace, 데스크톱 앱/상황판 렌더 통과.
 - SHA 의미 혼동 방지: 기능 코드 main SHA는 PR #49 포함 `7c5d2dca55dc8bcf675908acc1b155d563a80b94`, PR #50 문서/상황판 merge SHA는 `12b654010333bafa79b5ec3b125096e884a9a175`. 이후 문서 변경은 기능 코드 SHA와 분리해 표기.
+
+
+## 2027-01-02 — 지도 공급자 비교 및 제품 결정 기록
+- 사용자 질문에 따라 네이버 지도, 카카오맵, Google Maps를 국내 부동산 중개 업무 기준으로 비교했다.
+- 결론: 네이버 지도 1순위(국내 매물 위치/주소/거리뷰), 카카오 2순위(국내 대체 공급자), Google 3순위(글로벌 확장 후보). 동시 다중 지도 엔진 도입은 보류하고 provider adapter 구조를 채택한다.
+- 지도 마커 → 매물 상세 → 고객 관심 매물/상담 이력 연결을 향후 업무 흐름으로 정의했다.
+- 비용·보안 경계: $0, 무료량 초과 금지, 계정별 무료량/대표 계정 조건 재확인, 키 미설정 시 실제 API 호출 금지, 비밀키 저장소/브라우저 노출 금지, 합성 데이터만.
+- 실제 지도 SDK/API 연결은 아직 구현하거나 검증하지 않았다. 후속 추적 이슈: https://github.com/useformotor10/real-estate-office/issues/52
+- 공식 참고: https://www.ncloud.com/product/applicationService/maps · https://navermaps.github.io/maps.js.ncp/docs/tutorial-2-panorama.html · https://apis.map.kakao.com/ · https://mapsplatform.google.com/pricing/
+
+## 2027-01-02 — 지도 API 사용량·API-free 범위·대화창 버튼 의미 명확화
+- 사용자 요청: API 사용량을 토큰이 아닌 실제 사용 행동(지도 몇 번 열기/주소 몇 건 변환 등)으로 설명, 관련 기술 판단을 매번 GitHub에 기록, '버튼'은 앱 버튼이 아니라 ChatGPT 대화창 버튼임을 명확히 함.
+- 공식 문서 재확인: Naver 대표 계정 무료량 Dynamic Map 월 6,000,000, Geocoding/Static Map 월 3,000,000, Directions 5 월 60,000. Kakao 웹 SDK 일 300,000, 지도 REST 일부 일 100,000, 최초 활성화 앱 제한. Google Dynamic Maps 월 10,000, Street View SKU별 10,000/5,000. 단위는 각 서비스별 공식 카운터 기준이며 UI 동작과 1:1 대응을 과장하지 않음.
+- 결정: Google Maps는 국내 POC 필수 아님. API 없이 네이버 지도 외부 링크를 열 수 있으므로 이를 먼저 구현한다. 앱 내부 지도/마커/자동 주소→좌표/내장 거리뷰는 API 키와 무료량 hard limit 검증 이후.
+- ChatGPT 응답 제어 버튼 4종(상황판, 사이트 접속, 다음 대화 복사, 다음 작업 적용)을 앱 내부 UI와 구별해 정의.
+- 문서: docs/MAP-USAGE-AND-API-FREE-PLAN.md 추가. docs/STATUS.md, docs/DECISIONS.md, docs/CONVERSATION-PROTOCOL.md, public/status.html 반영.
+- 이번 변경은 문서/기준만이며 앱 코드, 지도 API, 사용자 계정 설정, 배포는 변경하지 않음. PR #53에 반영하고 CI/Pages 결과는 별도 확인.
+
+## 2027-01-02 — 네이버 지도 API-free 외부 링크 구현
+- 시작 상태 확인: main `46e965dad3d27ce748ac68e5d2094fe1f5fb7d6c`; PR #53 open/mergeable, docs-only였던 지도 공급자 평가 PR에 기능을 함께 포함. AGENTS.md, STATUS, WORKLOG, CONVERSATION-PROTOCOL, package scripts, App/CustomerWorkspace/기존 listing/customer E2E를 확인.
+- 구현: `src/mapLinks.js` 공통 URL helper. 유효 주소를 우선하고 주소가 없으면 유효한 위도/경도 쌍을 검증해 좌표 문자열 검색 URL을 생성. 주소와 좌표가 모두 없거나 좌표 범위를 벗어나면 null.
+- UI: 매물 목록 행에 '지도 열기', 고객 상세의 관심 매물 카드에 '네이버 지도 열기'. 위치가 없으면 disabled 안내 문구만 표시. HTTPS 새 탭 + noopener/noreferrer.
+- 테스트 추가: `tests/mapLinks.test.js` 4개 케이스, `tests/e2e/listings.spec.js` 지도 링크 속성 및 위치 누락 UI, `tests/e2e/customer-detail-interest-history.spec.js` 고객 관심 매물 링크 및 390px 모바일 viewport 가시성.
+- 스타일: `src/style.css`, `src/CustomerWorkspace.css`에 링크 가독성/키보드 focus-visible 처리.
+- 기존 고객/상담/후속 연락/타임라인 및 RLS SQL은 수정하지 않음. npm test/build/Playwright는 GitHub Actions CI에서 실행 예정; 현재 결과는 pending이므로 통과 주장 금지.
+- API 호출/SDK/키/네이버 클라우드 계정 불필요. $0 유지, 합성 데이터만. 지도 링크 URL 자체는 Naver search page로 향하며 외부 네트워크 테스트는 기존 E2E host allowlist 때문에 수행하지 않음. 좌표 입력 UI는 아직 미구현.
+- GitHub branch: `docs/map-provider-evaluation-issue-52`; PR #53. Pages deploy and public smoke not run/verified for this branch. Merge/deploy remains pending CI.

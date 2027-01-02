@@ -36,6 +36,14 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   const detail = page.locator('.customer-detail');
   await expect(detail.getByRole('heading', { name: '관심 매물 현황' })).toBeVisible();
   await expect(detail.getByText(listingTitle, { exact: true })).toBeVisible();
+  const mapLink = detail.getByRole('link', { name: listingTitle + ' 네이버 지도에서 열기' });
+  await expect(mapLink).toBeVisible();
+  await expect(mapLink).toHaveAttribute('target', '_blank');
+  await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(mapLink).toBeVisible();
+  await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
+  await page.setViewportSize({ width: 1280, height: 900 });
   const status = detail.getByLabel(listingTitle+' 관심 상태');
   await status.selectOption('방문 예정');
   await expect(detail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' })).toBeVisible();

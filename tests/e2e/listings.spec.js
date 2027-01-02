@@ -45,6 +45,11 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
   let row = page.locator('tbody tr').filter({ hasText: newTitle });
   await expect(row).toBeVisible();
   await expect(row).toContainText('검토중');
+  const mapLink = row.getByRole('link', { name: newTitle + ' 네이버 지도에서 열기' });
+  await expect(mapLink).toBeVisible();
+  await expect(mapLink).toHaveAttribute('target', '_blank');
+  await expect(mapLink).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
 
   await row.getByRole('button', { name: newTitle + ' 수정' }).click();
   const editDialog = page.getByRole('dialog');
@@ -91,6 +96,22 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
   page.once('dialog', (dialog) => dialog.accept());
   await row.getByRole('button', { name: editedTitle + ' 삭제' }).click();
   await expect(page.locator('tbody tr').filter({ hasText: editedTitle })).toHaveCount(0);
+});
+
+test('주소와 좌표가 없는 매물은 네이버 지도 링크 대신 위치 정보 안내를 표시한다', async ({ page }) => {
+  await openListings(page);
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const dialog = page.getByRole('dialog');
+  const title = 'E2E 위치 정보 누락 합성 매물';
+  await dialog.getByLabel('매물명').fill(title);
+  await dialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
+  await dialog.getByLabel('거래 유형').selectOption({ label: '매매' });
+  await dialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  const row = page.locator('tbody tr').filter({ hasText: title });
+  await expect(row).toBeVisible();
+  await expect(row.getByText('주소·좌표 없음')).toBeVisible();
+  await expect(row.getByRole('link')).toHaveCount(0);
 });
 
 test('공백 매물명 입력 시 실제 폼에 검증 오류를 표시하고 저장하지 않는다', async ({ page }) => {
