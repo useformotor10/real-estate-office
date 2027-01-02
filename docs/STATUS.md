@@ -1,3 +1,15 @@
+## 2027-01-02 — 선택적 매물 좌표 입력 POC 병합·배포 검증 완료 (최신)
+- 시작 main SHA: 993417bb2653a3cd6f9cc107dd85d0f0ee349b50. Issue #52, 기존 네이버 API-free 링크, 매물 도메인/저장소, 고객 관심 매물, 운영 문서 및 CI/Pages smoke 경로를 확인.
+- PR #54 https://github.com/useformotor10/real-estate-office/pull/54 squash merge 완료. 기능 코드 merge SHA: 55fbc0c0c2f69a32df7f48e5368f2fab42eb7a82.
+- 매물 등록/수정 화면에 선택적 위도·경도 입력을 추가. 주소 없이 좌표만 저장할 수 있고 편집 화면에서 기존 좌표 복원. 좌표는 숫자로 정규화해 office-scoped mock listing 저장소에 보존.
+- 검증: 위도 -90~90, 경도 -180~180. 둘 다 입력하거나 둘 다 비워야 함. 잘못된 숫자/범위 초과/한쪽 누락은 저장 거부. 좌표 없는 구형 레코드는 null로 호환. 주소와 좌표가 모두 있으면 지도 링크는 주소 우선, 주소가 없으면 좌표 검색 URL fallback.
+- Node tests 89/89, Vite production build 성공, Chromium E2E 22/22. E2E는 좌표 전용 등록·수정·저장, 범위/쌍 오류, 위치 정보 누락, 390px 입력 UI, 고객 관심 매물 좌표 링크와 기존 고객/상담/후속 연락 복원 흐름을 확인.
+- main CI #53296088915 success. PostgreSQL RLS 13/13, 초대/권한 13/13, adapter contract, migration assertions 6, atomic listing RPC 12, 동일 키 동시성, CAS, mutation probe/rollback 성공. SQL schema/RLS/migration은 변경하지 않음.
+- Pages deploy #53296088918 success. 공개 smoke #53296183804 success: 앱 / 및 /status.html HTTP 200 (text/html; charset=utf-8), 모바일 첫 렌더/메뉴 포커스/Escape 복귀, 좌표 전용 매물 등록·지도 링크·모바일 폼, 고객 관심 매물 좌표 링크 모바일 표시, 고객/상담/후속 연락/타임라인/새로고침 복원, 데스크톱 앱·상황판 렌더.
+- 초기 PR E2E 2회 실패는 각각 모바일 테스트의 진입 순서 오류 및 테스트 시점의 viewport/숨김 메뉴 접근 문제로 확인 후 수정. 최종 PR CI와 main CI 모두 전체 성공. 기능 오류로 남은 실패 없음.
+- 제약: $0, 합성 데이터만, API 키/SDK/Naver Cloud/외부 지도 API/유료 서비스 미사용. 외부 지도는 URL 생성만 검증하며 실제 Naver 지도 좌표 핀 해석 및 사용자 기기의 앱 전환은 별도 미검증. 사용자 PC/로컬 접근 및 외부 연락 없음.
+- Issue #52는 지도 SDK/내부 지도/마커/Geocoding/거리뷰가 미구현이므로 open 유지. 이번 작업은 좌표 입력과 API-free 외부 링크를 완성한 범위.
+
 ## 2027-01-02 — 선택적 매물 좌표 입력 PR #54 진행 중 (검증 대기)
 - 시작 main SHA: `993417bb2653a3cd6f9cc107dd85d0f0ee349b50`; Issue #52와 최신 지도 링크 POC, 매물 도메인/저장소, 고객 관심 매물 연결, CI/Pages smoke 경로를 확인.
 - PR #54: https://github.com/useformotor10/real-estate-office/pull/54 — `feat/listing-coordinate-input`.
