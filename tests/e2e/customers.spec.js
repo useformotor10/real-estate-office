@@ -25,6 +25,17 @@ test('고객 등록 → 검색 → 상담 → 후속 연락 완료 및 새로고
   await customerDialog.getByRole('button', { name: '고객 저장' }).click();
   await expect(page.locator('.customer-list').getByRole('button', { name: /E2E 합성 고객/ })).toBeVisible();
 
+  const linkPanel = page.locator('.customer-listing-links');
+  await linkPanel.getByLabel('연결할 고객').selectOption({ label: 'E2E 합성 고객' });
+  const listingSelect = linkPanel.getByLabel('연결할 매물');
+  const listingOption = listingSelect.locator('option').nth(1);
+  await listingOption.waitFor({ state: 'attached' });
+  const linkedListingId = await listingOption.getAttribute('value');
+  const linkedListingTitle = (await listingOption.textContent()).trim().split(' · ')[0];
+  await listingSelect.selectOption(linkedListingId);
+  await linkPanel.getByRole('button', { name: '연결 저장' }).click();
+  await expect(linkPanel.getByRole('status').filter({ hasText: '고객과 매물을 연결했습니다.' })).toBeVisible();
+
   await page.getByLabel('고객 검색').fill('0099');
   await expect(page.locator('.customer-list').getByRole('button', { name: /E2E 합성 고객/ })).toBeVisible();
   await page.getByRole('button', { name: '상담 기록', exact: true }).click();
@@ -32,10 +43,13 @@ test('고객 등록 → 검색 → 상담 → 후속 연락 완료 및 새로고
   await expect(consultationDialog.getByLabel('고객')).toHaveValue(/customer-/);
   await consultationDialog.getByLabel('고객').selectOption({ label: 'E2E 합성 고객' });
   await consultationDialog.getByLabel('상담 방법').selectOption('전화');
+  await consultationDialog.getByLabel('상담 관심 매물').selectOption(linkedListingId);
   await consultationDialog.getByLabel('상담 내용').fill('매수 희망 조건을 확인한 합성 상담 기록');
   await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-30');
   await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
   await expect(page.getByText('매수 희망 조건을 확인한 합성 상담 기록', { exact: true })).toBeVisible();
+  await expect(page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]')).toContainText(linkedListingTitle);
+  await expect(page.locator('.follow-up-row')).toContainText(linkedListingTitle);
   await expect(page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]')).toContainText('예정일 2099-12-30');
   await expect(page.locator('.follow-up-row')).toHaveCount(1);
   await expect(page.getByText('예정 · 2099-12-30', { exact: true })).toBeVisible();
