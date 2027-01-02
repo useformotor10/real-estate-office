@@ -88,7 +88,7 @@ async function main() {
     await consultationDialog.getByLabel('상담 내용').fill('Pages 원격 smoke test 합성 상담');
     await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-31');
     await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
-    await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
     await page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]').filter({ hasText: '예정일 2099-12-31' }).waitFor({ state: 'visible' });
     await page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]').filter({ hasText: linkedListingTitle }).waitFor({ state: 'visible' });
     await page.locator('.follow-up-row').filter({ hasText: linkedListingTitle }).waitFor({ state: 'visible' });
@@ -111,7 +111,7 @@ async function main() {
     await page.getByRole('button', { name: '모의 로그인' }).click();
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
     await page.locator('.customer-list').getByRole('button', { name: /Pages 원격 검증 고객/ }).click();
-    await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
     await customerDetail.locator('.activity-timeline [data-event-type="follow-up-completed"]').getByText('후속 연락 완료', { exact: true }).waitFor({ state: 'visible' });
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
     const restoredLink = page.locator('.customer-listing-links .link-row').filter({ hasText: 'Pages 원격 검증 고객' });
