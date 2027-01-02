@@ -98,6 +98,58 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
   await expect(page.locator('tbody tr').filter({ hasText: editedTitle })).toHaveCount(0);
 });
 
+test('주소 없이 좌표만 입력한 매물은 등록·수정 후 좌표 검색 링크를 유지한다', async ({ page }) => {
+  await openListings(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const dialog = page.getByRole('dialog');
+  const title = 'E2E 좌표만 있는 합성 매물';
+  await expect(dialog.getByLabel('위도')).toBeVisible();
+  await expect(dialog.getByLabel('경도')).toBeVisible();
+  const latitudeBox = await dialog.getByLabel('위도').boundingBox();
+  const longitudeBox = await dialog.getByLabel('경도').boundingBox();
+  expect(latitudeBox.x).toBeGreaterThanOrEqual(0);
+  expect(longitudeBox.x + longitudeBox.width).toBeLessThanOrEqual(390);
+  await dialog.getByLabel('매물명').fill(title);
+  await dialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
+  await dialog.getByLabel('거래 유형').selectOption({ label: '매매' });
+  await dialog.getByLabel('위도').fill('37.5665');
+  await dialog.getByLabel('경도').fill('126.9780');
+  await dialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  let row = page.locator('tbody tr').filter({ hasText: title });
+  await expect(row).toBeVisible();
+  let link = row.getByRole('link', { name: title + ' 네이버 지도에서 열기' });
+  await expect(link).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
+  await expect(link).toHaveAttribute('href', new RegExp(encodeURIComponent('37.5665, 126.978')));
+  await row.getByRole('button', { name: title + ' 수정' }).click();
+  await dialog.getByLabel('위도').fill('35.1796');
+  await dialog.getByLabel('경도').fill('129.0756');
+  await dialog.getByRole('button', { name: '변경 저장' }).click();
+  row = page.locator('tbody tr').filter({ hasText: title });
+  link = row.getByRole('link', { name: title + ' 네이버 지도에서 열기' });
+  await expect(link).toHaveAttribute('href', new RegExp(encodeURIComponent('35.1796, 129.0756')));
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).items.find((item) => item.title === 'E2E 좌표만 있는 합성 매물'), storageKey);
+  expect(stored.latitude).toBe(35.1796);
+  expect(stored.longitude).toBe(129.0756);
+});
+
+test('위도·경도 누락 쌍과 범위 밖 값은 저장하지 않고 폼 오류를 표시한다', async ({ page }) => {
+  await openListings(page);
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('매물명').fill('E2E 잘못된 좌표 합성 매물');
+  await dialog.getByLabel('위도').fill('91');
+  await dialog.getByLabel('경도').fill('127');
+  await dialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('위도는 -90 이상 90 이하의 숫자여야 합니다.');
+  await dialog.getByLabel('위도').fill('37.5');
+  await dialog.getByLabel('경도').fill('');
+  await dialog.getByRole('button', { name: '매물 추가' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('위도와 경도를 모두 입력하거나 모두 비워 주세요.');
+});
+
 test('주소와 좌표가 없는 매물은 네이버 지도 링크 대신 위치 정보 안내를 표시한다', async ({ page }) => {
   await openListings(page);
   await page.getByRole('button', { name: '매물 등록' }).first().click();

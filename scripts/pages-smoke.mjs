@@ -51,6 +51,28 @@ async function main() {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     console.log('PASS Switch to desktop viewport for interactive workflow checks');
+    await page.getByRole('button', { name: '매물 관리', exact: true }).click();
+    await page.getByRole('heading', { name: '매물 관리' }).waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: '매물 등록' }).first().click();
+    const coordinateDialog = page.getByRole('dialog');
+    await coordinateDialog.getByLabel('매물명').fill('Pages 원격 좌표 전용 합성 매물');
+    await coordinateDialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
+    await coordinateDialog.getByLabel('거래 유형').selectOption({ label: '매매' });
+    await coordinateDialog.getByLabel('위도').fill('37.5665');
+    await coordinateDialog.getByLabel('경도').fill('126.9780');
+    await coordinateDialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+    await coordinateDialog.getByRole('button', { name: '매물 추가' }).click();
+    const coordinateListingRow = page.locator('tbody tr').filter({ hasText: 'Pages 원격 좌표 전용 합성 매물' });
+    const coordinateListingLink = coordinateListingRow.getByRole('link', { name: 'Pages 원격 좌표 전용 합성 매물 네이버 지도에서 열기' });
+    await expect(coordinateListingLink).toHaveAttribute('href', new RegExp(encodeURIComponent('37.5665, 126.978')));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: '매물 등록' }).first().click();
+    const mobileCoordinateDialog = page.getByRole('dialog');
+    await mobileCoordinateDialog.getByLabel('위도').waitFor({ state: 'visible' });
+    await mobileCoordinateDialog.getByLabel('경도').waitFor({ state: 'visible' });
+    await mobileCoordinateDialog.getByRole('button', { name: '취소' }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    console.log('PASS Browser listing coordinate entry, persisted Naver coordinate link and mobile form');
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
     await page.getByRole('heading', { name: '고객 관리' }).waitFor({ state: 'visible' });
 
@@ -75,7 +97,14 @@ async function main() {
     await linkPanel.getByRole('status').filter({ hasText: '고객과 매물을 연결했습니다.' }).waitFor({ state: 'visible' });
     const savedLink = linkPanel.locator('.link-row').filter({ hasText: 'Pages 원격 검증 고객' });
     await savedLink.getByText(linkedListingTitle, { exact: false }).waitFor({ state: 'visible' });
+    if (linkedListingTitle !== 'Pages 원격 좌표 전용 합성 매물') throw new Error('Coordinate-only listing was not selected for the customer interest link smoke.');
     const customerDetail = page.locator('.customer-detail');
+    const coordinateCustomerMapLink = customerDetail.getByRole('link', { name: linkedListingTitle + ' 네이버 지도에서 열기' });
+    await expect(coordinateCustomerMapLink).toHaveAttribute('href', new RegExp(encodeURIComponent('37.5665, 126.978')));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await coordinateCustomerMapLink.waitFor({ state: 'visible' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    console.log('PASS Browser customer interest link for coordinate-only listing at mobile viewport');
     const interestStatus = customerDetail.getByLabel(linkedListingTitle + ' 관심 상태');
     await interestStatus.selectOption('방문 예정');
     await customerDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' }).waitFor({ state: 'visible' });

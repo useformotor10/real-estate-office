@@ -1,5 +1,18 @@
 # 작업 기록
 
+## 2027-01-02 — 선택적 매물 좌표 입력 및 고객 관심 링크 연결 (PR #54, 검증 대기)
+- 시작 main `993417bb2653a3cd6f9cc107dd85d0f0ee349b50`, Issue #52 open 확인. 기존 `src/mapLinks.js`는 주소 우선·좌표 fallback을 지원했지만 매물 등록/수정 폼에서 좌표를 입력/저장할 수 없었음.
+- `src/App.jsx`: 매물 등록/수정 폼에 선택적 위도·경도 입력 추가, 편집 시 기존 좌표 복원. 주소 없이 좌표만 저장 가능. 모바일 화면에서 입력 필드 폭/표시 검증.
+- `src/listings.js`: 좌표 pair 정규화 및 범위 검증. 위도 -90~90, 경도 -180~180, 둘 다 입력/둘 다 공란 조건. 잘못된 숫자·범위 초과·한쪽 누락 거부. 좌표 미보유 구형 레코드는 null로 안전하게 정규화.
+- `tests/listings.test.js`, `tests/mapLinks.test.js`, `tests/e2e/listings.spec.js`, `tests/e2e/customer-detail-interest-history.spec.js`: 좌표 전용 등록/수정/저장, 주소 우선, 좌표 누락/오류, 고객 관심 매물 링크, 390px 모바일 UI 및 기존 상담 타임라인 회귀 추가.
+- `scripts/pages-smoke.mjs`: 배포 후 좌표 전용 매물 등록, 모바일 폼, 고객 관심 매물 링크 및 모바일 가시성까지 확인하도록 확장. 외부 지도 URL은 실제 호출하지 않고 href만 검증.
+- `docs/STATUS.md`, `public/status.html`, `docs/CONVERSATION-PROTOCOL.md` 갱신. Issue #52 PR #54 연결.
+- 첫 PR CI #53295710159: database-rls 성공, Node 테스트 및 production build 성공. Chromium E2E 21/22에서 좌표 입력 테스트가 모바일 viewport로 전환한 뒤 숨겨진 모바일 내비게이션을 데스크톱용 openListings helper로 클릭하려 해 timeout. 앱 결함이 아닌 테스트 순서 오류를 로그에서 확인. 로그인/매물 화면 진입 후 모바일 viewport로 전환하도록 테스트를 수정.
+- 코드/테스트/문서 변경은 PR #54 `https://github.com/useformotor10/real-estate-office/pull/54`에 있음. 수정 후 최신 CI/merge/Pages/smoke 결과는 별도 확인한다.
+- DB schema, RLS SQL, 실제 Supabase/Auth/JWT/PostgREST, SDK/API, Naver Cloud 계정/키, 유료 서비스 변경 없음. 합성 데이터만 사용.
+
+
+
 ## 2026-12-20 — POC 초기 업로드 및 운영 규칙 구축
 - 저장소: useformotor10/real-estate-office (main, Public).
 - 초기 화면: 업무 대시보드, 샘플 매물 목록, 검색/필터, 매물 추가, 내부 상태 변경.

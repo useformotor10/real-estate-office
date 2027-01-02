@@ -13,6 +13,16 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await page.getByLabel('합성 이메일').fill('owner@example.test');
   await page.getByLabel('데모 비밀번호').fill('demo1234');
   await page.getByRole('button', { name: '모의 로그인' }).click();
+  await page.getByRole('button', { name: '매물 관리', exact: true }).click();
+  await page.getByRole('button', { name: '매물 등록' }).first().click();
+  const listingDialog = page.getByRole('dialog');
+  await listingDialog.getByLabel('매물명').fill('E2E 고객 관심 좌표 전용 매물');
+  await listingDialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
+  await listingDialog.getByLabel('거래 유형').selectOption({ label: '매매' });
+  await listingDialog.getByLabel('위도').fill('37.5665');
+  await listingDialog.getByLabel('경도').fill('126.9780');
+  await listingDialog.getByLabel('담당 직원').selectOption({ label: '김민수' });
+  await listingDialog.getByRole('button', { name: '매물 추가' }).click();
   await page.getByRole('button', { name: '고객 관리', exact: true }).click();
 
   await page.locator('.customer-list').getByRole('button', { name: /테스트 고객 A/ }).click();
@@ -40,6 +50,7 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await expect(mapLink).toBeVisible();
   await expect(mapLink).toHaveAttribute('target', '_blank');
   await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
+  if (listingTitle === 'E2E 고객 관심 좌표 전용 매물') await expect(mapLink).toHaveAttribute('href', new RegExp(encodeURIComponent('37.5665, 126.978')));
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(mapLink).toBeVisible();
   await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
