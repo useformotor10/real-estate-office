@@ -29,4 +29,5 @@ test('주소가 좌표보다 우선하고 외부 링크 스킴은 네이버 HTTP
   const url = createNaverMapSearchUrl({ address: '부산 해운대구', latitude: 35, longitude: 129 });
   assert.ok(url.startsWith('https://map.naver.com/'));
   assert.ok(url.endsWith(encodeURIComponent('부산 해운대구')));
+  assert.ok(!url.endsWith(encodeURIComponent('35, 129')));
 });
