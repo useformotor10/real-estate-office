@@ -2,6 +2,25 @@
 
 # REAL OFFICE 진행 상황
 
+## 2027-01-02 — 고객 상담·후속 연락·관심 매물 통합 타임라인 POC 완료 (최신)
+- 시작 main SHA: `31a45e787788adf769c6c3c0e385b0a2db38512a`. 관련 문서/AGENTS, Issue #1, 열린 PR/Actions를 시작 시점에 확인.
+- 기능 PR #43 병합 SHA: `fabf2d0d9bf8a266d4fabc0c90efd163222d31e2`. 고객 상세에 상담, 후속 연락 예약/완료, 관심 매물 연결 및 상태 변경을 하나의 실제 발생 시각 기준 내림차순 타임라인으로 통합.
+- PR #44/#45/#46은 원격 Pages smoke의 구형 표시 문구 및 strict locator 가정을 새 타임라인 이벤트 기준으로 수정하고 병합. 최종 현재 main SHA: `c415cf9b21918d3b4da5eb988fb236a5f08fe974`. 열린 PR 없음.
+- 최종 main CI [#53271400821](https://github.com/useformotor10/real-estate-office/actions/runs/53271400821) success: Node 81/81, Vite production build, Chromium E2E 19/19, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration assertions 6, atomic RPC 12, 동일 키 동시성, CAS, mutation probe/rollback success.
+- Pages deploy [#53271400734](https://github.com/useformotor10/real-estate-office/actions/runs/53271400734) success. 최종 공개 원격 HTTP/Chromium smoke [#53271488006](https://github.com/useformotor10/real-estate-office/actions/runs/53271488006) success:
+  - 앱 `/` 및 `/status.html` HTTP 200, content-type `text/html; charset=utf-8`
+  - 모바일 첫 렌더, 메뉴 열기/닫기, Escape와 포커스 복귀
+  - 고객 등록, 상담 저장, 후속 연락 예약 및 완료, 관심 매물 연결 및 두 번의 상태 변경을 통합 타임라인에서 확인
+  - 새로고침 후 상담·후속 완료·매물 상태 변경 이력 복원
+  - 매물 화면, 데스크톱 앱, 공개 상황판 렌더
+- 타임라인 이벤트: 상담 기록, 후속 연락 예약, 후속 연락 완료, 관심 매물 연결, 관심 매물 상태 변경. 실제 이벤트 발생 시각 기준 최신순이며 매물명/상태 전이/상담 메모/후속 예정일을 표시.
+- 현재 매물 상태 변경 컨트롤은 관심 매물 현황 패널에 유지. 연결/변경 이력은 타임라인에 단일화. 기존 history 누락 데이터는 legacy 연결 이벤트로 보완하며 localStorage 기존 데이터 구조의 파괴적 마이그레이션 없음.
+- PR #43 초기 CI에서 구형 텍스트를 찾던 세 E2E가 실패해 timeline locator로 변경. PR #44/#45 원격 smoke에서 옛 후속 연락 문구와 복수 상태 이벤트 strict locator를 차례로 발견해 수정했고, PR #46에서 완료 처리 직후 남아 있던 구형 라벨도 수정. 최종 CI 및 remote smoke 모두 통과.
+- 앱 URL: https://useformotor10.github.io/real-estate-office/ · 상황판: https://useformotor10.github.io/real-estate-office/status.html
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없음. Issue #1은 실제 Auth/JWT/PostgREST/서버 저장 후속으로 open, #2/#24 closed.
+- 다음 POC: 상담 등록 시 특정 관심 매물을 연결할 수 있게 해 상담·후속 연락 기록이 어느 매물에 관한 것인지 고객 타임라인과 후속 연락 큐에서 바로 식별하도록 개선.
+
+
 ## 2027-01-02 — 고객 상세 관심 매물·연결 이력 POC 개선 완료 (현재 기준)
 - 앱 기능 코드 SHA: `c059525c4fbf4f46e66e2308101d5220540f3c12` (PR #39). Pages smoke 수정 main SHA: `8b19011af2b078cc2a5416f053ae217587349a64` (PR #40). PR #41 문서/상황판 기준 main SHA: `b57efd14102e5b5882a2c3034d64cacfa4bbcdd6`.
 - PR #39 CI #53210779527 success: Node 78/78, Vite production build, Chromium E2E 19/19, PostgreSQL RLS/SQL job success.
@@ -74,8 +93,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 로컬 설치/사용자 PC 접근/외부인 연락은 하지 않음.
 
 ## 검증 상태
-- 최신 Node 테스트 78/78: main CI #53211240333 (2027-01-02)에서 성공. 기존 매물/Auth/SQL 계약 및 Mock/Atomic Repository 공통 CRUD·idempotency·version parity, 고객 관심 상태/이력 도메인 테스트 포함.
-- Playwright Chromium E2E 19/19: 기존 인증/매물/고객/광고 흐름, 모바일 메뉴 접근성, 신규 고객 연결, 고객 상세 관심 상태 변경, 변경 이력 표시와 새로고침 복원 검증.
+- 최신 Node 테스트 81/81: main CI #53271400821 (2027-01-02)에서 성공. 고객 통합 활동 타임라인 이벤트 정렬·legacy fallback 테스트 포함. 기존 매물/Auth/SQL 계약 및 Mock/Atomic Repository 공통 CRUD·idempotency·version parity, 고객 관심 상태/이력 도메인 테스트 포함.
+- Playwright Chromium E2E 19/19: 기존 인증/매물/고객/광고 흐름, 모바일 메뉴 접근성, 신규 고객 연결, 상담·후속 연락 예약/완료·관심 매물 연결/상태 변경 통합 타임라인 및 새로고침 복원 검증.
 - 모바일 테스트는 390×844 viewport에서 목록 가로 스크롤 컨테이너의 키보드 포커스/스크롤, 검색, 상태 변경, Enter 키 수정/저장/삭제, 폼 Tab 이동 및 상태/수정/삭제 컨트롤의 접근성 이름을 확인한다.
 - 매물 화면에 수정/삭제 동작 연결, 삭제 전 확인, 폼 검증 오류 표시. 데이터는 기존처럼 브라우저 localStorage에만 저장되며 서버 공유/백업은 미구현.
 - 모바일 접근성 커밋 `178c009fc5f29e097091a7c3b972c1142814b0a5`의 [GitHub Actions run #50592280642](https://github.com/useformotor10/real-estate-office/actions/runs/50592280642)에서 `build`와 `database-rls` 모두 success. 로그에서 도메인 테스트 21개, production build, Chromium E2E 4/4(모바일 테스트 포함), PostgreSQL RLS 13개 및 mutation probe 통과를 확인.
@@ -88,8 +107,8 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실고객 데이터 운영: 금지 상태 유지.
 
 ## 다음 우선순위 (POC 우선)
-1. 고객 상세에서 상담·후속 연락과 관심 매물 상태 변경을 하나의 시간순 업무 타임라인으로 연결하고, 고객별 후속 연락 큐에서 관련 매물 맥락을 바로 확인하도록 개선.
-2. 고객-매물 연결/종료/재관심 흐름을 모바일 화면에서 추가 검증하고, 실기기·스크린리더 검증은 별도 미실시 항목으로 유지.
+1. 상담 등록 시 연결된 관심 매물을 선택하고, 상담·후속 연락 큐에서 매물명/현재 관심 상태를 함께 표시해 상담 주제와 매물 맥락을 명확히 연결.
+2. 고객 타임라인의 기간/유형 필터와 모바일 밀도·가독성을 합성 데이터로 검증. 실기기·스크린리더 검증은 별도 미실시 항목으로 유지.
 3. 실제 Auth/JWT/provider, 서버 저장/다중 기기 동기화는 Issue #1 서비스 전환 범위로 유지. 비용·보안·계정 권한 검토 전 연결하지 않으며 기존 RLS/SQL CI는 유지.
 
 ## 주요 링크
