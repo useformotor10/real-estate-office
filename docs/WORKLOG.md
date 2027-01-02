@@ -1,3 +1,15 @@
+## 2027-01-02 — 선택적 매물 좌표 입력 PR #54 병합 및 공개 배포 완료
+- 시작 main 993417bb2653a3cd6f9cc107dd85d0f0ee349b50, Issue #52 open 확인. PR #54 feat/listing-coordinate-input 생성.
+- 구현 파일: src/App.jsx(등록/수정 폼), src/listings.js(좌표 정규화/검증), src/style.css(모바일 폼 스타일). 좌표 없는 기존 데이터는 null 호환. 주소가 있으면 주소 우선, 없으면 위도/경도 검색어.
+- 테스트 파일: tests/listings.test.js, tests/mapLinks.test.js, tests/e2e/listings.spec.js, tests/e2e/customer-detail-interest-history.spec.js. 공개 smoke scripts/pages-smoke.mjs에도 좌표 전용 매물 등록→고객 관심 매물 연결→모바일 링크 검증 추가.
+- 운영 문서: docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, public/status.html.
+- 디버깅 기록: 초기 E2E 21/22에서 openListings helper가 모바일 viewport의 숨겨진 메뉴를 클릭해 timeout. 화면 전환 순서를 고쳐 E2E 22/22 통과. 후속 문서 커밋 이후 최신 PR CI #53295935434도 성공.
+- PR #54 squash merge SHA 55fbc0c0c2f69a32df7f48e5368f2fab42eb7a82.
+- 최종 main CI #53296088915 success: Node 89/89, Vite build, Chromium E2E 22/22, PostgreSQL RLS 13/13, invitation/authorization 13/13, adapter contract, migration 6, atomic RPC 12, idempotency concurrency, CAS, mutation probe/rollback 모두 성공.
+- Pages deploy #53296088918 success. Remote smoke #53296183804 success: root/status HTTP 200, mobile first render/nav focus, 좌표 전용 매물 저장·검색 링크·모바일 폼, 고객 관심 매물 좌표 링크 mobile visibility, customer-consultation-follow-up timeline/complete/reload restore, desktop app/status render.
+- Issue #52는 SDK/내부 지도/마커/Geocoding/로드뷰가 남아 있어 open 유지. 이번 범위는 API-free coordinate storage + Naver search link.
+- API 키/SDK/Naver Cloud/유료 서비스/실제 외부 지도 요청 없음. DB/RLS SQL 변경 없음. 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음.
+
 # 작업 기록
 
 ## 2027-01-02 — 선택적 매물 좌표 입력 및 고객 관심 링크 연결 (PR #54, 검증 대기)
