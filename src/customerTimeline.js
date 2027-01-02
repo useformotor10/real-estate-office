@@ -7,6 +7,13 @@ const validTimestamp = (value) => {
 export function buildCustomerTimeline({ consultations = [], customerLinks = [], listings = [] } = {}) {
   const events = [];
   const listingById = new Map(listings.map((listing) => [listing.id, listing]));
+  const linkByCustomerAndListing = new Map(customerLinks.map((link) => [link.customerId + ':' + link.listingId, link]));
+  const consultationContext = (consultation) => {
+    if (!consultation.listingId) return '';
+    const listing = listingById.get(consultation.listingId);
+    const link = linkByCustomerAndListing.get(consultation.customerId + ':' + consultation.listingId);
+    return ' · 관심 매물: ' + (listing?.title || '매물 정보 없음') + (link?.status ? ' · 현재 상태 ' + link.status : '');
+  };
   const add = (event) => {
     const occurredAt = validTimestamp(event.occurredAt);
     if (occurredAt) events.push({ ...event, occurredAt });
@@ -19,7 +26,7 @@ export function buildCustomerTimeline({ consultations = [], customerLinks = [], 
       type: 'consultation',
       label: '상담',
       title: method + ' 상담',
-      description: String(consultation.note || '상담 내용 없음'),
+      description: String(consultation.note || '상담 내용 없음') + consultationContext(consultation),
       occurredAt: consultation.createdAt
     });
     if (consultation.followUp) {
@@ -28,7 +35,7 @@ export function buildCustomerTimeline({ consultations = [], customerLinks = [], 
         type: 'follow-up-scheduled',
         label: '후속 예정',
         title: '후속 연락 예약',
-        description: '예정일 ' + consultation.followUp + ' · ' + method + ' 상담에서 등록',
+        description: '예정일 ' + consultation.followUp + ' · ' + method + ' 상담에서 등록' + consultationContext(consultation),
         occurredAt: consultation.createdAt
       });
     }
@@ -38,7 +45,7 @@ export function buildCustomerTimeline({ consultations = [], customerLinks = [], 
         type: 'follow-up-completed',
         label: '후속 완료',
         title: '후속 연락 완료',
-        description: '예정일 ' + (consultation.followUp || '미지정') + '에 대한 후속 연락을 완료했습니다.',
+        description: '예정일 ' + (consultation.followUp || '미지정') + '에 대한 후속 연락을 완료했습니다.' + consultationContext(consultation),
         occurredAt: consultation.followUpCompletedAt
       });
     }
