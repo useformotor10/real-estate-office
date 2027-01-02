@@ -107,5 +107,5 @@ test('새 고객 등록 직후 매물과 연결하고 중복 방지·삭제·새
   await restoredPanel.getByRole('button', { name: 'E2E 신규 연결 고객 연결 종료' }).click();
   await expect(restoredPanel.getByRole('status')).toHaveText('관심 매물 상태를 변경했습니다.');
   await expect(restoredPanel.locator('.link-row')).toHaveCount(0);
-  await expect(page.locator('.customer-detail').getByText('관심 → 관심 종료', { exact: true })).toBeVisible();
+  await expect(page.locator('.customer-detail .activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 관심 종료' })).toBeVisible();
 });

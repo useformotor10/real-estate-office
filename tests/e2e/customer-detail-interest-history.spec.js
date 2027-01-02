@@ -38,9 +38,9 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await expect(detail.getByText(listingTitle, { exact: true })).toBeVisible();
   const status = detail.getByLabel(listingTitle+' 관심 상태');
   await status.selectOption('방문 예정');
-  await expect(detail.getByText('관심 → 방문 예정', { exact: true })).toBeVisible();
+  await expect(detail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' })).toBeVisible();
   await status.selectOption('검토 중');
-  await expect(detail.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
+  await expect(detail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' })).toBeVisible();
   await expect(detail.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
   const timeline = detail.locator('.activity-timeline');
   await expect(detail.getByRole('heading', { name: '고객 활동 타임라인' })).toBeVisible();
@@ -61,8 +61,8 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await page.locator('.customer-list').getByRole('button', { name: /테스트 고객 A/ }).click();
   const restored = page.locator('.customer-detail');
   await expect(restored.getByLabel(listingTitle+' 관심 상태')).toHaveValue('검토 중');
-  await expect(restored.getByText('관심 → 방문 예정', { exact: true })).toBeVisible();
-  await expect(restored.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
+  await expect(restored.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' })).toBeVisible();
+  await expect(restored.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' })).toBeVisible();
   await expect(restored.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
   await expect(restored.locator('.activity-timeline [data-event-type="follow-up-completed"]')).toContainText('2099-12-29');
   await expect(restored.locator('.activity-timeline [data-event-type="listing-status"]')).toHaveCount(2);
