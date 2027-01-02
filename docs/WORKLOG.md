@@ -762,3 +762,11 @@
 - 비용·보안 경계: $0, 무료량 초과 금지, 계정별 무료량/대표 계정 조건 재확인, 키 미설정 시 실제 API 호출 금지, 비밀키 저장소/브라우저 노출 금지, 합성 데이터만.
 - 실제 지도 SDK/API 연결은 아직 구현하거나 검증하지 않았다. 후속 추적 이슈: https://github.com/useformotor10/real-estate-office/issues/52
 - 공식 참고: https://www.ncloud.com/product/applicationService/maps · https://navermaps.github.io/maps.js.ncp/docs/tutorial-2-panorama.html · https://apis.map.kakao.com/ · https://mapsplatform.google.com/pricing/
+
+## 2027-01-02 — 지도 API 사용량·API-free 범위·대화창 버튼 의미 명확화
+- 사용자 요청: API 사용량을 토큰이 아닌 실제 사용 행동(지도 몇 번 열기/주소 몇 건 변환 등)으로 설명, 관련 기술 판단을 매번 GitHub에 기록, '버튼'은 앱 버튼이 아니라 ChatGPT 대화창 버튼임을 명확히 함.
+- 공식 문서 재확인: Naver 대표 계정 무료량 Dynamic Map 월 6,000,000, Geocoding/Static Map 월 3,000,000, Directions 5 월 60,000. Kakao 웹 SDK 일 300,000, 지도 REST 일부 일 100,000, 최초 활성화 앱 제한. Google Dynamic Maps 월 10,000, Street View SKU별 10,000/5,000. 단위는 각 서비스별 공식 카운터 기준이며 UI 동작과 1:1 대응을 과장하지 않음.
+- 결정: Google Maps는 국내 POC 필수 아님. API 없이 네이버 지도 외부 링크를 열 수 있으므로 이를 먼저 구현한다. 앱 내부 지도/마커/자동 주소→좌표/내장 거리뷰는 API 키와 무료량 hard limit 검증 이후.
+- ChatGPT 응답 제어 버튼 4종(상황판, 사이트 접속, 다음 대화 복사, 다음 작업 적용)을 앱 내부 UI와 구별해 정의.
+- 문서: docs/MAP-USAGE-AND-API-FREE-PLAN.md 추가. docs/STATUS.md, docs/DECISIONS.md, docs/CONVERSATION-PROTOCOL.md, public/status.html 반영.
+- 이번 변경은 문서/기준만이며 앱 코드, 지도 API, 사용자 계정 설정, 배포는 변경하지 않음. PR #53에 반영하고 CI/Pages 결과는 별도 확인.
