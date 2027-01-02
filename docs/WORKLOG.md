@@ -770,3 +770,13 @@
 - ChatGPT 응답 제어 버튼 4종(상황판, 사이트 접속, 다음 대화 복사, 다음 작업 적용)을 앱 내부 UI와 구별해 정의.
 - 문서: docs/MAP-USAGE-AND-API-FREE-PLAN.md 추가. docs/STATUS.md, docs/DECISIONS.md, docs/CONVERSATION-PROTOCOL.md, public/status.html 반영.
 - 이번 변경은 문서/기준만이며 앱 코드, 지도 API, 사용자 계정 설정, 배포는 변경하지 않음. PR #53에 반영하고 CI/Pages 결과는 별도 확인.
+
+## 2027-01-02 — 네이버 지도 API-free 외부 링크 구현
+- 시작 상태 확인: main `46e965dad3d27ce748ac68e5d2094fe1f5fb7d6c`; PR #53 open/mergeable, docs-only였던 지도 공급자 평가 PR에 기능을 함께 포함. AGENTS.md, STATUS, WORKLOG, CONVERSATION-PROTOCOL, package scripts, App/CustomerWorkspace/기존 listing/customer E2E를 확인.
+- 구현: `src/mapLinks.js` 공통 URL helper. 유효 주소를 우선하고 주소가 없으면 유효한 위도/경도 쌍을 검증해 좌표 문자열 검색 URL을 생성. 주소와 좌표가 모두 없거나 좌표 범위를 벗어나면 null.
+- UI: 매물 목록 행에 '지도 열기', 고객 상세의 관심 매물 카드에 '네이버 지도 열기'. 위치가 없으면 disabled 안내 문구만 표시. HTTPS 새 탭 + noopener/noreferrer.
+- 테스트 추가: `tests/mapLinks.test.js` 4개 케이스, `tests/e2e/listings.spec.js` 지도 링크 속성 및 위치 누락 UI, `tests/e2e/customer-detail-interest-history.spec.js` 고객 관심 매물 링크 및 390px 모바일 viewport 가시성.
+- 스타일: `src/style.css`, `src/CustomerWorkspace.css`에 링크 가독성/키보드 focus-visible 처리.
+- 기존 고객/상담/후속 연락/타임라인 및 RLS SQL은 수정하지 않음. npm test/build/Playwright는 GitHub Actions CI에서 실행 예정; 현재 결과는 pending이므로 통과 주장 금지.
+- API 호출/SDK/키/네이버 클라우드 계정 불필요. $0 유지, 합성 데이터만. 지도 링크 URL 자체는 Naver search page로 향하며 외부 네트워크 테스트는 기존 E2E host allowlist 때문에 수행하지 않음. 좌표 입력 UI는 아직 미구현.
+- GitHub branch: `docs/map-provider-evaluation-issue-52`; PR #53. Pages deploy and public smoke not run/verified for this branch. Merge/deploy remains pending CI.
