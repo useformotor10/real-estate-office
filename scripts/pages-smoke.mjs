@@ -111,7 +111,7 @@ async function main() {
     await page.getByRole('button', { name: '모의 로그인' }).click();
     await page.getByRole('button', { name: '고객 관리', exact: true }).click();
     await page.locator('.customer-list').getByRole('button', { name: /Pages 원격 검증 고객/ }).click();
-    await restoredDetail.locator('.activity-timeline [data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
     await customerDetail.locator('.activity-timeline [data-event-type="follow-up-completed"]').getByText('후속 연락 완료', { exact: true }).waitFor({ state: 'visible' });
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
     const restoredLink = page.locator('.customer-listing-links .link-row').filter({ hasText: 'Pages 원격 검증 고객' });
