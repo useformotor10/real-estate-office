@@ -753,3 +753,12 @@
 - PR #50 main CI #53283490562 success; Pages deploy #53283490560 success; 문서 반영 후 공개 Pages smoke #53283593148 success.
 - 문서 배포 후 앱 root 및 /status.html HTTP 200, text/html; charset=utf-8. Chromium 모바일 첫 렌더/메뉴 focus/Escape/focus return, 상담-매물 통합 타임라인, 후속 연락 완료/새로고침 복원, 매물 workspace, 데스크톱 앱/상황판 렌더 통과.
 - SHA 의미 혼동 방지: 기능 코드 main SHA는 PR #49 포함 `7c5d2dca55dc8bcf675908acc1b155d563a80b94`, PR #50 문서/상황판 merge SHA는 `12b654010333bafa79b5ec3b125096e884a9a175`. 이후 문서 변경은 기능 코드 SHA와 분리해 표기.
+
+
+## 2027-01-02 — 지도 공급자 비교 및 제품 결정 기록
+- 사용자 질문에 따라 네이버 지도, 카카오맵, Google Maps를 국내 부동산 중개 업무 기준으로 비교했다.
+- 결론: 네이버 지도 1순위(국내 매물 위치/주소/거리뷰), 카카오 2순위(국내 대체 공급자), Google 3순위(글로벌 확장 후보). 동시 다중 지도 엔진 도입은 보류하고 provider adapter 구조를 채택한다.
+- 지도 마커 → 매물 상세 → 고객 관심 매물/상담 이력 연결을 향후 업무 흐름으로 정의했다.
+- 비용·보안 경계: $0, 무료량 초과 금지, 계정별 무료량/대표 계정 조건 재확인, 키 미설정 시 실제 API 호출 금지, 비밀키 저장소/브라우저 노출 금지, 합성 데이터만.
+- 실제 지도 SDK/API 연결은 아직 구현하거나 검증하지 않았다. 후속 추적 이슈: https://github.com/useformotor10/real-estate-office/issues/52
+- 공식 참고: https://www.ncloud.com/product/applicationService/maps · https://navermaps.github.io/maps.js.ncp/docs/tutorial-2-panorama.html · https://apis.map.kakao.com/ · https://mapsplatform.google.com/pricing/
