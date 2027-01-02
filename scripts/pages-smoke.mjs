@@ -69,7 +69,7 @@ async function main() {
     await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-31');
     await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
     await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
-    await page.getByText('후속 연락 예정 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]').filter({ hasText: '예정일 2099-12-31' }).waitFor({ state: 'visible' });
 
     const linkPanel = page.locator('.customer-listing-links');
     await linkPanel.getByLabel('연결할 고객').selectOption({ label: 'Pages 원격 검증 고객' });
@@ -87,9 +87,9 @@ async function main() {
     const customerDetail = page.locator('.customer-detail');
     const interestStatus = customerDetail.getByLabel(linkedListingTitle + ' 관심 상태');
     await interestStatus.selectOption('방문 예정');
-    await customerDetail.getByText('관심 → 방문 예정', { exact: true }).waitFor({ state: 'visible' });
+    await customerDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' }).waitFor({ state: 'visible' });
     await interestStatus.selectOption('검토 중');
-    await customerDetail.getByText('방문 예정 → 검토 중', { exact: true }).waitFor({ state: 'visible' });
+    await customerDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' }).waitFor({ state: 'visible' });
     const activityTimeline = customerDetail.locator('.activity-timeline');
     await activityTimeline.locator('[data-event-type="consultation"]').getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
     await activityTimeline.locator('[data-event-type="follow-up-scheduled"]').getByText('후속 연락 예약', { exact: true }).waitFor({ state: 'visible' });
@@ -99,7 +99,7 @@ async function main() {
 
     await page.getByRole('button', { name: 'Pages 원격 검증 고객 후속 연락 완료 처리' }).click();
     await page.locator('.follow-up-row').waitFor({ state: 'detached' });
-    await page.getByText('후속 연락 완료 · 2099-12-31', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-completed"]').filter({ hasText: '2099-12-31' }).waitFor({ state: 'visible' });
     await page.reload({ waitUntil: 'networkidle' });
     await page.getByLabel('합성 이메일').fill('owner@example.test');
     await page.getByLabel('데모 비밀번호').fill('demo1234');
@@ -114,8 +114,8 @@ async function main() {
     const restoredDetail = page.locator('.customer-detail');
     await restoredDetail.getByLabel(linkedListingTitle + ' 관심 상태').waitFor({ state: 'visible' });
     await expect(restoredDetail.getByLabel(linkedListingTitle + ' 관심 상태')).toHaveValue('검토 중');
-    await restoredDetail.getByText('관심 → 방문 예정', { exact: true }).waitFor({ state: 'visible' });
-    await restoredDetail.getByText('방문 예정 → 검토 중', { exact: true }).waitFor({ state: 'visible' });
+    await restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' }).waitFor({ state: 'visible' });
+    await restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' }).waitFor({ state: 'visible' });
     await restoredDetail.locator('.activity-timeline [data-event-type="follow-up-completed"]').getByText('후속 연락 완료', { exact: true }).waitFor({ state: 'visible' });
     await restoredDetail.locator('.activity-timeline [data-event-type="consultation"]').getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
     await restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]').waitFor({ state: 'attached' });
