@@ -428,3 +428,14 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 기존 고객/상담/후속 연락/관심 매물 이력 코드와 DB/RLS 코드는 수정하지 않음. 기존 회귀 테스트는 CI에서 함께 실행 대기.
 - 결과 상태: 구현 및 GitHub PR 반영 완료, build/database-rls CI 실행 중. CI/Pages 배포/원격 smoke는 아직 성공 확인 전이며 main에는 미병합.
 - 범위 한계: 현재 POC에는 좌표 입력 UI가 없으므로 좌표 대체는 향후 좌표가 저장된 listing 객체를 위한 fallback이다. 현재 일반 사용자 경로는 주소 기반 검색. 네이버 지도 사이트에서 검색 결과/위치가 실제로 해석되는지 공개 원격 브라우저 검증은 아직 수행 전.
+
+## 2027-01-02 — 네이버 지도 API-free 링크 POC main 반영 및 배포 검증 완료
+- PR #53 squash merge 완료: `76ccfaa53c1ba156f9483c211bfb6533cc006b0c`. 지도 비교/사용량 문서와 API 키 없는 네이버 지도 링크 UI·테스트를 main에 반영.
+- 구현: 매물 관리 목록의 각 매물 행에 '지도 열기', 고객 상세의 관심 매물 카드에 '네이버 지도 열기'. 주소 우선, 주소 누락 시 유효한 위도/경도 쌍을 좌표 문자열 검색으로 대체. 주소·좌표 모두 없거나 좌표 범위 오류면 링크 대신 위치 정보 누락 안내.
+- 링크는 `https://map.naver.com/p/search/` HTTPS, 새 탭, `noopener noreferrer`. 지도 SDK/API, Naver Cloud 계정, API 키, 결제수단, 외부 API 호출은 사용하지 않음.
+- 단위/도메인 테스트: Node 85/85 통과(신규 URL helper 4케이스 포함). Chromium Playwright E2E 20/20 통과(매물 지도 링크, 주소/좌표 누락 UI, 고객 관심 매물 링크, 모바일 390px viewport 포함).
+- PostgreSQL/RLS CI 통과: RLS 13/13, 초대/권한 13/13, adapter contract, server migration assertions 6, atomic listing RPC 12, 동일 요청 키 동시성, compare-and-swap, mutation probe/rollback.
+- main CI [#53294409497](https://github.com/useformotor10/real-estate-office/actions/runs/53294409497) success. Pages deploy [#53294409581](https://github.com/useformotor10/real-estate-office/actions/runs/53294409581) success. 공개 Pages 원격 smoke [#53294480013](https://github.com/useformotor10/real-estate-office/actions/runs/53294480013) success: 앱 root와 /status.html HTTP 200, 모바일 첫 렌더/메뉴 포커스, 고객/상담/후속 이력 흐름, 매물 workspace, 데스크톱 상황판 렌더 통과.
+- 최종 main SHA: `76ccfaa53c1ba156f9483c211bfb6533cc006b0c`. PR #53 merged. Issue #52는 내부 지도/마커/좌표 입력/거리뷰 API 여부 및 원격 Naver search 결과 확인이 남아 open 유지.
+- 미검증 경계: E2E는 링크 href/target/rel 및 모바일 가시성을 검증했으나, 실제 사용자의 모바일 네이버 지도 앱 전환과 좌표 문자열이 네이버 지도에서 정확히 핀으로 해석되는지는 직접 확인하지 않음. 현재 앱에 좌표 입력 UI는 없음.
+- 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 지도 API/SDK·Supabase 연결 없음.
