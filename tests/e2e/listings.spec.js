@@ -99,8 +99,8 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
 });
 
 test('주소 없이 좌표만 입력한 매물은 등록·수정 후 좌표 검색 링크를 유지한다', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await openListings(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: '매물 등록' }).first().click();
   const dialog = page.getByRole('dialog');
   const title = 'E2E 좌표만 있는 합성 매물';
