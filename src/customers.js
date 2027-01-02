@@ -29,7 +29,7 @@ export function createConsultation(consultations, input, id, customerIds, listin
   const followUp = String(input?.followUp ?? '');
   if (followUp && !/^\d{4}-\d{2}-\d{2}$/.test(followUp)) throw Object.assign(new Error('후속 연락 날짜를 확인해 주세요.'), { code: 'INVALID_FOLLOW_UP' });
   const listingId = String(input?.listingId ?? '').trim();
-  if (listingId && listingIds.length && !listingIds.includes(listingId)) throw Object.assign(new Error('선택한 관심 매물을 확인해 주세요.'), { code: 'LISTING_NOT_FOUND' });
+  if (listingId && !listingIds.includes(listingId)) throw Object.assign(new Error('선택한 관심 매물을 확인해 주세요.'), { code: 'LISTING_NOT_FOUND' });
   return [{ id, customerId: input.customerId, method, note, followUp, ...(listingId ? { listingId } : {}), createdAt: new Date().toISOString() }, ...consultations];
 }
 
