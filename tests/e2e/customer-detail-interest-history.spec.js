@@ -34,7 +34,7 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await links.getByRole('button', { name: '연결 저장' }).click();
 
   const detail = page.locator('.customer-detail');
-  await expect(detail.getByRole('heading', { name: '관심 매물 · 연결 이력' })).toBeVisible();
+  await expect(detail.getByRole('heading', { name: '관심 매물 현황' })).toBeVisible();
   await expect(detail.getByText(listingTitle, { exact: true })).toBeVisible();
   const status = detail.getByLabel(listingTitle+' 관심 상태');
   await status.selectOption('방문 예정');
@@ -42,6 +42,16 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await status.selectOption('검토 중');
   await expect(detail.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
   await expect(detail.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
+  const timeline = detail.locator('.activity-timeline');
+  await expect(detail.getByRole('heading', { name: '고객 활동 타임라인' })).toBeVisible();
+  await expect(timeline.locator('[data-event-type="consultation"]')).toContainText('고객 상세 관심 매물 흐름 합성 상담');
+  await expect(timeline.locator('[data-event-type="follow-up-scheduled"]')).toContainText('2099-12-29');
+  await expect(timeline.locator('[data-event-type="listing-connected"]')).toContainText(listingTitle);
+  await expect(timeline.locator('[data-event-type="listing-status"]')).toHaveCount(2);
+  const timelineText = await timeline.locator('.activity-event').allTextContents();
+  expect(timelineText.findIndex(text => text.includes('방문 예정 → 검토 중'))).toBeLessThan(timelineText.findIndex(text => text.includes('관심 → 방문 예정')));
+  await page.getByRole('button', { name: '테스트 고객 A 후속 연락 완료 처리' }).click();
+  await expect(timeline.locator('[data-event-type="follow-up-completed"]')).toContainText('2099-12-29');
 
   await page.reload();
   await page.getByLabel('합성 이메일').fill('owner@example.test');
@@ -54,4 +64,6 @@ test('고객 상세에서 관심 매물 상태와 연결 변경 이력을 상담
   await expect(restored.getByText('관심 → 방문 예정', { exact: true })).toBeVisible();
   await expect(restored.getByText('방문 예정 → 검토 중', { exact: true })).toBeVisible();
   await expect(restored.getByText('고객 상세 관심 매물 흐름 합성 상담', { exact: true })).toBeVisible();
+  await expect(restored.locator('.activity-timeline [data-event-type="follow-up-completed"]')).toContainText('2099-12-29');
+  await expect(restored.locator('.activity-timeline [data-event-type="listing-status"]')).toHaveCount(2);
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, MessageSquare, Users, CalendarClock, AlertCircle, CheckCircle2, Clock3 } from 'lucide-react';
 import { createConsultation, completeConsultationFollowUp, createCustomer, customerStorageKey, searchCustomers } from './customers.js';
 import { changeCustomerListingStatus, customerListingLinksKey, validCustomerListingLinks, CUSTOMER_INTEREST_STATUSES } from './customerListingLinks.js';
+import { buildCustomerTimeline } from './customerTimeline.js';
 import './CustomerWorkspace.css';
 
 const seedCustomers = [
@@ -41,8 +42,8 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
   const [consultationForm, setConsultationForm] = useState({ customerId: 'demo-customer-1', method: '전화', note: '', followUp: '' });
   const visible = useMemo(() => searchCustomers(data.customers, query), [data.customers, query]);
   const selected = data.customers.find((item) => item.id === selectedId) ?? visible[0] ?? null;
-  const logs = data.consultations.filter((item) => item.customerId === selected?.id).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const selectedLinks = validCustomerListingLinks(customerLinks, data.customers.map(item => item.id), listings.map(item => item.id)).filter(link => link.customerId === selected?.id);
+  const timeline = buildCustomerTimeline({ consultations: data.consultations.filter(item => item.customerId === selected?.id), customerLinks: selectedLinks, listings });
   const today = localDateKey();
   const followUps = useMemo(() => data.consultations
     .filter((item) => item.followUp && !item.followUpCompletedAt && data.customers.some((customer) => customer.id === item.customerId))
@@ -139,23 +140,25 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
         {selected ? <>
           <div className="panel-head"><div><h2>{selected.name}</h2><p>{selected.type} 고객 · {selected.phone || '연락처 미입력'}</p></div><span className="status review">POC 데이터</span></div>
           <div className="customer-info"><b>관심 조건</b><span>{selected.interest || '미입력'}</span><b>메모</b><span>{selected.memo || '메모 없음'}</span></div>
-          <section className="customer-interest" aria-label="고객 관심 매물 및 연결 이력">
-            <div className="panel-head consultation-heading"><div><h2>관심 매물 · 연결 이력</h2><p>현재 상태와 변경 흐름을 고객 상담 맥락과 함께 확인합니다.</p></div><span className="count-pill">{selectedLinks.length}건</span></div>
+          <section className="customer-interest" aria-label="고객 관심 매물 현황">
+            <div className="panel-head consultation-heading"><div><h2>관심 매물 현황</h2><p>매물별 현재 상태를 변경하면 고객 활동 타임라인에 이력이 추가됩니다.</p></div><span className="count-pill">{selectedLinks.length}건</span></div>
             {selectedLinks.map(link => {
               const listing = listings.find(item => item.id === link.listingId);
-              const history = (Array.isArray(link.history) && link.history.length ? link.history : [{ id: link.id+'-legacy', from: null, to: link.status || '관심', note: '기존 연결', createdAt: link.createdAt }]).slice().reverse();
               return <article className="customer-interest-item" key={link.id}>
                 <div className="customer-interest-head"><div><b>{listing?.title || '매물 정보 없음'}</b><small>{[listing?.type, listing?.deal, listing?.price, listing?.address].filter(Boolean).join(' · ')}</small></div>
                   <label><span className="visually-hidden">관심 상태</span><select aria-label={(listing?.title || '연결 매물')+' 관심 상태'} value={link.status || '관심'} onChange={event=>updateInterestStatus(link.id,event.target.value)}>{CUSTOMER_INTEREST_STATUSES.map(status=><option key={status}>{status}</option>)}</select></label>
                 </div>
-                <ol className="interest-history">{history.map(entry=><li key={entry.id}><span>{entry.from ? entry.from+' → ' : ''}{entry.to}</span><small>{entry.note || '상태 변경'} · {entry.createdAt ? new Date(entry.createdAt).toLocaleString('ko-KR') : '기록 시각 없음'}</small></li>)}</ol>
               </article>;
             })}
             {!selectedLinks.length && <div className="empty">연결된 관심 매물이 없습니다. 아래 고객·매물 연결에서 매물을 추가해 주세요.</div>}
           </section>
-          <div className="panel-head consultation-heading"><div><h2>상담 이력</h2><p>고객과의 상담 내용을 최신순으로 확인합니다.</p></div><span className="count-pill">{logs.length}건</span></div>
-          {logs.map((log)=><article className="consultation-item" key={log.id}><div><b>{log.method} 상담</b><small>{new Date(log.createdAt).toLocaleString('ko-KR')}</small></div><p>{log.note}</p>{log.followUp&&<span className={'follow-up '+(log.followUpCompletedAt ? 'completed' : log.followUp < today ? 'overdue' : '')}><CalendarClock size={13}/> {log.followUpCompletedAt ? '후속 연락 완료' : log.followUp < today ? '기한 경과' : log.followUp === today ? '오늘 연락' : '후속 연락 예정'} · {log.followUp}</span>}</article>)}
-          {!logs.length&&<div className="empty">아직 상담 기록이 없습니다.</div>}
+          <section className="customer-activity-timeline" aria-label="고객 활동 타임라인">
+            <div className="panel-head consultation-heading"><div><h2>고객 활동 타임라인</h2><p>상담, 후속 연락, 관심 매물 연결과 상태 변경을 실제 발생 시각 순으로 확인합니다.</p></div><span className="count-pill">{timeline.length}건</span></div>
+            {timeline.length ? <ol className="activity-timeline">{timeline.map(event => <li className="activity-event" data-event-type={event.type} key={event.id}>
+              <span className={'activity-marker '+event.type} aria-hidden="true">{event.label}</span>
+              <div className="activity-content"><div className="activity-heading"><b>{event.title}</b><time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString('ko-KR')}</time></div><p>{event.description}</p></div>
+            </li>)}</ol> : <div className="empty">아직 고객 활동이 없습니다. 상담을 기록하거나 관심 매물을 연결해 보세요.</div>}
+          </section>
           <button className="primary consultation-add" onClick={()=>{setConsultationForm({...consultationForm,customerId:selected.id});setError('');setShowConsultationForm(true);}}><Plus size={15}/> 이 고객 상담 기록 추가</button>
         </> : <div className="empty">{query ? '검색 조건에 맞는 고객이 없습니다.' : '고객을 선택하거나 새로 등록해 주세요.'}</div>}
       </section>
