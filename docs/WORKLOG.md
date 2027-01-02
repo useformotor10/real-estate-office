@@ -7,7 +7,8 @@
 - `tests/listings.test.js`, `tests/mapLinks.test.js`, `tests/e2e/listings.spec.js`, `tests/e2e/customer-detail-interest-history.spec.js`: 좌표 전용 등록/수정/저장, 주소 우선, 좌표 누락/오류, 고객 관심 매물 링크, 390px 모바일 UI 및 기존 상담 타임라인 회귀 추가.
 - `scripts/pages-smoke.mjs`: 배포 후 좌표 전용 매물 등록, 모바일 폼, 고객 관심 매물 링크 및 모바일 가시성까지 확인하도록 확장. 외부 지도 URL은 실제 호출하지 않고 href만 검증.
 - `docs/STATUS.md`, `public/status.html`, `docs/CONVERSATION-PROTOCOL.md` 갱신. Issue #52 PR #54 연결.
-- 코드/테스트/문서 변경은 PR #54 `https://github.com/useformotor10/real-estate-office/pull/54`에 있음. 기록 시점의 CI/merge/Pages/smoke 결과는 pending이며 확인 후 결과를 추가한다.
+- 첫 PR CI #53295710159: database-rls 성공, Node 테스트 및 production build 성공. Chromium E2E 21/22에서 좌표 입력 테스트가 모바일 viewport로 전환한 뒤 숨겨진 모바일 내비게이션을 데스크톱용 openListings helper로 클릭하려 해 timeout. 앱 결함이 아닌 테스트 순서 오류를 로그에서 확인. 로그인/매물 화면 진입 후 모바일 viewport로 전환하도록 테스트를 수정.
+- 코드/테스트/문서 변경은 PR #54 `https://github.com/useformotor10/real-estate-office/pull/54`에 있음. 수정 후 최신 CI/merge/Pages/smoke 결과는 별도 확인한다.
 - DB schema, RLS SQL, 실제 Supabase/Auth/JWT/PostgREST, SDK/API, Naver Cloud 계정/키, 유료 서비스 변경 없음. 합성 데이터만 사용.
 
 
