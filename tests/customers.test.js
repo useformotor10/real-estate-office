@@ -22,6 +22,9 @@ test('고객 검색은 이름·연락처·유형·관심 조건을 대상으로 
 test('상담 기록은 실제 고객에 연결하고 필수 내용을 검증한다', () => {
   const logs = createConsultation([], { customerId: 'c1', method: '전화', note: '합성 상담 내용', followUp: '2026-12-30' }, 'l1', ['c1']);
   assert.equal(logs[0].customerId, 'c1'); assert.equal(logs[0].note, '합성 상담 내용'); assert.equal(logs[0].followUp, '2026-12-30');
+  const linked = createConsultation([], { customerId: 'c1', note: '매물 문의', listingId: 'p1' }, 'l3', ['c1'], ['p1']);
+  assert.equal(linked[0].listingId, 'p1');
+  assert.throws(() => createConsultation([], { customerId: 'c1', note: '잘못된 매물', listingId: 'missing' }, 'l4', ['c1'], ['p1']), { code: 'LISTING_NOT_FOUND' });
   assert.throws(() => createConsultation([], { customerId: 'missing', note: '내용' }, 'l2', ['c1']), { code: 'CUSTOMER_NOT_FOUND' });
   assert.throws(() => createConsultation([], { customerId: 'c1', note: ' ' }, 'l2', ['c1']), { code: 'CONSULTATION_NOTE_REQUIRED' });
   assert.throws(() => createConsultation([], { customerId: 'c1', note: '내용', method: '이메일' }, 'l2', ['c1']), { code: 'INVALID_CONTACT_METHOD' });
