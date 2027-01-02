@@ -123,7 +123,7 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
   return <section className="customer-workspace">
     <div className="customer-toolbar">
       <div className="searchbox"><Search size={17}/><input aria-label="고객 검색" placeholder="고객명, 연락처, 관심 유형 검색" value={query} onChange={(event) => changeSearch(event.target.value)}/></div>
-      <button className="secondary" onClick={() => { setError(''); setConsultationForm({ ...consultationForm, customerId: selected?.id ?? data.customers[0]?.id ?? '' }); setShowConsultationForm(true); }} disabled={!data.customers.length}><MessageSquare size={15}/> 상담 기록</button>
+      <button className="secondary" onClick={() => { setError(''); setConsultationForm({ ...consultationForm, customerId: selected?.id ?? data.customers[0]?.id ?? '', listingId: '' }); setShowConsultationForm(true); }} disabled={!data.customers.length}><MessageSquare size={15}/> 상담 기록</button>
       <button className="primary" onClick={() => { setError(''); setShowCustomerForm(true); }}><Plus size={15}/> 고객 등록</button>
     </div>
 
