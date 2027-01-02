@@ -1,3 +1,13 @@
+## 2027-01-02 — 선택적 매물 좌표 입력 PR #54 진행 중 (검증 대기)
+- 시작 main SHA: `993417bb2653a3cd6f9cc107dd85d0f0ee349b50`; Issue #52와 최신 지도 링크 POC, 매물 도메인/저장소, 고객 관심 매물 연결, CI/Pages smoke 경로를 확인.
+- PR #54: https://github.com/useformotor10/real-estate-office/pull/54 — `feat/listing-coordinate-input`.
+- 매물 등록/수정 폼에 선택적 위도·경도 입력을 추가. 주소 없이 좌표만 저장 가능하며 주소가 있으면 네이버 지도 링크 생성 시 주소 우선.
+- 도메인 검증: 위도 -90~90, 경도 -180~180, 숫자/범위 검사, 둘 다 입력 또는 둘 다 비움. 한쪽 누락 및 잘못된 좌표는 저장 거부. 기존 데이터에 좌표 필드가 없어도 null로 정규화.
+- 테스트 추가: 좌표 경계/오류/쌍 누락/주소 우선 단위 테스트, 390px 모바일 폼·좌표 전용 등록/수정·저장·지도 링크 E2E, 고객 관심 매물의 좌표 링크 E2E. 공개 Pages smoke에도 좌표 전용 매물 등록→고객 연결→모바일 링크 검증을 추가.
+- 기존 고객/상담/후속 연락 코드와 PostgreSQL schema/RLS/atomic SQL은 수정하지 않음. 기존 CI 회귀 유지.
+- 이 문서 작성 시점: PR CI, merge, Pages deploy, 공개 smoke 결과 대기. 통과 전 완료로 판정하지 않는다.
+- 제약: $0, 합성 데이터만, API 키/SDK/Naver Cloud/유료 서비스 미사용, 외부 요청은 기존 Pages host 허용 범위 외 차단, 사용자 PC/로컬 접근 및 외부 연락 없음.
+
 ## 2027-01-02 — 상담 등록 관심 매물 연결 및 후속 연락 맥락 POC 완료 (최신)
 - 시작 main SHA: `bcd60b1c1dcd635eb073b487bb88fea7fbf0ce86`. docs/STATUS.md, docs/WORKLOG.md, docs/CONVERSATION-PROTOCOL.md, AGENTS.md, Issue #1, 열린 PR/Actions를 확인.
 - PR #48 기능 구현 및 main squash merge: `ae9cfc2f2adb361868336f6e44b3b1e778d36380`. 상담 등록 폼에서 선택 고객의 기존 관심 매물을 선택해 상담 레코드에 listingId를 보존. 미연결 상담도 허용하며 고객 변경 시 선택값 초기화. 사용 가능한 listing ID가 아니면 저장을 거부.
