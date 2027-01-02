@@ -409,3 +409,11 @@ REAL OFFICE는 부동산 중개사무소가 매물·고객·상담·광고·직�
 - 실제 지도 SDK/API는 **미연결**. API 키/계정 조건 확인 전 호출하지 않는다.
 - $0 제약: 계정별 무료량/대표 계정 조건을 확인하고 무료량 초과/과금 위험 시 중단. 비밀키를 브라우저/저장소에 노출하지 않는다. 합성 데이터만.
 - 후속 추적: [Issue #52 — 지도 공급자 평가 및 네이버 지도 우선 연동 계획](https://github.com/useformotor10/real-estate-office/issues/52).
+
+## 2027-01-02 — 지도 API 사용량을 업무 횟수로 설명하고 API-free 단계 확정
+- 사용자는 토큰/기술 단위가 아니라 실제 사용 행동 기준으로 사용량 설명을 요청. Dynamic Map은 지도 이용, Geocoding은 주소 한 건 좌표 변환, Directions는 길찾기 요청으로 풀어서 설명하도록 기준을 문서화.
+- 공식 요금/쿼터 재확인: Naver 대표 계정 기준 Dynamic Map 월 600만, Geocoding/Static Map 월 300만, Directions 5 월 6만 무료. Kakao 웹 SDK 일 30만, 일부 지도 REST API 일 10만 및 지도 SDK 최초 활성화 앱 조건. Google Dynamic Maps 월 1만, Street View SKU별 별도 한도. 실제 적용 조건은 계정 콘솔에서 재확인 필요.
+- 제품 결정: Google Maps는 국내 POC에 불필요. API 없는 네이버 지도 외부 링크를 우선 제공하고, 앱 내부 지도/마커/자동 주소 좌표 변환/임베디드 거리뷰는 키·무료량·한도 확인 후 별도 단계로 둔다.
+- 대화창 버튼 요구를 앱 내부 버튼과 구분: ChatGPT 응답의 상황판 열기, 사이트 접속, 다음 대화 복사, 다음 작업 적용 버튼을 제공하는 것으로 명확화.
+- 상세 기준: docs/MAP-USAGE-AND-API-FREE-PLAN.md. 공식 무료량은 변경될 수 있고 과금 카운터의 실제 정의는 도입 시 콘솔에서 확인.
+- PR #53에 문서 갱신 반영 중. 실제 SDK/API 연결 및 Pages 배포는 이번 문서 변경에 포함하지 않음.
