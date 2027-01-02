@@ -62,15 +62,6 @@ async function main() {
     await customerDialog.getByRole('button', { name: '고객 저장' }).click();
     await page.getByRole('button', { name: /Pages 원격 검증 고객/ }).waitFor({ state: 'visible' });
 
-    await page.getByRole('button', { name: '상담 기록', exact: true }).click();
-    const consultationDialog = page.getByRole('dialog');
-    await consultationDialog.getByLabel('고객').selectOption({ label: 'Pages 원격 검증 고객' });
-    await consultationDialog.getByLabel('상담 내용').fill('Pages 원격 smoke test 합성 상담');
-    await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-31');
-    await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
-    await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
-    await page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]').filter({ hasText: '예정일 2099-12-31' }).waitFor({ state: 'visible' });
-
     const linkPanel = page.locator('.customer-listing-links');
     await linkPanel.getByLabel('연결할 고객').selectOption({ label: 'Pages 원격 검증 고객' });
     const linkListingSelect = linkPanel.getByLabel('연결할 매물');
@@ -89,9 +80,23 @@ async function main() {
     await interestStatus.selectOption('방문 예정');
     await customerDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' }).waitFor({ state: 'visible' });
     await interestStatus.selectOption('검토 중');
+
+    await page.getByRole('button', { name: '상담 기록', exact: true }).click();
+    const consultationDialog = page.getByRole('dialog');
+    await consultationDialog.getByLabel('고객').selectOption({ label: 'Pages 원격 검증 고객' });
+    await consultationDialog.getByLabel('상담 관심 매물').selectOption(linkedListingId);
+    await consultationDialog.getByLabel('상담 내용').fill('Pages 원격 smoke test 합성 상담');
+    await consultationDialog.getByLabel('후속 연락 예정일').fill('2099-12-31');
+    await consultationDialog.getByRole('button', { name: '상담 저장' }).click();
+    await page.getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="follow-up-scheduled"]').filter({ hasText: '예정일 2099-12-31' }).waitFor({ state: 'visible' });
+    await page.locator('.customer-detail .activity-timeline [data-event-type="consultation"]').filter({ hasText: linkedListingTitle }).waitFor({ state: 'visible' });
+    await page.locator('.follow-up-row').filter({ hasText: linkedListingTitle }).waitFor({ state: 'visible' });
+
+
     await customerDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' }).waitFor({ state: 'visible' });
     const activityTimeline = customerDetail.locator('.activity-timeline');
-    await activityTimeline.locator('[data-event-type="consultation"]').getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
+    await activityTimeline.locator('[data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
     await activityTimeline.locator('[data-event-type="follow-up-scheduled"]').getByText('후속 연락 예약', { exact: true }).waitFor({ state: 'visible' });
     await activityTimeline.locator('[data-event-type="listing-connected"]').getByText('관심 매물 연결', { exact: true }).waitFor({ state: 'visible' });
     await expect(activityTimeline.locator('[data-event-type="listing-status"]')).toHaveCount(2);
@@ -117,7 +122,7 @@ async function main() {
     await restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '관심 → 방문 예정' }).waitFor({ state: 'visible' });
     await restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]').filter({ hasText: '방문 예정 → 검토 중' }).waitFor({ state: 'visible' });
     await restoredDetail.locator('.activity-timeline [data-event-type="follow-up-completed"]').getByText('후속 연락 완료', { exact: true }).waitFor({ state: 'visible' });
-    await restoredDetail.locator('.activity-timeline [data-event-type="consultation"]').getByText('Pages 원격 smoke test 합성 상담', { exact: true }).waitFor({ state: 'visible' });
+    await restoredDetail.locator('.activity-timeline [data-event-type="consultation"]').filter({ hasText: 'Pages 원격 smoke test 합성 상담' }).waitFor({ state: 'visible' });
     await expect(restoredDetail.locator('.activity-timeline [data-event-type="listing-status"]')).toHaveCount(2);
     console.log('PASS Browser customer registration, unified activity timeline, follow-up completion and reload restore');
 

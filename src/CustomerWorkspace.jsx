@@ -39,10 +39,12 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
   const [showConsultationForm, setShowConsultationForm] = useState(false);
   const [error, setError] = useState('');
   const [customerForm, setCustomerForm] = useState({ name: '', phone: '', type: '매수', interest: '', memo: '' });
-  const [consultationForm, setConsultationForm] = useState({ customerId: 'demo-customer-1', method: '전화', note: '', followUp: '' });
+  const [consultationForm, setConsultationForm] = useState({ customerId: 'demo-customer-1', method: '전화', note: '', followUp: '', listingId: '' });
   const visible = useMemo(() => searchCustomers(data.customers, query), [data.customers, query]);
   const selected = data.customers.find((item) => item.id === selectedId) ?? visible[0] ?? null;
   const selectedLinks = validCustomerListingLinks(customerLinks, data.customers.map(item => item.id), listings.map(item => item.id)).filter(link => link.customerId === selected?.id);
+  const consultationListingLinks = validCustomerListingLinks(customerLinks, data.customers.map(item => item.id), listings.map(item => item.id))
+    .filter(link => link.customerId === consultationForm.customerId && link.status !== '관심 종료');
   const timeline = buildCustomerTimeline({ consultations: data.consultations.filter(item => item.customerId === selected?.id), customerLinks: selectedLinks, listings });
   const today = localDateKey();
   const followUps = useMemo(() => data.consultations
@@ -111,17 +113,17 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
   function saveConsultation(event) {
     event.preventDefault();
     try {
-      const nextLogs = createConsultation(data.consultations, consultationForm, createId('consult-'), data.customers.map((item) => item.id));
+      const nextLogs = createConsultation(data.consultations, consultationForm, createId('consult-'), data.customers.map((item) => item.id), listings.map((item) => item.id));
       if (!persist({ ...data, consultations: nextLogs })) return;
       setSelectedId(consultationForm.customerId); setQuery('');
-      setConsultationForm({ ...consultationForm, note: '', followUp: '' }); setShowConsultationForm(false);
+      setConsultationForm({ ...consultationForm, note: '', followUp: '', listingId: '' }); setShowConsultationForm(false);
     } catch (reason) { setError(reason.message); }
   }
 
   return <section className="customer-workspace">
     <div className="customer-toolbar">
       <div className="searchbox"><Search size={17}/><input aria-label="고객 검색" placeholder="고객명, 연락처, 관심 유형 검색" value={query} onChange={(event) => changeSearch(event.target.value)}/></div>
-      <button className="secondary" onClick={() => { setError(''); setConsultationForm({ ...consultationForm, customerId: selected?.id ?? data.customers[0]?.id ?? '' }); setShowConsultationForm(true); }} disabled={!data.customers.length}><MessageSquare size={15}/> 상담 기록</button>
+      <button className="secondary" onClick={() => { setError(''); setConsultationForm({ ...consultationForm, customerId: selected?.id ?? data.customers[0]?.id ?? '', listingId: '' }); setShowConsultationForm(true); }} disabled={!data.customers.length}><MessageSquare size={15}/> 상담 기록</button>
       <button className="primary" onClick={() => { setError(''); setShowCustomerForm(true); }}><Plus size={15}/> 고객 등록</button>
     </div>
 
@@ -168,12 +170,14 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
       <div className="panel-head"><div><h2>후속 연락 일정</h2><p>상담 기록에 지정한 날짜 기준 · 처리 우선순위 상위 5건</p></div><CalendarClock size={18}/></div>
       {followUps.slice(0, 5).map((item) => {
         const customer = data.customers.find((entry) => entry.id === item.customerId);
+        const linkedListing = item.listingId ? listings.find((listing) => listing.id === item.listingId) : null;
+        const linkedInterest = item.listingId ? customerLinks.find((link) => link.customerId === item.customerId && link.listingId === item.listingId) : null;
         const overdue = item.followUp < today;
         const dueToday = item.followUp === today;
         return <div className="follow-up-row" key={item.id}>
           <button className="follow-up-main" onClick={() => selectCustomer(item.customerId)} aria-label={customer?.name + ' 고객 상담 상세 보기'}>
             <span className={'follow-up-icon '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? <AlertCircle size={16}/> : dueToday ? <Clock3 size={16}/> : <CheckCircle2 size={16}/>}</span>
-            <span className="follow-up-copy"><b>{customer?.name}</b><small>{item.method} 상담 · {item.note}</small></span>
+            <span className="follow-up-copy"><b>{customer?.name}</b><small>{item.method} 상담 · {item.note}{linkedListing ? ' · 매물: ' + linkedListing.title + (linkedInterest?.status ? ' · ' + linkedInterest.status : '') : ' · 연결 매물 없음'}</small></span>
             <span className={'follow-up-date '+(overdue ? 'overdue' : dueToday ? 'today' : '')}>{overdue ? '지연' : dueToday ? '오늘' : '예정'} · {item.followUp}</span>
           </button>
           <button className="follow-up-complete" onClick={() => finishFollowUp(item.id)} aria-label={customer?.name + ' 후속 연락 완료 처리'}>완료 처리</button>
@@ -193,7 +197,8 @@ export default function CustomerWorkspace({ officeId, userName, listings = [] })
       {error&&<p role="alert" className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowCustomerForm(false)}>취소</button><button className="primary" type="submit">고객 저장</button></div>
     </form></div>}
     {showConsultationForm&&<div className="modal-backdrop" onClick={()=>setShowConsultationForm(false)}><form className="modal" role="dialog" aria-modal="true" aria-labelledby="consultation-form-title" onSubmit={saveConsultation} onClick={(event)=>event.stopPropagation()}><div className="modal-head"><div><h2 id="consultation-form-title">상담 기록 등록</h2><p>상담 내용과 후속 연락 예정일을 기록합니다.</p></div><button type="button" className="icon-btn" aria-label="상담 기록 닫기" onClick={()=>setShowConsultationForm(false)}>×</button></div>
-      <label>고객<select value={consultationForm.customerId} onChange={(event)=>setConsultationForm({...consultationForm,customerId:event.target.value})}>{data.customers.map((item)=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+      <label>고객<select value={consultationForm.customerId} onChange={(event)=>setConsultationForm({...consultationForm,customerId:event.target.value,listingId:''})}>{data.customers.map((item)=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+      <label>관심 매물 (선택)<select aria-label="상담 관심 매물" value={consultationForm.listingId} onChange={(event)=>setConsultationForm({...consultationForm,listingId:event.target.value})}><option value="">매물 연결 안 함</option>{consultationListingLinks.map(link=>{const listing=listings.find(item=>item.id===link.listingId);return listing?<option key={link.id} value={listing.id}>{listing.title} · {link.status}</option>:null;})}</select><small className="field-hint">선택한 고객에게 연결된 관심 매물만 표시합니다.</small></label>
       <label>상담 방법<select value={consultationForm.method} onChange={(event)=>setConsultationForm({...consultationForm,method:event.target.value})}><option>전화</option><option>문자</option><option>방문</option><option>기타</option></select></label>
       <label>상담 내용<input required maxLength={2000} value={consultationForm.note} onChange={(event)=>setConsultationForm({...consultationForm,note:event.target.value})} placeholder="합성 상담 내용을 입력해 주세요."/></label>
       <label>후속 연락 예정일<input type="date" value={consultationForm.followUp} onChange={(event)=>setConsultationForm({...consultationForm,followUp:event.target.value})}/></label>

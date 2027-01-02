@@ -18,7 +18,7 @@ export function createCustomer(customers, input, id) {
   return [normalizeCustomer(input, id), ...customers];
 }
 
-export function createConsultation(consultations, input, id, customerIds) {
+export function createConsultation(consultations, input, id, customerIds, listingIds = []) {
   if (!Array.isArray(consultations)) throw new TypeError('상담 목록 형식이 올바르지 않습니다.');
   if (!customerIds.includes(input?.customerId)) throw Object.assign(new Error('상담할 고객을 선택해 주세요.'), { code: 'CUSTOMER_NOT_FOUND' });
   const note = String(input?.note ?? '').trim();
@@ -28,7 +28,9 @@ export function createConsultation(consultations, input, id, customerIds) {
   if (!CONTACT_METHODS.includes(method)) throw Object.assign(new Error('올바른 상담 방법을 선택해 주세요.'), { code: 'INVALID_CONTACT_METHOD' });
   const followUp = String(input?.followUp ?? '');
   if (followUp && !/^\d{4}-\d{2}-\d{2}$/.test(followUp)) throw Object.assign(new Error('후속 연락 날짜를 확인해 주세요.'), { code: 'INVALID_FOLLOW_UP' });
-  return [{ id, customerId: input.customerId, method, note, followUp, createdAt: new Date().toISOString() }, ...consultations];
+  const listingId = String(input?.listingId ?? '').trim();
+  if (listingId && !listingIds.includes(listingId)) throw Object.assign(new Error('선택한 관심 매물을 확인해 주세요.'), { code: 'LISTING_NOT_FOUND' });
+  return [{ id, customerId: input.customerId, method, note, followUp, ...(listingId ? { listingId } : {}), createdAt: new Date().toISOString() }, ...consultations];
 }
 
 export function searchCustomers(customers, query = '') {
