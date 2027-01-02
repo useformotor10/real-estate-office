@@ -746,3 +746,10 @@
 - App URL: https://useformotor10.github.io/real-estate-office/ ; status: https://useformotor10.github.io/real-estate-office/status.html
 - 제약 유지: $0, 합성 데이터만, 사용자 PC/로컬 접근 없음, 외부 연락 없음, 실제 Auth/JWT/PostgREST/유료 서비스 미연결. DB schema/RLS/SQL 변경 없음.
 - 다음 우선순위: 고객 타임라인 기간/유형 필터 및 모바일 가독성 개선. 실제 서비스 전환은 Issue #1 비용/보안/권한 검토 후 별도 승인.
+
+
+## 2027-01-02 — 문서/상황판 PR #50 최종 배포 및 SHA 구분
+- PR #50 문서/상황판 병합 SHA: `12b654010333bafa79b5ec3b125096e884a9a175`. docs/STATUS.md, docs/WORKLOG.md, public/status.html 반영.
+- PR #50 main CI #53283490562 success; Pages deploy #53283490560 success; 문서 반영 후 공개 Pages smoke #53283593148 success.
+- 문서 배포 후 앱 root 및 /status.html HTTP 200, text/html; charset=utf-8. Chromium 모바일 첫 렌더/메뉴 focus/Escape/focus return, 상담-매물 통합 타임라인, 후속 연락 완료/새로고침 복원, 매물 workspace, 데스크톱 앱/상황판 렌더 통과.
+- SHA 의미 혼동 방지: 기능 코드 main SHA는 PR #49 포함 `7c5d2dca55dc8bcf675908acc1b155d563a80b94`, PR #50 문서/상황판 merge SHA는 `12b654010333bafa79b5ec3b125096e884a9a175`. 이후 문서 변경은 기능 코드 SHA와 분리해 표기.
