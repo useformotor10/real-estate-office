@@ -12,8 +12,21 @@ test('등록: 공백을 정리하고 검토중 상태로 새 매물을 추가한
   assert.equal(result.length, 3); assert.equal(result[0].id, 'SYN-003'); assert.equal(result[0].title, '신규 합성 매물');
   assert.equal(result[0].status, '검토중'); assert.equal(result[1].id, 'SYN-001');
 });
-test('등록: 주소 생략 시 주소 미입력으로 정규화한다', () => {
-  const [created] = createListing([], form({ address: '' }), 'SYN-004'); assert.equal(created.address, '주소 미입력');
+test('등록: 주소 생략 시 주소 미입력으로 정규화하고 좌표는 비워 둔다', () => {
+  const [created] = createListing([], form({ address: '' }), 'SYN-004'); assert.equal(created.address, '주소 미입력'); assert.equal(created.latitude, null); assert.equal(created.longitude, null);
+});
+test('등록: 주소 없이 유효한 위도·경도를 숫자로 저장한다', () => {
+  const [created] = createListing([], form({ address: '', latitude: '37.5665', longitude: '126.9780' }), 'SYN-004-COORD');
+  assert.equal(created.address, '주소 미입력'); assert.equal(created.latitude, 37.5665); assert.equal(created.longitude, 126.978);
+});
+test('등록/수정: 위도·경도는 각각의 지리적 범위 안에서만 허용한다', () => {
+  for (const latitude of ['-90.0001', '90.0001', 'north']) assert.throws(() => createListing([], form({ latitude, longitude: '0' }), 'SYN-LAT'), { code: 'INVALID_LATITUDE' });
+  for (const longitude of ['-180.0001', '180.0001', 'east']) assert.throws(() => createListing([], form({ latitude: '0', longitude }), 'SYN-LON'), { code: 'INVALID_LONGITUDE' });
+  assert.throws(() => updateListing(fixtures(), 'SYN-001', { latitude: '91', longitude: '0' }), { code: 'INVALID_LATITUDE' });
+});
+test('등록/수정: 위도·경도는 둘 다 입력하거나 둘 다 비워야 한다', () => {
+  assert.throws(() => createListing([], form({ latitude: '37.5', longitude: '' }), 'SYN-PAIR'), { code: 'COORDINATE_PAIR_REQUIRED' });
+  assert.throws(() => updateListing(fixtures(), 'SYN-001', { latitude: '', longitude: '127' }), { code: 'COORDINATE_PAIR_REQUIRED' });
 });
 test('등록: 빈 매물명과 공백 매물명을 거부한다', () => {
   for (const title of ['', '   ']) assert.throws(() => createListing([], form({ title }), 'SYN-005'), { code: 'TITLE_REQUIRED' });
