@@ -99,10 +99,17 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
 });
 
 test('주소 없이 좌표만 입력한 매물은 등록·수정 후 좌표 검색 링크를 유지한다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await openListings(page);
   await page.getByRole('button', { name: '매물 등록' }).first().click();
   const dialog = page.getByRole('dialog');
   const title = 'E2E 좌표만 있는 합성 매물';
+  await expect(dialog.getByLabel('위도')).toBeVisible();
+  await expect(dialog.getByLabel('경도')).toBeVisible();
+  const latitudeBox = await dialog.getByLabel('위도').boundingBox();
+  const longitudeBox = await dialog.getByLabel('경도').boundingBox();
+  expect(latitudeBox.x).toBeGreaterThanOrEqual(0);
+  expect(longitudeBox.x + longitudeBox.width).toBeLessThanOrEqual(390);
   await dialog.getByLabel('매물명').fill(title);
   await dialog.getByLabel('매물 유형').selectOption({ label: '아파트' });
   await dialog.getByLabel('거래 유형').selectOption({ label: '매매' });
