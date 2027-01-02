@@ -71,12 +71,12 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
   closeMobileNavigation();
  }
 
- const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name});
+ const [form,setForm]=useState({title:'',type:'아파트',deal:'매매',price:'',address:'',latitude:'',longitude:'',owner:session.user.name});
  const visible=useMemo(()=>filterListings(listings,{query,status:filter}),[listings,filter,query]);
  const stats=[{label:'전체 매물',value:listings.length,sub:'현재 관리 중',icon:Building2},{label:'광고 진행',value:listings.filter(x=>x.status==='광고중').length,sub:'내부 광고 상태 기준',icon:Megaphone},{label:'검토 필요',value:listings.filter(x=>x.status==='검토중').length,sub:'확인 후 처리',icon:Clock3},{label:'등록 중지',value:listings.filter(x=>x.status==='광고중지').length,sub:'재검토 가능',icon:AlertCircle}];
- const emptyForm={title:'',type:'아파트',deal:'매매',price:'',address:'',owner:session.user.name};
+ const emptyForm={title:'',type:'아파트',deal:'매매',price:'',address:'',latitude:'',longitude:'',owner:session.user.name};
  function openCreate(){setEditingId(null);setForm(emptyForm);setFormError('');setShowAdd(true);}
- function openEdit(listing){setEditingId(listing.id);setForm({title:listing.title,type:listing.type,deal:listing.deal,price:listing.price||'',address:listing.address==='주소 미입력'?'':listing.address,owner:listing.owner});setFormError('');setShowAdd(true);}
+ function openEdit(listing){setEditingId(listing.id);setForm({title:listing.title,type:listing.type,deal:listing.deal,price:listing.price||'',address:listing.address==='주소 미입력'?'':listing.address,latitude:listing.latitude??'',longitude:listing.longitude??'',owner:listing.owner});setFormError('');setShowAdd(true);}
  function closeForm(){setShowAdd(false);setEditingId(null);setFormError('');pendingMutationRef.current=null;}
  async function saveListing(e){
   e.preventDefault();
@@ -138,7 +138,9 @@ function WorkspaceApp({auth,session,context,offices,onLogout,onSessionExpired,on
    <label>매물명 <input required maxLength={120} aria-invalid={Boolean(formError)} placeholder="예: 해운대구 우동 아파트 84㎡" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
    <div className="form-row"><label>매물 유형<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option>아파트</option><option>오피스텔</option><option>상가</option><option>주택</option><option>사무실</option><option>토지</option></select></label><label>거래 유형<select value={form.deal} onChange={e=>setForm({...form,deal:e.target.value})}><option>매매</option><option>전세</option><option>월세</option></select></label></div>
    <label>가격 정보<input maxLength={80} placeholder="예: 3억 5,000만 또는 보증금 2,000 / 월 100" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label>
-   <label>주소<input maxLength={200} placeholder="주소 입력" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+   <label>주소<input maxLength={200} placeholder="주소 입력 (선택)" value={form.address} onChange={e=>setForm({...form,address:e.target.value})}/></label>
+   <div className="form-row coordinate-row"><label>위도 (선택)<input type="number" inputMode="decimal" step="any" min="-90" max="90" aria-label="위도" placeholder="예: 37.5665" value={form.latitude} onChange={e=>setForm({...form,latitude:e.target.value})}/></label><label>경도 (선택)<input type="number" inputMode="decimal" step="any" min="-180" max="180" aria-label="경도" placeholder="예: 126.9780" value={form.longitude} onChange={e=>setForm({...form,longitude:e.target.value})}/></label></div>
+   <p className="coordinate-hint">주소가 있으면 주소로 지도 검색합니다. 주소가 없으면 위도와 경도를 모두 입력해 위치 링크를 만들 수 있습니다. 위도 -90~90, 경도 -180~180.</p>
    <label>담당 직원<select value={form.owner} onChange={e=>setForm({...form,owner:e.target.value})}>{(['owner','manager'].includes(context.role)?['김민수','박지현','이준호','정다은','최서연']:[session.user.name]).map(name=><option key={name}>{name}</option>)}</select></label>
    {formError&&<p className="form-error" role="alert">{formError}</p>}<div className="modal-note"><AlertCircle size={15}/> {editingId?'수정 시 기존 매물 상태는 유지됩니다.':"등록 후 상태는 '검토중'으로 설정됩니다."}</div><div className="modal-actions"><button type="button" className="secondary" onClick={closeForm}>취소</button><button className="primary" type="submit">{editingId?'변경 저장':'매물 추가'}</button></div>
   </form></div>}
