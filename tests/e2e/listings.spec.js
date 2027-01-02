@@ -45,6 +45,11 @@ test('매물 등록 → 수정 → 상태 변경 → 검색/필터 → 삭제 �
   let row = page.locator('tbody tr').filter({ hasText: newTitle });
   await expect(row).toBeVisible();
   await expect(row).toContainText('검토중');
+  const mapLink = row.getByRole('link', { name: newTitle + ' 네이버 지도에서 열기' });
+  await expect(mapLink).toBeVisible();
+  await expect(mapLink).toHaveAttribute('target', '_blank');
+  await expect(mapLink).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(mapLink).toHaveAttribute('href', /^https:\/\/map\.naver\.com\/p\/search\//);
 
   await row.getByRole('button', { name: newTitle + ' 수정' }).click();
   const editDialog = page.getByRole('dialog');
